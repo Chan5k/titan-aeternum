@@ -42,13 +42,13 @@ struct Metadata {
 #[serde(deny_unknown_fields)]
 pub(super) struct Overlay {
     pub(super) anchor: u64,
-    anchor_hash: [u8; 32],
+    pub(super) anchor_hash: [u8; 32],
     pub(super) rows: u64,
     pub(super) indexes: u64,
     pub(super) payload_bytes: u64,
     // Order-independent drift check over the current set of net records.
     // Not a signed commitment, not used as the logical data_sha256.
-    sums: [u64; 4],
+    pub(super) sums: [u64; 4],
 }
 
 #[derive(Serialize, Deserialize, PartialEq, Eq, Debug)]
@@ -61,7 +61,7 @@ struct IndexChange {
     after: Option<i64>,
 }
 
-fn canonical<T: DeserializeOwned + Serialize>(data: &[u8]) -> io::Result<T> {
+pub(super) fn canonical<T: DeserializeOwned + Serialize>(data: &[u8]) -> io::Result<T> {
     let v = decode(data)?;
     if encode(&v)? != data {
         return Err(bad("non-canonical incremental storage record"));
@@ -136,9 +136,18 @@ fn index_changes(
     Ok(changes)
 }
 
-pub(super) fn read_meta(store: &Store) -> io::Result<(State, Option<Overlay>)> {
+pub(super) fn read_meta(
+    store: &Store,
+) -> io::Result<(State, Option<Overlay>, Option<super::metadata::Inventory>)> {
+    use super::metadata;
     let records = store.prefix(b"tx/state/")?;
+    let mut inventory = None;
     let (state, overlay) = match records.as_slice() {
+        [(key, data)] if key == metadata::V4 => {
+            let (state, overlay, inv) = metadata::load(store, data)?;
+            inventory = Some(inv);
+            (state, overlay)
+        }
         [] => {
             if !store.prefix_keys(b"tx/", 1)?.is_empty() {
                 return Err(bad("transaction state missing or unsupported format"));
@@ -173,7 +182,10 @@ pub(super) fn read_meta(store: &Store) -> io::Result<(State, Option<Overlay>)> {
     if overlay.is_none() && !store.prefix_keys(RECORDS, 1)?.is_empty() {
         return Err(bad("orphaned incremental transaction records"));
     }
-    Ok((state, overlay))
+    if inventory.is_none() && !store.prefix_keys(metadata::RECORDS, 1)?.is_empty() {
+        return Err(bad("orphaned transaction metadata records"));
+    }
+    Ok((state, overlay, inventory))
 }
 
 impl Overlay {
@@ -202,7 +214,7 @@ impl Overlay {
             && encode(write).is_ok_and(|bytes| bytes.len() <= MAX_POINT_BYTES)
     }
 
-    fn validate(&self, state: &State) -> io::Result<()> {
+    pub(super) fn validate(&self, state: &State) -> io::Result<()> {
         if self.anchor == 0
             || self.anchor > state.head
             || !state.active.is_empty()
@@ -404,6 +416,10 @@ impl Engine {
     /// lock excludes a running server. Back up the stopped data directory
     /// before upgrading; an active overlay is not readable by V1/V2 binaries.
     pub fn migrate_incremental(&mut self) -> io::Result<()> {
+        if self.metadata.is_some() {
+            // V4 already implies incremental SQL, including across pins.
+            return Ok(());
+        }
         if self.overlay.is_none() {
             if self.state.head == 0 || !self.state.active.is_empty() {
                 return Err(bad(

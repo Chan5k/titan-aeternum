@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 type Model = BTreeMap<Vec<u8>, Vec<u8>>;
 type Gate = (mpsc::Sender<()>, mpsc::Receiver<()>);
 thread_local! {
-    static GATE: RefCell<Option<Gate>> = const { RefCell::new(None) };
+    pub(super) static GATE: RefCell<Option<Gate>> = const { RefCell::new(None) };
 }
 
 // The native builder stops after its first record, before it reads the rest.

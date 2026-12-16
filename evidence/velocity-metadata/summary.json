@@ -1,0 +1,53 @@
+{
+  "passed_failed_ignored": [
+    236,
+    0,
+    9
+  ],
+  "crash_cuts": 65,
+  "snapshot_comparisons": 689,
+  "prior": {
+    "allocation_calls": 734.0,
+    "allocation_requested_B": 300095.0,
+    "engine_wal_B": 50943.0,
+    "keys_B": 30.0,
+    "result_B": 174.0,
+    "row_B": 57.0,
+    "staging_us": 75.0,
+    "values_B": 50480.0
+  },
+  "candidate_v3": {
+    "allocation_calls": 224.0,
+    "allocation_requested_B": 248446.0,
+    "engine_wal_B": 50943.0,
+    "keys_B": 30.0,
+    "result_B": 174.0,
+    "row_B": 57.0,
+    "staging_us": 82.0,
+    "values_B": 50480.0
+  },
+  "candidate_v4": {
+    "allocation_calls": 283.0,
+    "allocation_requested_B": 21823.0,
+    "engine_wal_B": 1263.0,
+    "keys_B": 104.0,
+    "result_B": 174.0,
+    "row_B": 57.0,
+    "staging_us": 10.0,
+    "values_B": 661.5
+  },
+  "native_v3": {
+    "engine_wal_B": 47210.0,
+    "keys_B": 30.0,
+    "row_B": 56.0,
+    "staging_us": 58.0,
+    "values_B": 46748.0
+  },
+  "native_v4": {
+    "engine_wal_B": 1261.0,
+    "keys_B": 104.0,
+    "row_B": 56.0,
+    "staging_us": 6.0,
+    "values_B": 660.0
+  }
+}

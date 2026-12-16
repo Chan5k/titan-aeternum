@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 558" role="img" aria-labelledby="title description" font-family="Inter, Arial, sans-serif">
+  <title id="title">TITAN • How a SQL write reaches disk</title>
+  <desc id="description">A Python or Node.js client sends a write to the Raft leader. In this fixed group, the leader and two of four followers form a quorum. Each replica applies committed commands in order through the Rust SQL and transaction engine. The client receives success only after quorum commit and durable application on the serving node. Locally, the write-ahead log is synced before publishing and syncing the sequence fence. The checkpoint file holds 4 KiB pages, not a new page image for each request.</desc>
+
+  <rect width="1060" height="558" rx="20" fill="#0b1218"/>
+  <path d="M37 78H1023" stroke="#283b45"/>
+  <text x="38" y="52" font-weight="700" font-size="30" fill="#effbf8">How a SQL write reaches disk</text>
+  <text x="1022" y="50" text-anchor="end" font-family="Consolas, monospace" font-size="15" fill="#9dbbc4" letter-spacing="1.5">TITAN / SINGLE RAFT GROUP</text>
+
+  <g fill="#111f29" stroke="#2c4551" stroke-width="1.5">
+    <rect x="38" y="106" width="247" height="201" rx="14"/>
+    <rect x="352" y="106" width="341" height="201" rx="14" stroke="#2a786e" fill="#0e262b"/>
+    <rect x="760" y="106" width="262" height="201" rx="14"/>
+  </g>
+
+  <g fill="none" stroke="#54e3c2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M285 206H339m-9-8 9 8-9 8M693 206H747m-9-8 9 8-9 8"/>
+    <path d="M891 307V338Q891 353 876 353H801M259 353H177Q162 353 162 338V311m-8 10 8-10 8 10"/>
+  </g>
+
+  <g fill="#63ebce" font-family="Consolas, monospace" font-size="16" letter-spacing="1.7" font-weight="700">
+    <text x="60" y="140">01 / SEND</text>
+    <text x="374" y="140">02 / COMMIT</text>
+    <text x="782" y="140">03 / APPLY</text>
+  </g>
+  <g fill="#effbf8" font-size="23" font-weight="700">
+    <text x="60" y="173">SQL client</text>
+    <text x="374" y="173">Raft quorum</text>
+    <text x="782" y="173">Rust SQL engine</text>
+  </g>
+  <g fill="#c0d7dc" font-size="18">
+    <text x="60" y="209">Python or Node.js</text>
+    <text x="60" y="258">Send a write to</text>
+    <text x="60" y="282">the leader.</text>
+    <text x="374" y="209">3 of 5 voters</text>
+    <text x="374" y="258">Leader + any</text>
+    <text x="374" y="282">two followers</text>
+    <text x="782" y="209">Run transactions</text>
+    <text x="782" y="233">in log order. Persist</text>
+    <text x="782" y="257">the outcome and</text>
+    <text x="782" y="281">the applied index.</text>
+  </g>
+
+  <g stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M559 207H599Q606 207 606 214V261Q606 269 614 269H647M606 228H647" stroke="#68828c" fill="none" stroke-dasharray="3 6"/>
+    <path d="M559 207H598Q606 207 606 199V153Q606 145 614 145H647M606 186H647" stroke="#54e3c2" fill="none"/>
+    <g fill="#63ebce">
+      <circle cx="559" cy="207" r="20"/>
+      <circle cx="647" cy="145" r="14"/>
+      <circle cx="647" cy="186" r="14"/>
+    </g>
+    <path d="m550 207 6 6 12-13m73-55 4 4 8-9m-12 46 4 4 8-9" stroke="#073633" stroke-width="3" fill="none"/>
+    <g fill="#132f35" stroke="#7895a0">
+      <circle cx="647" cy="228" r="13"/>
+      <circle cx="647" cy="269" r="13"/>
+    </g>
+  </g>
+
+  <text x="530" y="359" text-anchor="middle" fill="#98f6df" font-size="19" font-weight="700">Success only after commit and durable local apply</text>
+
+  <rect x="38" y="396" width="984" height="135" rx="14" fill="#101c25" stroke="#2b414c"/>
+  <text x="60" y="427" fill="#9dbbc4" font-family="Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.4">LOCAL STORAGE / PER REPLICA</text>
+  <path d="M673 416V511" stroke="#354d58" stroke-width="1.5"/>
+  <path d="M303 475H343m-8-7 8 7-8 7" fill="none" stroke="#54e3c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-size="21" font-weight="700" fill="#effbf8">
+    <text x="60" y="467">Write-ahead log</text>
+    <text x="365" y="467">Sequence fence</text>
+    <text x="700" y="467">Checkpoint pages</text>
+  </g>
+  <g font-size="17" font-family="Consolas, monospace" fill="#8fead8">
+    <text x="60" y="499">titan.wal</text>
+    <text x="365" y="499">titan.meta</text>
+    <text x="700" y="499">titan.pages</text>
+  </g>
+  <g font-size="17" fill="#c0d7dc">
+    <text x="168" y="499">append + sync</text>
+    <text x="484" y="499">publish + sync</text>
+    <text x="828" y="499">4 KiB each</text>
+  </g>
+  <g fill="#11242b" stroke="#69cdb9" stroke-width="2" stroke-linejoin="round">
+    <path d="m923 478 31-15 31 15-31 15Z"/>
+    <path d="m923 468 31-15 31 15-31 15Z"/>
+    <path d="m923 458 31-15 31 15-31 15Z" fill="#184841"/>
+  </g>
+</svg>

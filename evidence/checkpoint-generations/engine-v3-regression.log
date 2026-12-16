@@ -1,0 +1,25 @@
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.02s
+     Running tests/core_checkpoint_generation_v3.rs (../core-incremental-sql/target/release/build/titan/52e189c255411cd2/out/core_checkpoint_generation_v3-52e189c255411cd2)
+
+running 2 tests
+test v3_aborted_job_keeps_receipts_and_writes_for_recovery_and_next_capture ... V3 cold reopen: cut=3 end=6 applied=5 suffix=3 canonical_sha256=a8c1d0f6d8255c0e077f1af08af41b6a6eda1ddfec5c1b71e944c0b6b235cd65
+V3 fixed pages: cut=8 bytes=8192 sha256=850ca4c590685bb233b213f3f2f102dd5ad32576359c13ad84ee116b076608d2 suffix_frames=2 suffix_bytes=5613
+V3 cold reopen: cut=8 end=10 applied=9 suffix=2 canonical_sha256=7b8b029c7b65e718cfc234fd395137afeefa5e7fd4ace56df624114e1e03c9f1
+ok
+test v3_overlay_and_shared_receipt_fifo_survive_two_fixed_cuts_and_wal_suffixes ... V3 fixed pages: cut=7 bytes=8192 sha256=cd8982a4e1bc5d689cbd7ac71d7c499830abfe8979f702d869d40102ce8b3daa suffix_frames=186 suffix_bytes=4675428
+V3 cold reopen: cut=7 end=194 applied=193 suffix=187 canonical_sha256=ffa3e9d6d895e7bd14285ffdf5742beba2de3e59dd000dba6b73e42a059304b8
+V3 fixed pages: cut=200 bytes=77824 sha256=55a1e17c4afadf5f70fd25644572b0d29fc7b5304108e5040d2ecc2c36e02137 suffix_frames=1 suffix_bytes=44379
+V3 cold reopen: cut=200 end=202 applied=201 suffix=2 canonical_sha256=e39e6ead45c841493ad8d565b53ff77a7d829b756d43fccd20879a9b871ad159
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+

@@ -7,6 +7,9 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::Path;
 
+mod segment;
+pub(super) use segment::{create_segment, open_segment, scan_segment, SEGMENT_HEADER};
+
 const HEADER: usize = 32;
 const FOOTER: usize = 16;
 const SECTOR: usize = super::pages::SIZE;
@@ -117,20 +120,32 @@ pub(super) fn serialize(ops: &[BatchOp]) -> io::Result<Vec<u8>> {
     Ok(data)
 }
 
-pub(super) fn append(file: &mut File, sequence: u64, data: &[u8]) -> io::Result<u64> {
+// A segmented log uses exactly the legacy frame encoding after its prologue.
+// The scanner checks even partial headers/footers against the same encoding.
+fn frame_header(sequence: u64, size: u64, crc: u32) -> [u8; HEADER] {
     let mut header = [0; HEADER];
     header[..4].copy_from_slice(MAGIC);
     header[4..6].copy_from_slice(&VERSION.to_le_bytes());
     header[8..16].copy_from_slice(&sequence.to_le_bytes());
-    header[16..24].copy_from_slice(&(data.len() as u64).to_le_bytes());
-    let crc = crc32fast::hash(data);
+    header[16..24].copy_from_slice(&size.to_le_bytes());
     header[24..28].copy_from_slice(&crc.to_le_bytes());
     let head_crc = crc32fast::hash(&header[..28]);
     header[28..].copy_from_slice(&head_crc.to_le_bytes());
+    header
+}
+
+fn frame_footer(sequence: u64, crc: u32) -> [u8; FOOTER] {
     let mut footer = [0; FOOTER];
     footer[..4].copy_from_slice(b"DONE");
     footer[4..12].copy_from_slice(&sequence.to_le_bytes());
     footer[12..].copy_from_slice(&crc.to_le_bytes());
+    footer
+}
+
+pub(super) fn append(file: &mut File, sequence: u64, data: &[u8]) -> io::Result<u64> {
+    let crc = crc32fast::hash(data);
+    let header = frame_header(sequence, data.len() as u64, crc);
+    let footer = frame_footer(sequence, crc);
     #[cfg(test)]
     super::phase5_failpoints::at("wal.before_append");
     file.write_all(&header)?;
@@ -162,7 +177,23 @@ pub(super) fn mutate(
     }
 }
 
-fn decode(data: &[u8], index: &mut Tree<Entry>, dirty: &mut HashSet<Vec<u8>>) -> io::Result<()> {
+pub(super) fn decode(
+    data: &[u8],
+    index: &mut Tree<Entry>,
+    dirty: &mut HashSet<Vec<u8>>,
+) -> io::Result<()> {
+    visit_batch(data, |key, value| {
+        mutate(index, dirty, key, value);
+        Ok(())
+    })
+}
+
+/// Visit one validated operation at a time without allocating an owned batch.
+/// As with legacy recovery, discard all effects on any decoding error.
+pub(super) fn visit_batch<'a>(
+    data: &'a [u8],
+    mut visit: impl FnMut(&'a [u8], Option<&'a [u8]>) -> io::Result<()>,
+) -> io::Result<()> {
     if data.len() < 4 {
         return Err(invalid("short batch"));
     }
@@ -188,7 +219,7 @@ fn decode(data: &[u8], index: &mut Tree<Entry>, dirty: &mut HashSet<Vec<u8>>) ->
         }
         let stop = 13 + k + v as usize;
         let value = (tag != 0).then_some(&src[13 + k..stop]);
-        mutate(index, dirty, &src[13..13 + k], value);
+        visit(&src[13..13 + k], value)?;
         src = &src[stop..];
     }
     if !src.is_empty() {

@@ -1,0 +1,13 @@
+Linux 6.18.64 x86_64
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+9
+Filesystem     Type 1K-blocks     Used Available Use% Mounted on
+/dev/vdb       ext4  20466256 12915368   6485928  67% <workspace>
+Python 3.12.16

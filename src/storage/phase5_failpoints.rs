@@ -440,3 +440,6 @@ fn kill_matrix() -> io::Result<()> {
 
 #[cfg(target_os = "linux")]
 mod incremental_sql;
+
+#[cfg(target_os = "linux")]
+pub(super) mod checkpoint_generation;

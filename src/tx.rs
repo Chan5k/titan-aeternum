@@ -837,6 +837,28 @@ impl Engine {
     pub fn applied_index(&self) -> u64 {
         self.state.applied
     }
+    pub fn enable_checkpoint_generations(&mut self) -> io::Result<()> {
+        self.store.enable_checkpoint_generations()
+    }
+
+    pub fn begin_checkpoint_generation(
+        &mut self,
+        budget: crate::storage::CheckpointBudget,
+    ) -> io::Result<crate::storage::CheckpointCapture> {
+        self.store.begin_checkpoint_generation(budget)
+    }
+
+    pub fn publish_checkpoint_generation(
+        &mut self,
+        prepared: crate::storage::PreparedCheckpoint,
+    ) -> io::Result<crate::storage::CheckpointResult> {
+        self.store.publish_checkpoint_generation(prepared)
+    }
+
+    pub fn abort_checkpoint_generation(&mut self) -> io::Result<()> {
+        self.store.abort_checkpoint_generation()
+    }
+
     pub fn checkpoint(&mut self) -> io::Result<()> {
         self.store.checkpoint()
     }

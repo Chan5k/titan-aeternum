@@ -9,6 +9,11 @@ mod pages;
 mod phase5_failpoints;
 mod wal;
 
+mod generation_manifest;
+mod generation_builder;
+mod generation_runtime;
+pub use generation_runtime::{CheckpointBudget, CheckpointCapture, CheckpointResult, PreparedCheckpoint};
+
 use index::Tree;
 use pages::{Location, Snapshot, KEY_LIMIT};
 use serde::Serialize;
@@ -132,6 +137,7 @@ pub struct Store {
     recovery: wal::Recovery,
     poisoned: bool,
     last_write: Option<WriteProfile>,
+    generation: Option<generation_runtime::Runtime>,
     // Last field: keep the file lock until the other handles are dropped.
     fence: wal::Fence,
 }
@@ -153,6 +159,9 @@ impl Store {
         let mut fence = wal::Fence::open(&dir.join(FENCE))?;
         #[cfg(test)]
         phase5_failpoints::at("open.locked");
+        if let Some(manifest) = generation_manifest::Manifest::read(&dir)? {
+            return Self::open_generation(dir, cache_limit, fence, manifest);
+        }
         let path = dir.join(SNAPSHOT);
         let wal_path = dir.join(WAL);
         if fence.empty()? {
@@ -199,6 +208,7 @@ impl Store {
             recovery,
             poisoned: false,
             last_write: None,
+            generation: None,
             fence,
         })
     }
@@ -336,6 +346,19 @@ impl Store {
 
     pub fn checkpoint(&mut self) -> io::Result<()> {
         self.healthy()?;
+        if self.generation.is_some() {
+            if self.recovery.bytes == 0 {
+                return Ok(());
+            }
+            let capture = self.begin_checkpoint_generation(CheckpointBudget::default())?;
+            let result = capture.build()
+                .and_then(|prepared| self.publish_checkpoint_generation(prepared))
+                .map(|_| ());
+            if result.is_err() && !self.poisoned {
+                self.abort_checkpoint_generation()?;
+            }
+            return result;
+        }
         let path = self.dir.join(TEMP);
         if path.try_exists()? {
             fs::remove_file(&path)?;

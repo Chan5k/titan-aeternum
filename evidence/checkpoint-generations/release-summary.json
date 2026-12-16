@@ -1,0 +1,18 @@
+{
+  "passing": 206,
+  "failing": 0,
+  "ignored": 9,
+  "target_summaries": 33,
+  "manual_ignored": [
+    "test raft::tests::raft_hundred_thousand ... ignored, extended run: cargo test --release --lib raft_hundred_thousand -- --ignored --nocapture",
+    "test raft::tests::raft_snapshot_hundred_thousand ... ignored, extended snapshot run: cargo test --release --lib raft_snapshot_hundred_thousand -- --ignored --nocapture",
+    "test raft::tests::raft_ten_thousand ... ignored, extended run: cargo test --release --lib raft_ten_thousand -- --ignored --nocapture",
+    "test hundred_k ... ignored, manual: 100k rows and actual fsync",
+    "test million ... ignored, manual: 1 million rows and actual fsync",
+    "test scale ... ignored, manual: bounded native fsync and multi-million row allocation",
+    "test real_scan_cap_is_still_enforced_and_streaming_bypasses_materialization ... ignored, manual: allocates over 192 MiB for the reference materializing scan",
+    "test phase4_baseline ... ignored, manual: actual fsync and multi-million row allocation",
+    "test hundred_thousand_rows ... ignored, manual 100k-row storage-amplification benchmark"
+  ],
+  "native_release_binary_sha256": "9731a396110aabb49ff8538d3845367ab9de2dcc6e2a9fec30aa50f389e87470"
+}

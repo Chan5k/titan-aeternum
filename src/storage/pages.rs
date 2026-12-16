@@ -75,6 +75,7 @@ fn validate(page: &Page, number: u64, seq: u64) -> io::Result<()> {
 
 pub(super) struct Builder {
     file: File,
+    max_pages: u64,
     current: Page,
     seq: u64,
     page: u64,
@@ -85,10 +86,19 @@ pub(super) struct Builder {
 
 impl Builder {
     pub fn create(path: &Path, seq: u64) -> io::Result<Self> {
-        let mut file = File::create_new(path)?;
+        Self::bounded(File::create_new(path)?, seq, u64::MAX)
+    }
+
+    /// The caller owns cleanup of the newly created file on any write error.
+    pub(super) fn bounded(mut file: File, seq: u64, max_bytes: u64) -> io::Result<Self> {
+        let max_pages = max_bytes / SIZE as u64;
+        if max_pages == 0 {
+            return Err(invalid("checkpoint staging byte budget exceeded"));
+        }
         file.write_all(&[0; SIZE])?;
         Ok(Self {
             file,
+            max_pages,
             current: [0; SIZE],
             seq,
             page: 1,
@@ -101,6 +111,9 @@ impl Builder {
     fn flush(&mut self) -> io::Result<()> {
         if self.slots == 0 {
             return Ok(());
+        }
+        if self.page >= self.max_pages {
+            return Err(invalid("checkpoint staging byte budget exceeded"));
         }
         seal(
             &mut self.current,
@@ -235,6 +248,26 @@ pub(super) struct Snapshot {
 
 impl Snapshot {
     pub fn open(path: &Path, limit: usize) -> io::Result<(Self, Tree<Entry>)> {
+        let mut tree = Tree::new();
+        let snapshot = Self::scan(path, limit, None, |key, _, here| {
+            tree.put(key, Entry::Clean(here));
+            Ok(())
+        })?;
+        Ok((snapshot, tree))
+    }
+
+    /// Validate and visit in key order without building a second base tree.
+    /// None visits only keys and locations. Some(n) also reads one value at
+    /// a time, rejecting declared lengths above n before buffering any data.
+    pub(super) fn scan(
+        path: &Path,
+        limit: usize,
+        max_value: Option<usize>,
+        mut visit: impl FnMut(Vec<u8>, &[u8], Location) -> io::Result<()>,
+    ) -> io::Result<Self> {
+        if limit == 0 {
+            return Err(invalid("checkpoint cache must hold at least one page"));
+        }
         let mut file = File::open(path)?;
         let mut meta = [0; SIZE];
         file.read_exact(&mut meta)?;
@@ -255,25 +288,37 @@ impl Snapshot {
             misses: 0,
         });
         let snapshot = Self { seq, pages, pool };
-        let mut tree = Tree::new();
+        let mut seen = 0u64;
+        let mut value = Vec::new();
         let mut cursor = Location { page: 1, slot: 0 };
         let mut last: Option<Vec<u8>> = None;
         while cursor.page < pages {
             let here = cursor;
-            let key = snapshot.walk(&mut cursor, None)?;
+            value.clear();
+            let key = snapshot.walk(
+                &mut cursor,
+                max_value.map(|_| &mut value),
+                max_value.unwrap_or(super::MAX_FRAME),
+            )?;
             if last.as_ref().is_some_and(|prev| prev >= &key) {
                 return Err(invalid("out-of-order checkpoint keys"));
             }
             last = Some(key.clone());
-            tree.put(key, Entry::Clean(here));
+            visit(key, &value, here)?;
+            seen += 1;
         }
-        if tree.len as u64 != records {
+        if seen != records {
             return Err(invalid("checkpoint record count mismatch"));
         }
-        Ok((snapshot, tree))
+        Ok(snapshot)
     }
 
-    fn walk(&self, cursor: &mut Location, mut out: Option<&mut Vec<u8>>) -> io::Result<Vec<u8>> {
+    fn walk(
+        &self,
+        cursor: &mut Location,
+        mut out: Option<&mut Vec<u8>>,
+        max_value: usize,
+    ) -> io::Result<Vec<u8>> {
         let mut key = Vec::new();
         let mut remaining = 0;
         let mut first = true;
@@ -305,6 +350,9 @@ impl Snapshot {
                 if RECORD + key_len > cell.len() || remaining > super::MAX_FRAME as u64 {
                     return Err(invalid("invalid record length"));
                 }
+                if remaining > max_value as u64 {
+                    return Err(invalid("checkpoint value byte budget exceeded"));
+                }
                 key.extend_from_slice(&cell[RECORD..RECORD + key_len]);
                 cell = &cell[RECORD + key_len..];
                 first = false;
@@ -323,7 +371,7 @@ impl Snapshot {
 
     pub fn read(&self, key: &[u8], mut location: Location) -> io::Result<Vec<u8>> {
         let mut value = Vec::new();
-        if self.walk(&mut location, Some(&mut value))? != key {
+        if self.walk(&mut location, Some(&mut value), super::MAX_FRAME)? != key {
             return Err(invalid("index key mismatch"));
         }
         Ok(value)

@@ -139,9 +139,19 @@ fn journal(log: &mut File, event: Value) -> io::Result<()> {
 }
 
 fn interrupt(dir: &Path, log: &mut File, mode: &str, target: &str) -> io::Result<()> {
+    interrupt_named(dir, log, mode, target, HARNESS)
+}
+
+fn interrupt_named(
+    dir: &Path,
+    log: &mut File,
+    mode: &str,
+    target: &str,
+    harness: &str,
+) -> io::Result<()> {
     let mut guard = Guard(
         Command::new(std::env::current_exe()?)
-            .args(["--exact", HARNESS, "--nocapture", "--test-threads=1"])
+            .args(["--exact", harness, "--nocapture", "--test-threads=1"])
             .env(CHILD_MODE, mode)
             .current_dir(dir)
             .stdin(Stdio::piped())
@@ -427,3 +437,6 @@ fn kill_matrix() -> io::Result<()> {
     case("commit.ack", None, "lost_frame")?;
     case("commit.ack", None, "coherent_rollback")
 }
+
+#[cfg(target_os = "linux")]
+mod incremental_sql;

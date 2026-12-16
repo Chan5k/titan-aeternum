@@ -9,6 +9,8 @@ use std::{cmp::Ordering, sync::Arc, time::Instant};
 mod eval;
 mod parse;
 pub mod permissions;
+mod point;
+pub(crate) use point::PointWrite;
 mod query;
 mod sort;
 use eval::*;
@@ -327,9 +329,9 @@ impl Database {
         }
         Ok(delta)
     }
-    fn change(&mut self, name: &str, remove: BTreeSet<String>, add: Vec<Row>) -> R<()> {
+    fn prepare_change(&self, name: &str, remove: &BTreeSet<String>, add: Vec<Row>) -> R<Changes> {
         let table = self.table(name)?;
-        let edits = self.stage(table, &remove, add)?;
+        let edits = self.stage(table, remove, add)?;
         if !remove.is_empty() {
             let gone = remove
                 .iter()
@@ -338,9 +340,7 @@ impl Database {
                 .collect();
             self.referenced(name, Some(&gone))?;
         }
-        let table = self.tables.get_mut(name).ok_or("unknown table")?;
-        edits.apply(Arc::make_mut(table), &remove);
-        Ok(())
+        Ok(edits)
     }
 }
 
@@ -392,14 +392,124 @@ fn indices(t: &Table, fields: &[String]) -> R<Vec<usize>> {
     Ok(indices)
 }
 
-pub fn run(db: &mut Database, sql: &str, params: &[V]) -> R<V> {
-    let start = Instant::now();
+fn validate_params(params: &[V]) -> R<()> {
     if params
         .iter()
         .any(|v| v.is_array() || v.is_object() || (v.is_u64() && !v.is_i64()))
     {
         return Err("parameters must be scalar values; integers are signed 64-bit".into());
     }
+    Ok(())
+}
+
+struct Dml {
+    label: &'static str,
+    name: String,
+    affected: usize,
+    remove: BTreeSet<String>,
+    edits: Changes,
+}
+
+// Both publication modes use the same binding, predicate evaluation,
+// assignment semantics and complete constraint validation. A point plan
+// declines unsupported statements before enumerating a range or table.
+fn prepare_dml(db: &Database, stmt: Stmt, params: &[V], point_only: bool) -> R<Option<Dml>> {
+    let (label, name, affected, remove, add) = match stmt {
+        Stmt::Insert(name, fields, rows) => {
+            let t = db.table(&name)?;
+            let pos = if fields.is_empty() {
+                (0..t.cols.len()).collect()
+            } else {
+                indices(t, &fields)?
+            };
+            let mut add = Vec::with_capacity(rows.len());
+            let mut bytes = 0usize;
+            for expressions in rows {
+                if expressions.len() != pos.len() {
+                    return Err("INSERT arity mismatch".into());
+                }
+                let mut row: Row = t.cols.iter().map(|c| c.default.clone()).collect();
+                for (mut e, i) in expressions.into_iter().zip(&pos) {
+                    bind(&mut e, &[], params, false)?;
+                    row[*i] = eval(&e, &[], None)?
+                }
+                charge_edit(&mut bytes, &row)?;
+                add.push(row)
+            }
+            let n = add.len();
+            ("Insert", name, n, BTreeSet::new(), add)
+        }
+        Stmt::Update(..) | Stmt::Delete(..) => {
+            let (name, mut assignments, mut pred, delete) = match stmt {
+                Stmt::Update(n, a, f) => (n, a, f, false),
+                Stmt::Delete(n, f) => (n, Vec::new(), f, true),
+                _ => unreachable!(),
+            };
+            let t = db.table(&name)?;
+            let cols = t.fields(&name);
+            if let Some(p) = &mut pred {
+                bind(p, &cols, params, false)?
+            }
+            let keys = assignments.iter().map(|a| a.0.clone()).collect::<Vec<_>>();
+            let pos = indices(t, &keys)?;
+            for (_, e) in &mut assignments {
+                bind(e, &cols, params, false)?
+            }
+            let mut remove = BTreeSet::new();
+            let mut add = Vec::new();
+            let mut bytes = 0usize;
+            let access = Access::choose(t, pred.as_ref());
+            if point_only
+                && (!matches!(access, Access::Primary(_))
+                    || t.pk().is_some_and(|pk| pos.contains(&pk)))
+            {
+                return Ok(None);
+            }
+            for (key, row) in access.open(t) {
+                if !passes(pred.as_ref(), row, None)? {
+                    continue;
+                }
+                remove.insert(key.clone());
+                if !delete {
+                    let mut new = (**row).clone();
+                    for ((_, e), i) in assignments.iter().zip(&pos) {
+                        new[*i] = eval(e, row, None)?
+                    }
+                    charge_edit(&mut bytes, &new)?;
+                    add.push(new)
+                }
+            }
+            let n = remove.len();
+            (
+                if delete { "Delete" } else { "Update" },
+                name,
+                n,
+                remove,
+                add,
+            )
+        }
+        _ => return Ok(None),
+    };
+    let edits = db.prepare_change(&name, &remove, add)?;
+    Ok(Some(Dml {
+        label,
+        name,
+        affected,
+        remove,
+        edits,
+    }))
+}
+
+fn write_result(label: &str, name: &str, affected: usize, start: Instant) -> R<V> {
+    Ok(json!({"columns":[],"rows":[],"affected":affected,"plan":[{
+        "id":0,"parent":null,"operator":label,"detail":name,"estimated_rows":null,
+        "estimated_cost":null,"actual_rows":affected,"elapsed_us":start.elapsed().as_micros() as u64
+    }]}))
+}
+
+pub fn run(db: &mut Database, sql: &str, params: &[V]) -> R<V> {
+    let start = Instant::now();
+    validate_params(params)?;
     let stmt = parse::parse(sql)?;
     let (label, name, affected) = match stmt {
         Stmt::Read(q, mode) => return query::read(db, *q, params, mode),
@@ -429,72 +539,12 @@ pub fn run(db: &mut Database, sql: &str, params: &[V]) -> R<V> {
             db.alter(&name, None, Some(&col))?;
             ("Drop Column", name, 0)
         }
-        Stmt::Insert(name, fields, rows) => {
-            let t = db.table(&name)?;
-            let pos = if fields.is_empty() {
-                (0..t.cols.len()).collect()
-            } else {
-                indices(t, &fields)?
-            };
-            let mut add = Vec::with_capacity(rows.len());
-            let mut bytes = 0usize;
-            for expressions in rows {
-                if expressions.len() != pos.len() {
-                    return Err("INSERT arity mismatch".into());
-                }
-                let mut row: Row = t.cols.iter().map(|c| c.default.clone()).collect();
-                for (mut e, i) in expressions.into_iter().zip(&pos) {
-                    bind(&mut e, &[], params, false)?;
-                    row[*i] = eval(&e, &[], None)?
-                }
-                charge_edit(&mut bytes, &row)?;
-                add.push(row)
-            }
-            let n = add.len();
-            db.change(&name, BTreeSet::new(), add)?;
-            ("Insert", name, n)
-        }
-        Stmt::Update(..) | Stmt::Delete(..) => {
-            let (name, mut assignments, mut pred, delete) = match stmt {
-                Stmt::Update(n, a, f) => (n, a, f, false),
-                Stmt::Delete(n, f) => (n, Vec::new(), f, true),
-                _ => unreachable!(),
-            };
-            let t = db.table(&name)?;
-            let cols = t.fields(&name);
-            if let Some(p) = &mut pred {
-                bind(p, &cols, params, false)?
-            }
-            let keys = assignments.iter().map(|a| a.0.clone()).collect::<Vec<_>>();
-            let pos = indices(t, &keys)?;
-            for (_, e) in &mut assignments {
-                bind(e, &cols, params, false)?
-            }
-            let mut remove = BTreeSet::new();
-            let mut add = Vec::new();
-            let mut bytes = 0usize;
-            let access = Access::choose(t, pred.as_ref());
-            for (key, row) in access.open(t) {
-                if !passes(pred.as_ref(), row, None)? {
-                    continue;
-                }
-                remove.insert(key.clone());
-                if !delete {
-                    let mut new = (**row).clone();
-                    for ((_, e), i) in assignments.iter().zip(&pos) {
-                        new[*i] = eval(e, row, None)?
-                    }
-                    charge_edit(&mut bytes, &new)?;
-                    add.push(new)
-                }
-            }
-            let n = remove.len();
-            db.change(&name, remove, add)?;
-            (if delete { "Delete" } else { "Update" }, name, n)
+        Stmt::Insert(..) | Stmt::Update(..) | Stmt::Delete(..) => {
+            let dml = prepare_dml(db, stmt, params, false)?.ok_or("invalid DML")?;
+            let table = db.tables.get_mut(&dml.name).ok_or("unknown table")?;
+            dml.edits.apply(Arc::make_mut(table), &dml.remove);
+            (dml.label, dml.name, dml.affected)
         }
     };
-    Ok(json!({"columns":[],"rows":[],"affected":affected,"plan":[{
-        "id":0,"parent":null,"operator":label,"detail":name,"estimated_rows":null,
-        "estimated_cost":null,"actual_rows":affected,"elapsed_us":start.elapsed().as_micros() as u64
-    }]}))
+    write_result(label, &name, affected, start)
 }

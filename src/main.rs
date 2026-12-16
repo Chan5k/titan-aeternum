@@ -20,7 +20,9 @@ also permits a private container network and the wildcard container listener.
 Plaintext by default: never publish these ports on a public interface.
 Optional TITAN_WRITER_TOKEN enables delegated DML. For mutual TLS set
 TITAN_TLS_CERT, TITAN_TLS_KEY, TITAN_TLS_CA, TITAN_TLS_PEER_PINS and TITAN_TLS_ROLE_PINS;
-set TITAN_REQUIRE_TLS=1 to reject incomplete TLS configuration.";
+set TITAN_REQUIRE_TLS=1 to reject incomplete TLS configuration.
+TITAN_INCREMENTAL_SQL=1 enables experimental local point SQL persistence.
+With the node stopped: titan migrate-incremental --data PATH.";
 
 fn invalid(reason: &str) -> io::Error {
     io::Error::new(ErrorKind::InvalidInput, reason)
@@ -135,6 +137,21 @@ async fn main() -> io::Result<()> {
     if args.iter().any(|a| a == "--help" || a == "-h") {
         println!("{HELP}");
         return Ok(());
+    }
+    if args.first().is_some_and(|s| s == "migrate-incremental") {
+        let [_, flag, data] = args.as_slice() else {
+            return Err(invalid("usage: titan migrate-incremental --data PATH"));
+        };
+        if flag != "--data" || data.is_empty() {
+            return Err(invalid("usage: titan migrate-incremental --data PATH"));
+        }
+        let data = PathBuf::from(data);
+        let engine = data.join("engine");
+        if !engine.is_dir() {
+            return Err(invalid("existing node engine directory required"));
+        }
+        let _lock = node::lock_data_dir(&data)?;
+        return titan::tx::Engine::open(engine)?.migrate_incremental();
     }
     let cfg = Config::parse(
         &args,

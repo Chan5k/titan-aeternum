@@ -92,7 +92,7 @@ impl Fence {
     }
 }
 
-pub(super) fn serialize(ops: &[BatchOp]) -> io::Result<Vec<u8>> {
+pub(super) fn payload_size(ops: &[BatchOp]) -> io::Result<usize> {
     let bad = || {
         io::Error::new(
             io::ErrorKind::InvalidInput,
@@ -107,7 +107,11 @@ pub(super) fn serialize(ops: &[BatchOp]) -> io::Result<Vec<u8>> {
         }
         size += 13 + key.len() + n;
     }
-    let mut data = Vec::with_capacity(size);
+    Ok(size)
+}
+
+pub(super) fn serialize(ops: &[BatchOp]) -> io::Result<Vec<u8>> {
+    let mut data = Vec::with_capacity(payload_size(ops)?);
     data.extend_from_slice(&(ops.len() as u32).to_le_bytes());
     for (key, value) in ops {
         data.push(u8::from(value.is_some()));

@@ -290,6 +290,7 @@ impl Store {
             recovery,
             poisoned: false,
             last_write: None,
+            group: None,
             generation: Some(Runtime {
                 layout,
                 cleanup_pending,

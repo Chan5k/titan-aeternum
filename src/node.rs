@@ -1,6 +1,7 @@
 //! Single-writer Raft node. The transition boundary is always
 //! compute -> durably persist -> emit peer actions -> durably apply -> client.
 mod durable;
+mod group;
 mod maintenance;
 mod metrics;
 #[cfg(test)]
@@ -117,7 +118,8 @@ struct Node {
     journal: Journal,
     // Drop order matters: Engine cancels outstanding captures, worker joins,
     // then (last field) the directory ownership lock is released.
-    engine: Engine,
+    engine: group::EngineSlot,
+    group: group::Batches,
     maintenance: maintenance::Maintenance,
     pending: BTreeMap<u64, Pending>,
     read_queue: Vec<ReadJob>,
@@ -155,6 +157,7 @@ impl Node {
         policy.preflight(&cfg.data.join("engine"))?;
         let voters = cfg.peers.keys().copied().collect::<Vec<_>>();
         let quorum = voters.len() / 2 + 1;
+        let group = group::Batches::load(voters.len())?;
         let (journal, stable) = Journal::open(&cfg.data.join("raft"), cfg.id, &voters)?;
         let raft = Raft::try_new(cfg.id, voters, stable, rand::random()).map_err(crate::invalid)?;
         let mut engine = Engine::open(cfg.data.join("engine"))?;
@@ -178,7 +181,8 @@ impl Node {
         let mut node = Self {
             raft,
             journal,
-            engine,
+            engine: group::EngineSlot::new(engine),
+            group,
             maintenance,
             links,
             network,
@@ -247,7 +251,8 @@ impl Node {
                 .map(|(i,limit)|json!({"applied_index":i,"byte_limit":limit,"retry_at":i.saturating_add(COMPACT_RETRY_ADVANCE).max(stable.base_index().saturating_add(COMPACT_AFTER))})),
             "security":self.network.security_status(), "quorum_read_rounds":self.quorum_rounds,
             "metrics":metrics, "catalog":engine["catalog"], "engine":engine,
-            "maintenance":maintenance, "storage":self.journal.store.stats()
+            "maintenance":maintenance, "storage":self.journal.store.stats(),
+            "group_commit":self.group
         })
     }
 
@@ -529,6 +534,7 @@ impl Node {
     fn apply_committed(&mut self) -> io::Result<()> {
         let first = self.engine.applied_index() + 1;
         let end = self.raft.stable.commit_index;
+        let mut grouped = self.apply_local_group(first, end)?;
         for index in first..=end {
             let entry = self
                 .raft
@@ -537,15 +543,20 @@ impl Node {
                 .ok_or_else(|| crate::invalid("missing committed log entry"))?;
             let term = entry.term;
             let kind = operation(&entry.command);
-            let started = Instant::now();
-            let result = self.engine.apply(index, &entry.command)?;
-            self.metrics.engine_apply.record(started.elapsed());
-            if self.engine.applied_index() != index {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "state machine index did not advance",
-                ));
-            }
+            let result = if let Some(results) = &mut grouped {
+                results.next().ok_or_else(|| crate::invalid("missing grouped outcome"))?
+            } else {
+                let started = Instant::now();
+                let result = self.engine.apply(index, &entry.command)?;
+                self.metrics.engine_apply.record(started.elapsed());
+                if self.engine.applied_index() != index {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "state machine index did not advance",
+                    ));
+                }
+                result
+            };
             self.metrics.applied += 1;
             let outcome = if result.is_ok() {
                 "applied"
@@ -712,7 +723,7 @@ impl Node {
                 _ = reads.tick() => self.read_tick()?,
                 event = inbox.recv() => {
                     match event {
-                        Some(event) => self.receive(event)?,
+                        Some(event) => self.dispatch_group(event, &mut inbox).await?,
                         None => return Err(io::Error::other("network actor closed")),
                     }
                 }

@@ -176,6 +176,10 @@ impl Journal {
         ))
     }
 
+    pub(super) fn committed_index(&self) -> u64 {
+        self.header.committed
+    }
+
     pub fn persist(&mut self, stable: &Stable) -> io::Result<()> {
         let old = &self.header;
         let old_base = old.base();

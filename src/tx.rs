@@ -17,6 +17,7 @@ use std::sync::{Arc, OnceLock};
 pub mod history;
 mod incremental;
 mod metadata;
+mod group;
 use incremental::Overlay;
 pub mod retry_window;
 #[cfg(test)]
@@ -1161,7 +1162,7 @@ impl Engine {
 
         if let Some(write) = &point {
             // Validate and stage against the old visible image. No row, index
-            // or logical-version change is published in memory before fsync.
+            // or logical-version change is visible to the caller before fsync.
             let db = self.images[&old_head].as_ref();
             let size = image_sizes[&old_head];
             let next_size = match write {
@@ -1246,7 +1247,9 @@ impl Engine {
             .map(|(_, v)| v.as_ref().map_or(0, Vec::len)).sum();
         let metadata_key_bytes = batch[meta_start..].iter().map(|(k, _)| k.len()).sum();
         let serialized = Instant::now();
-        self.store.apply(&batch)?;
+        // Ordinary calls are durable here. A consumed, privately staged
+        // engine cannot be observed again until the whole group is fenced.
+        self.store.stage_or_apply(batch)?;
         let persisted = Instant::now();
         if let Some(write) = point {
             // The point branch is allowed only with no remaining user snapshot

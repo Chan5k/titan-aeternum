@@ -1,0 +1,11 @@
+{"check": "begin", "binary_sha256": "ac989c2666856d29a7c649233a2ca51e824a45d5dc78cd3eb7abc336de09109d", "gateway_sha256": "000052bbb31bacd6403bdc91302738676f7ea5b6f78b28c67434ba8466c40318", "voters": 5}
+{"check": "rejected", "cleartext": true, "wrong_password": true}
+{"check": "TLS-SCRAM", "tls": "TLSv1.3", "server": "0.1.0-TITAN", "iterations": 32768, "verified_server_signature": true}
+{"check": "session-settings", "roundtrip": true, "unsupported_encoding": "0A000"}
+{"check": "simple", "failed_tx": "25P02", "savepoint_recovered": true, "isolation": true}
+{"check": "standalone-read-gate", "later_write": "0A000", "second_read": "0A000"}
+{"check": "extended", "describe": true, "prepared": true, "text": true, "binary": true, "suspended": true, "rollback_before_sync": true, "verified_directly": true}
+{"check": "copy-text", "imported": 2, "exported": 5, "batch_on_duplicate": "atomic failure"}
+{"check": "cancel", "state": "57014", "scope": "gateway read cancellation before quorum returns, no native preemption", "after_cancel_s": 1.6252}
+{"check": "terminate", "uncommitted_delete_rolled_back": true}
+{"check": "complete", "status": "passed"}

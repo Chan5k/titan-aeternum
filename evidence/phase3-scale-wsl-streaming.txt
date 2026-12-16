@@ -1,0 +1,28 @@
+{"scope": "single engine only", "target_rows": 10000000, "timeout_s": 330, "address_space_limit_kib": 9000000, "fs": "ext2/ext3", "benchmark_binary_sha256": "d62364b54e6a7bbd11a68e6f3f44e1216047ee1dc87df55963c46f8b048991e7"}
+
+running 1 test
+test scale ... {"ingest_seconds":1.4430859,"milestone_rows":500000,"peak_rss_kib":234060,"scope":"single engine, no Raft"}
+{"ingest_seconds":3.839836435,"milestone_rows":1000000,"peak_rss_kib":444720,"scope":"single engine, no Raft"}
+{"ingest_seconds":7.143237029,"milestone_rows":1500000,"peak_rss_kib":653768,"scope":"single engine, no Raft"}
+{"ingest_seconds":11.426275461,"milestone_rows":2000000,"peak_rss_kib":866972,"scope":"single engine, no Raft"}
+{"ingest_seconds":16.569660322,"milestone_rows":2500000,"peak_rss_kib":1076364,"scope":"single engine, no Raft"}
+{"ingest_seconds":22.894027469,"milestone_rows":3000000,"peak_rss_kib":1294064,"scope":"single engine, no Raft"}
+{"ingest_seconds":29.927674668999998,"milestone_rows":3500000,"peak_rss_kib":1502980,"scope":"single engine, no Raft"}
+{"ingest_seconds":37.894313331,"milestone_rows":4000000,"peak_rss_kib":1712200,"scope":"single engine, no Raft"}
+{"ingest_seconds":46.997601315,"milestone_rows":4500000,"peak_rss_kib":1921252,"scope":"single engine, no Raft"}
+{"ingest_seconds":56.289121427,"milestone_rows":5000000,"peak_rss_kib":2130788,"scope":"single engine, no Raft"}
+{"ingest_seconds":66.783353411,"milestone_rows":5500000,"peak_rss_kib":2340080,"scope":"single engine, no Raft"}
+{"ingest_seconds":78.173781218,"milestone_rows":6000000,"peak_rss_kib":2549360,"scope":"single engine, no Raft"}
+{"ingest_seconds":90.73863939,"milestone_rows":6500000,"peak_rss_kib":2758272,"scope":"single engine, no Raft"}
+{"ingest_seconds":104.481590602,"milestone_rows":7000000,"peak_rss_kib":2967616,"scope":"single engine, no Raft"}
+{"ingest_seconds":119.212146808,"milestone_rows":7500000,"peak_rss_kib":3163476,"scope":"single engine, no Raft"}
+{"ingest_seconds":135.306371857,"milestone_rows":8000000,"peak_rss_kib":3373720,"scope":"single engine, no Raft"}
+{"ingest_seconds":152.787460316,"milestone_rows":8500000,"peak_rss_kib":3582840,"scope":"single engine, no Raft"}
+{"ingest_seconds":170.364435778,"milestone_rows":9000000,"peak_rss_kib":3796100,"scope":"single engine, no Raft"}
+{"ingest_seconds":189.427522993,"milestone_rows":9500000,"peak_rss_kib":4005684,"scope":"single engine, no Raft"}
+{"ingest_seconds":209.327834463,"milestone_rows":10000000,"peak_rss_kib":4215712,"scope":"single engine, no Raft"}
+{"checkpoint_seconds":0.618806603,"expected_sum":860000020,"ingest_seconds":209.32800486,"pages_bytes":359346176,"peak_rss_kib":4215772,"point_read_p50_ns":6883,"point_read_p99_ns":50821,"point_reads":2048,"reopen_seconds":5.359409945,"scope":"single engine, no Raft","verified_rows_after_reopen":10000000}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 217.95s
+

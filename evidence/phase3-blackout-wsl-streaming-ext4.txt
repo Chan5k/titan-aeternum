@@ -1,0 +1,51 @@
+{"event": "leader-prefix-compacted", "leader": 3, "offline_voter": 1, "offline_last_index": 3, "snapshot_index": 10, "retained_log_entries": 0}
+{"event": "snapshot-installed-on-lagging-replica", "node": 1, "snapshot_index": 10, "commit_index": 11, "data_sha256": "e34e59131bd3825f668b486baaef3d9b90aa94f17c71c029c9a973ca5bb27dc9"}
+{"event": "installed-snapshot-survived-restart", "node": 1, "index": 10}
+{"event": "stale-minority-read-denied", "old_leader": 3, "current_leader": 4}
+{"event": "proof-passed", "test_table": "snapshot_fe854436", "snapshot_index": 10, "nodes": 5}
+{"event": "leader", "node": 4, "ledger_table": "ledger_570db987", "accounts_table": "accounts_570db987"}
+{"event": "bulk-load", "records": 100000, "seconds": 7.494, "records_per_second": 13344.7}
+{"event": "indexed-plan", "plan": {"affected": 0, "columns": [], "plan": [{"actual_rows": 1, "detail": "1 fields", "elapsed_us": 2, "estimated_cost": 1, "estimated_rows": 1, "id": 0, "operator": "Project", "parent": null}, {"actual_rows": 1, "detail": "ledger_570db987 | 2 of 3 fields | filter pushed", "elapsed_us": 10, "estimated_cost": 17, "estimated_rows": 1, "id": 1, "operator": "Primary Key Index Scan", "parent": 0}], "rows": []}}
+{"event": "balance-before", "total": 200000}
+{"event": "durable-ack", "id": 16, "value": 1112}
+{"event": "durable-ack", "id": 0, "value": 1000}
+{"event": "leader-failover", "old": 4, "new": 2, "seconds": 0.67}
+{"event": "durable-ack", "id": 17, "value": 1119}
+{"event": "durable-ack", "id": 1, "value": 1007}
+{"event": "durable-ack", "id": 18, "value": 1126}
+{"event": "durable-ack", "id": 2, "value": 1014}
+{"event": "durable-ack", "id": 19, "value": 1133}
+{"event": "durable-ack", "id": 3, "value": 1021}
+{"event": "durable-ack", "id": 20, "value": 1140}
+{"event": "durable-ack", "id": 4, "value": 1028}
+{"event": "durable-ack", "id": 21, "value": 1147}
+{"event": "durable-ack", "id": 5, "value": 1035}
+{"event": "durable-ack", "id": 22, "value": 1154}
+{"event": "durable-ack", "id": 6, "value": 1042}
+{"event": "durable-ack", "id": 23, "value": 1161}
+{"event": "durable-ack", "id": 7, "value": 1049}
+{"event": "durable-ack", "id": 24, "value": 1168}
+{"event": "durable-ack", "id": 8, "value": 1056}
+{"event": "durable-ack", "id": 25, "value": 1175}
+{"event": "durable-ack", "id": 9, "value": 1063}
+{"event": "durable-ack", "id": 26, "value": 1182}
+{"event": "durable-ack", "id": 10, "value": 1070}
+{"event": "durable-ack", "id": 27, "value": 1189}
+{"event": "durable-ack", "id": 11, "value": 1077}
+{"event": "durable-ack", "id": 28, "value": 1196}
+{"event": "durable-ack", "id": 12, "value": 1084}
+{"event": "durable-ack", "id": 29, "value": 1203}
+{"event": "durable-ack", "id": 13, "value": 1091}
+{"event": "durable-ack", "id": 30, "value": 1210}
+{"event": "durable-ack", "id": 14, "value": 1098}
+{"event": "durable-ack", "id": 31, "value": 1217}
+{"event": "durable-ack", "id": 15, "value": 1105}
+{"event": "concurrent-write-latency", "count": 32, "p50_ms": 59.27, "p99_ms": 693.91}
+{"event": "durable-ack", "id": 8000001, "value": 31415}
+{"event": "minority-refused", "minority": [2, 1], "majority": [3, 4, 5], "leader": 3, "reason": "TIMEOUT"}
+{"event": "replicas-converged", "data_sha256": "c31c3210c5b5904103a8945469ac5da12c9ff9c5912d90214ba57ecac4242356"}
+{"event": "crash-during-transaction", "tx": "crash-570db987"}
+{"event": "verified-full-ledger-after-restart", "rows": 100000}
+{"event": "recovery", "replica_indices": {"1": [184, 184], "2": [184, 184], "3": [184, 184], "4": [184, 184], "5": [184, 184]}, "verified_acknowledgements": 33, "seconds": 6.828}
+{"event": "pass", "total_balance": 200000, "elapsed_s": 22.898, "records": 100000}
+/mnt/d/TITAN Phase III/evidence/phase3-blackout/blackout-1797433987460116112.json

@@ -1,0 +1,283 @@
+{
+  "started": "2026-12-16T16:09:36.114Z",
+  "url": "http://127.0.0.1:3094/#leviathan",
+  "routes": [
+    "cluster",
+    "sql",
+    "storage",
+    "transactions",
+    "consensus",
+    "performance",
+    "chaos",
+    "replay",
+    "leviathan"
+  ],
+  "reports": {
+    "compatibility": {
+      "file": "docs/phase4-compatibility.md",
+      "sha256": "39d6a31425b33ceae504d6844ad6c18df48523d3c1522c39e9858a05711f42bb"
+    },
+    "migration": {
+      "file": "evidence/phase4-migrate-live.json",
+      "sha256": "88155cfeff29d249c7eb8c0af3e29703b40094ff0e7d7612147413a09d52e2c5"
+    },
+    "tenants": {
+      "file": "docs/phase4-tenants.md",
+      "sha256": "032fea4713d5045c8b35085a7056a0750867f926fd1c964bcc611cec7e4f143e"
+    },
+    "qualification": {
+      "file": "docs/phase4-results.md",
+      "sha256": "65ea155816d23f8b42ad0662daf37d76e8fc7b67a96b63ec9feb4ed9268a39db"
+    },
+    "storage": {
+      "file": "docs/phase4-storage.md",
+      "sha256": "6f8d5a1065f9a55cc758c21a1f567a6438e0b5cabfccbbaedbaf30bc6233a931"
+    }
+  },
+  "jobs": {
+    "migration": {
+      "id": "52d3ab57-fff3-4d87-96b0-63daf65dab6b",
+      "state": "completed",
+      "started": "2026-12-16T16:09:38.042Z",
+      "finished": "2026-12-16T16:09:39.612Z",
+      "polls": 2,
+      "output": "{\n  \"fixture_binary_sha256\": \"ac989c2666856d29a7c649233a2ca51e824a45d5dc78cd3eb7abc336de09109d\",\n  \"migrator_sha256\": \"0c29e450ec9487343a927ec33b84c221a40aadc36561a4362509081009082794\",\n  \"verified_rows\": 1025,\n  \"witness_sha256\": \"90f635b1667340984e518b50d2a20b43f2b66c96daa3c44a8eabbad8eb56f7e6\",\n  \"then_rejected_existing_destination\": true,\n  \"scope\": \"private offline one-table logical conversion after native SQL writes\"\n}\n",
+      "independentWitness": "90f635b1667340984e518b50d2a20b43f2b66c96daa3c44a8eabbad8eb56f7e6"
+    },
+    "benchmark": {
+      "id": "54324604-c53a-4741-b8c4-78744bd0cd9f",
+      "state": "completed",
+      "started": "2026-12-16T16:09:40.086Z",
+      "finished": "2026-12-16T16:09:42.850Z",
+      "polls": 4,
+      "output": "{\"case\": \"durable point-record scale\", \"binary_sha256\": \"e25053875567cdd9da413aade6ef42dcc188407415293879477dca0685e8549a\", \"filesystem\": \"ext2/ext3\", \"target_rows\": [10000], \"address_space_limit_kib\": 8500000, \"timeout_s\": 45}\n{\"checkpoint_seconds\":0.017504727,\"ingest_seconds\":0.036523597,\"linux_io_counters_during_probe\":{\"cancelled_write_bytes\":0,\"rchar\":109,\"read_bytes\":0,\"syscr\":4,\"syscw\":1024,\"wchar\":1069568,\"write_bytes\":2117632},\"mutation_p50_us\":9087.404,\"mutation_p99_us\":12170.628,\"mutations\":256,\"pages_bytes_after_probe\":319488,\"pages_bytes_before_probe\":319488,\"peak_rss_kib\":7036,\"point_read_p50_us\":0.311,\"point_read_p99_us\":1.162,\"probe\":\"read + update + durable commit of one integer record\",\"reopen_seconds\":0.006449061,\"rows\":10000,\"scope\":\"single engine record API; no SQL, network, or replication\",\"storage_stats_before_reopen\":{\"cache_hits\":10180,\"cache_limit\":256,\"cache_misses\":77,\"cache_pages\":77,\"checkpoint_sequence\":4,\"dirty_records\":256,\"keys\":10001,\"last_local_write\":{\"fence_write_and_sync_us\":5005,\"index_publish_us\":2,\"sequence\":260,\"wal_append_and_sync_us\":4957,\"wal_encode_us\":0},\"merges\":0,\"pages\":78,\"recovered_batches\":0,\"sequence\":260,\"splits\":663,\"torn_bytes\":0,\"wal_bytes\":20992},\"verified_point_samples\":2048,\"verified_rows_after_reopen\":10000,\"wal_bytes_added\":20992,\"wal_bytes_per_mutation\":82.0}\n"
+    },
+    "qualification": {
+      "id": "64832ba1-4abf-4d16-adc1-1501bee3651f",
+      "state": "completed",
+      "started": "2026-12-16T16:09:43.165Z",
+      "finished": "2026-12-16T16:09:57.657Z",
+      "polls": 15,
+      "output": "Verified offline witnesses\nVerified offline SQL-to-record migration\nVerified loopback PostgreSQL wire\nVerified tenant API policy\nVerified tenant isolation, recovery and restore\n",
+      "journalSHA256": "663786d8570a8934053d5137ffef5b901ceaccadec54a4b9f9f9dbee384f936d",
+      "checks": [
+        {
+          "name": "offline witnesses",
+          "status_code": 0,
+          "seconds": 0.08288399100092647
+        },
+        {
+          "name": "offline SQL-to-record migration",
+          "status_code": 0,
+          "seconds": 1.4998592600004486
+        },
+        {
+          "name": "loopback PostgreSQL wire",
+          "status_code": 0,
+          "seconds": 2.8550308430003497
+        },
+        {
+          "name": "tenant API policy",
+          "status_code": 0,
+          "seconds": 0.23708071000146447
+        },
+        {
+          "name": "tenant isolation, recovery and restore",
+          "status_code": 0,
+          "seconds": 9.42179557199961
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "op": "stats",
+      "viewport": 1536,
+      "result": {
+        "records": 0,
+        "sequence": 1
+      }
+    },
+    {
+      "op": "get",
+      "viewport": 1536,
+      "result": {
+        "exists": false,
+        "key": "qa-30dddbad-9ecd-4534-b810-1c7b36d6bfd3",
+        "records": 0,
+        "sequence": 1,
+        "value": null
+      }
+    },
+    {
+      "op": "put",
+      "viewport": 1536,
+      "result": {
+        "exists": true,
+        "key": "qa-30dddbad-9ecd-4534-b810-1c7b36d6bfd3",
+        "records": 1,
+        "sequence": 2,
+        "value": "Record → lab · ✓ dc7bc2f2-1570-4510-8761-419521edfeeb"
+      }
+    },
+    {
+      "op": "get",
+      "viewport": 1536,
+      "result": {
+        "exists": true,
+        "key": "qa-30dddbad-9ecd-4534-b810-1c7b36d6bfd3",
+        "records": 1,
+        "sequence": 2,
+        "value": "Record → lab · ✓ dc7bc2f2-1570-4510-8761-419521edfeeb"
+      }
+    },
+    {
+      "op": "get",
+      "viewport": 390,
+      "result": {
+        "exists": true,
+        "key": "qa-30dddbad-9ecd-4534-b810-1c7b36d6bfd3",
+        "records": 1,
+        "sequence": 2,
+        "value": "Record → lab · ✓ dc7bc2f2-1570-4510-8761-419521edfeeb"
+      }
+    }
+  ],
+  "layouts": {
+    "desktop": {
+      "width": 1536,
+      "height": 1000,
+      "pageOverflow": 0,
+      "contentOverflow": 0
+    },
+    "reopened": {
+      "width": 1536,
+      "height": 1000,
+      "pageOverflow": 0,
+      "contentOverflow": 0
+    },
+    "qualification": {
+      "width": 1536,
+      "height": 1000,
+      "pageOverflow": 0,
+      "contentOverflow": 0
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "pageOverflow": 0,
+      "contentOverflow": 0
+    },
+    "mobile-record": {
+      "width": 390,
+      "height": 844,
+      "pageOverflow": 0,
+      "contentOverflow": 0
+    },
+    "mobile-report": {
+      "width": 390,
+      "height": 844,
+      "pageOverflow": 0,
+      "contentOverflow": 0
+    },
+    "compact": {
+      "width": 320,
+      "height": 720,
+      "pageOverflow": 0,
+      "contentOverflow": 0
+    },
+    "tablet": {
+      "width": 820,
+      "height": 1180,
+      "pageOverflow": 0,
+      "contentOverflow": 0
+    }
+  },
+  "errors": [],
+  "browser": "160.0.8195.19",
+  "overview": {
+    "records": [
+      {
+        "records": 10000,
+        "wal_bytes_per_mutation": 82,
+        "p50_ms": 9.985392,
+        "p99_ms": 12.9695
+      },
+      {
+        "records": 100000,
+        "wal_bytes_per_mutation": 82,
+        "p50_ms": 10.027074,
+        "p99_ms": 13.051680000000001
+      },
+      {
+        "records": 1000000,
+        "wal_bytes_per_mutation": 82,
+        "p50_ms": 10.008691,
+        "p99_ms": 12.077582
+      },
+      {
+        "records": 10000000,
+        "wal_bytes_per_mutation": 82,
+        "p50_ms": 16.987359,
+        "p99_ms": 32.259357
+      }
+    ],
+    "migrated_rows": 1025,
+    "clients": [
+      {
+        "name": "psycopg",
+        "status": "Partial: cleanup warning"
+      },
+      {
+        "name": "psql",
+        "status": "Scoped probe passed"
+      },
+      {
+        "name": "asyncpg",
+        "status": "Scoped probe passed"
+      },
+      {
+        "name": "node-postgres",
+        "status": "Scoped probe passed"
+      },
+      {
+        "name": "JDBC",
+        "status": "Scoped probe passed"
+      },
+      {
+        "name": "Prisma raw",
+        "status": "Scoped probe passed"
+      },
+      {
+        "name": "Prisma",
+        "status": "Unsupported in probe"
+      },
+      {
+        "name": "SQLAlchemy",
+        "status": "Unsupported in probe"
+      },
+      {
+        "name": "Django",
+        "status": "Unsupported in probe"
+      },
+      {
+        "name": "SQLx",
+        "status": "Scoped probe passed"
+      },
+      {
+        "name": "Diesel",
+        "status": "Scoped probe passed"
+      }
+    ],
+    "qualification_passed": 5,
+    "tenant_history_count": 8
+  },
+  "checkedUtf8Limits": true,
+  "resumedQualification": "64832ba1-4abf-4d16-adc1-1501bee3651f",
+  "sql": {
+    "path": "quorum",
+    "value": 1
+  },
+  "passed": true,
+  "finished": "2026-12-16T16:10:01.973Z"
+}

@@ -1,0 +1,22 @@
+Wed Dec 16 14:37:04 UTC 2026
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Filesystem     Type 1K-blocks    Used Available Use% Mounted on
+/dev/vdb       ext4  20466256 1112064  18289232   6% /workspace
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.06s
+     Running tests/phase2_storage_profile.rs (target/release/build/titan/80a033f070de52e2/out/phase2_storage_profile-80a033f070de52e2)
+
+running 1 test
+test hundred_k ... {"batch":1000,"checkpoint_us":12017,"cold_rss_kib":2772,"ingest_us":1281525,"ingested_rss_kib":47864,"last_logged_profile":{"clone_and_expire_us":5,"durable_store_us":1074,"execute_and_receipt_us":8,"gc_and_metadata_us":80,"image_hash_and_dedup_us":0,"index":166,"logical_image_encode_us":0,"publish_us":3},"last_logged_store":{"fence_write_and_sync_us":167,"index_publish_us":3,"sequence":166,"wal_append_and_sync_us":902,"wal_encode_us":1},"local_p50_ns":4537,"local_p99_ns":41291,"local_read_count":2048,"logged_p50_ns":1179874,"logged_p99_ns":3433041,"logged_read_count":64,"pages_bytes":3428352,"peak_rss_kib":50924,"reopen_us":53269,"rows":100000,"snapshot_bytes":3377438,"snapshot_export_us":9288,"update_profile":{"clone_and_expire_us":7,"durable_store_us":2144,"execute_and_receipt_us":4506,"gc_and_metadata_us":82,"image_hash_and_dedup_us":5439,"index":102,"logical_image_encode_us":7602,"publish_us":3727},"update_store":{"fence_write_and_sync_us":845,"index_publish_us":22,"sequence":102,"wal_append_and_sync_us":1271,"wal_encode_us":3},"update_us":24999,"update_wal_bytes":58245,"wal_bytes":7229393}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.53s
+

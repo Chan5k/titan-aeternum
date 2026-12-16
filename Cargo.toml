@@ -1,0 +1,19 @@
+[package]
+name = "titan"
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+crc32fast = "1"
+subtle = "2"
+sha2 = "0.10"
+tokio-rustls = { version = "=0.26.4", default-features = false, features = ["ring", "tls12"] }
+rand = "0.8"
+
+[dev-dependencies]
+tempfile = "3"
+proptest = "1"

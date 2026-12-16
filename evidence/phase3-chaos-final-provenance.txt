@@ -1,0 +1,8 @@
+source-binary=05fc49bb61c1350c8ba0c1a7a90f226533a756eb0b362e8605bc0d0b4ff50250
+ext4
+3e6b4ad8b4ca54c1582d0639ddc800e03d4a999e93fcbcd7da9acec0ffd47cb2  tools/phase2_chaos.py
+python3 -B -O tools/phase2_chaos.py --run-native --seconds 60 --seed 330120261216
+harness-exit=0
+1af47482d41c78f2dffd498507e4f28bafc42bc07820ab3b801e65000b938ced  tests/phase2_history_witness.py
+python3 -B -O tools/phase2_chaos.py --replay phase3-chaos-final.jsonl
+python3 -B -O tests/phase2_history_witness.py phase3-chaos-final.jsonl

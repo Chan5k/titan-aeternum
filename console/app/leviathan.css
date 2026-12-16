@@ -1,0 +1,33 @@
+.lv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lv-heading{padding:1px 3px}
+.lv-heading>svg{color:var(--accent)}
+.lv-heading strong{font-size:13px}
+.lv-heading .fine{padding-left:9px;border-left:1px solid var(--line)}
+.lv-sandbox,.lv-drills{display:flex;flex-direction:column;align-self:start;width:100%}
+.lv-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lv-field>span{display:flex;justify-content:space-between;align-items:baseline;color:var(--dim);font-size:11.5px}
+.lv-field small{font:10.5px var(--mono)}
+.lv .lv-field input,.lv-field textarea{width:100%;border:1px solid var(--line);border-radius:4px;background:var(--base);padding:6px 9px;color:var(--fg);font:12px/1.5 var(--mono)}
+.lv-field textarea{resize:vertical;min-height:44px;max-height:30vh}
+.lv-field textarea::placeholder{color:var(--dim)}
+.lv-field [aria-invalid=true]{border-color:var(--bad)}
+.lv-drill{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--row) + 4px) var(--pad);gap:var(--pad)}
+.lv-drill+.lv-drill,.lv-caption,.lv-output{border-top:1px solid var(--line2)}
+.lv-drill p{margin-top:2px}
+.lv-drill button{flex:none}
+.lv-caption{background:var(--side);padding:8px var(--pad)}
+.lv-output{background:var(--base);font:11.5px/1.65 var(--mono);tab-size:2;margin:0;padding:10px var(--pad);white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:210px}
+.lv-report{max-height:52vh}
+.lv .tabs{row-gap:0}
+.lv .tabs button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
+.lv .tabs button:hover{color:var(--light)}
+.lv-storage :is(td,th):not(:first-child){text-align:right}
+.lv-drivers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.lv-drivers>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:calc(var(--row) + 2px) var(--pad);border-bottom:1px solid var(--line2)}
+.lv-drivers code{overflow-wrap:anywhere}
+@container(max-width:420px){
+ .lv-storage .table-window :is(th,td){font-size:10px;padding-inline:5px}
+ .lv-drill{gap:7px;align-items:flex-start}
+ .lv-drill .button{margin-top:2px}
+ .lv .metric{padding-inline:7px}
+}

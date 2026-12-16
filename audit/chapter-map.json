@@ -1,0 +1,750 @@
+{
+  "V": {
+    "0": [
+      "Partially implemented",
+      "src;console;tools",
+      "console/tests/aeternum.mjs",
+      "docs/phase5-results.md",
+      "Integrated local lab, not a fully general database OS."
+    ],
+    "1": [
+      "Partially implemented",
+      "src/node.rs;src/tx.rs;src/node/phase3_consistency.rs",
+      "evidence/phase5-baseline-check.py;tests/phase4_baseline.rs",
+      "evidence/phase5-baseline-capacity-wsl.json;docs/phase5-architecture.md",
+      "Snapshot failure corrected; general SQL remains image-oriented."
+    ],
+    "2": [
+      "Experimental, verified within bounds",
+      "src/phase5_kernel.rs",
+      "tests/phase5-kernel.rs",
+      "evidence/phase5-kernel.txt",
+      "Trusted cooperative jobs only; not kernel-wide CPU/I/O/OS scheduling."
+    ],
+    "3": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No compute/storage disaggregation, object-tier or remote page ownership."
+    ],
+    "4": [
+      "Partially implemented",
+      "src/storage.rs;src/storage/pages.rs;src/storage/wal.rs",
+      "tests/storage.rs",
+      "evidence/phase4-storage-tests.txt",
+      "Inherited bounded page cache/checkpoint; not a new durable memory tier or algorithm."
+    ],
+    "5": [
+      "Partially implemented",
+      "src/storage/index.rs;src/phase4_storage.rs",
+      "tests/phase4_storage.rs",
+      "evidence/phase4-storage-review-run.txt",
+      "Point B+ tree/storage pathway; requested research alternatives and automatic selection not qualified."
+    ],
+    "6": [
+      "Experimental, verified within bounds",
+      "src/phase5_temporal.rs;examples/phase5_research.rs",
+      "tests/phase5_temporal.rs;tests/phase5_temporal_capacity.rs",
+      "evidence/phase5-native-research.jsonl;docs/phase5_temporal.md",
+      "Embedded bounded bitemporal point history only; no temporal SQL, replication, general aggregates, or retention."
+    ],
+    "7": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No general incremental view/computation, change-propagation DAG or differential dataflow. Point mutation logging is not incremental query evaluation."
+    ],
+    "8": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No universal or distributed dataflow engine."
+    ],
+    "9": [
+      "Partially implemented",
+      "src/sql/query.rs",
+      "tests/sql.rs;tests/phase5_equivalence.py",
+      "evidence/phase5-equivalence.json;docs/phase3-query.md",
+      "Inherited adaptive plans/streaming scalar operators and bounded equivalence, not a general research optimizer."
+    ],
+    "10": [
+      "Experimental, verified within bounds",
+      "tests/phase5_equivalence.py",
+      "tests/phase5_equivalence.py",
+      "evidence/phase5-equivalence.json",
+      "Finite executable rewrite comparisons and negative controls; no symbolic/universal proof."
+    ],
+    "11": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No native JIT or machine code, IR/SSA translator, translation validator, deoptimization or SIMD compiler."
+    ],
+    "12": [
+      "Partially implemented",
+      "src/raft.rs;src/raft/simulation.rs;examples/phase5_replicated_points.rs",
+      "src/raft/tests.rs;tools/phase5_replicated_witness.py",
+      "evidence/phase3-consistency.json;evidence/phase5_replicated_points.jsonl",
+      "Bounded models and native drills, no runtime refinement or general protocol proof."
+    ],
+    "13": [
+      "Experimental, verified within bounds",
+      "src/tx/history.rs;src/storage.rs;src/phase4_storage.rs",
+      "tests/storage.rs;tools/phase5_failpoints.py",
+      "evidence/phase5_failpoints.json;evidence/phase4-storage-review-witness.jsonl",
+      "Finite model and single-writer / fixed-group crash histories, not universal durable linearizability."
+    ],
+    "14": [
+      "Experimental, verified within bounds",
+      "src/storage/phase5_failpoints.rs;src/storage/wal.rs",
+      "tools/phase5_failpoints.py",
+      "evidence/phase5_failpoints.txt;evidence/phase5_failpoints.json",
+      "Test-only SIGKILL and separate unproven physical power loss."
+    ],
+    "15": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No distributed clock uncertainty protocol or external consistency guarantee."
+    ],
+    "16": [
+      "Partially implemented",
+      "src/tx.rs;src/phase4_storage.rs;examples/phase5_replicated_points.rs",
+      "tests/sql.rs;tests/phase4_storage.rs",
+      "evidence/phase5_replicated_points.jsonl;docs/phase2-sharding.md",
+      "Whole-image SQL validation, bounded point OCC, narrow gateway ledger; no general cross-shard native transactions."
+    ],
+    "17": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No transparent federation or remote pushdown."
+    ],
+    "18": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No general row provenance/change-causal graph; traces and per-key revisions are separate evidence."
+    ],
+    "19": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No autonomous failure diagnosis; proof artifacts, failpoint replay and liveness/readiness are manual/inspectable."
+    ],
+    "20": [
+      "Partially implemented",
+      "src/raft/simulation.rs",
+      "src/raft/tests.rs",
+      "evidence/phase5-integrated-release-tests.txt",
+      "Seeded modeled Raft replay, not an infrastructure counterfactual platform."
+    ],
+    "21": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No continuous autonomous optimization, actuation or controlled rollback policy."
+    ],
+    "22": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No live database-engine upgrade protocol."
+    ],
+    "23": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No demonstrated hardware-aware NUMA/GPU/direct I/O runtime or code generation."
+    ],
+    "24": [
+      "Partially implemented",
+      "examples/phase4_record_bench.rs;tests/phase4_baseline.rs;tools/phase2_read_perf.py",
+      "tests/phase4_baseline_audit.py",
+      "evidence/phase4_baseline_summary.json;evidence/phase4-record-wsl.jsonl",
+      "Distinct finite tests and APIs; no new Phase V throughput claim or equal hardware comparison."
+    ],
+    "25": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No separate transactional programming language."
+    ],
+    "26": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No transactional application runtime, app ecosystem or external app sandbox."
+    ],
+    "27": [
+      "Experimental, verified within bounds",
+      "examples/phase5_research.rs;tools/phase5_replicated_witness.py;tests/phase5_equivalence.py",
+      "console/tests/aeternum.mjs;tools/phase5_failpoints.py",
+      "evidence/phase5-browser-review/verification.json;evidence/phase5-native-research.jsonl",
+      "Scoped research tools, not a complete automated research lab."
+    ],
+    "28": [
+      "Implemented, verified within bounds",
+      "console/app/aeternum.tsx;console/app/aeternum.css;console/aeternum.mjs",
+      "console/tests/aeternum.mjs",
+      "evidence/phase5-browser-review/verification.json",
+      "Native temporal and managed experiments plus archive panes inside MONOLITH; chapter's wider ambitions excluded."
+    ],
+    "29": [
+      "Partially implemented",
+      "console/app/aeternum.tsx;console/app/inspect.tsx",
+      "console/tests/aeternum.mjs",
+      "evidence/phase5-browser-review/verification.json",
+      "Live local workflows and displayed finite traces, not a cross-engine integrated debugger."
+    ],
+    "30": [
+      "Implemented, verified within bounds",
+      "evidence/phase5-baseline-check.py;console/tests/aeternum.mjs",
+      "evidence/phase5-baseline-check.py;console/tests/aeternum.mjs",
+      "docs/phase5-architecture.md;evidence/phase5-browser-review/verification.json",
+      "Independent limited adversarial review; no exhaustive qualification."
+    ],
+    "31": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "Operation Singularity not executed; smaller private drills are not substitutes."
+    ],
+    "32": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No new Phase V external application qualification; prior synthetic Phase IV fixtures remain separately verified."
+    ],
+    "33": [
+      "Partially implemented",
+      "docs/phase5-results.md",
+      "evidence/phase5-baseline-check.py",
+      "docs/phase5-architecture.md",
+      "Auditable local report, no external publication/certification."
+    ],
+    "34": [
+      "Partially implemented",
+      "docs;tests;tools",
+      "tools/phase5_failpoints.py",
+      "docs/PHASE-V.md",
+      "Versioned source, raw observations and reproducible commands, not an automated organization-wide knowledge system."
+    ],
+    "35": [
+      "Partially implemented",
+      "docs/phase5-coverage.md",
+      "",
+      "docs/phase5-results.md",
+      "A-H mapped; partial advances, not all gates completed."
+    ],
+    "36": [
+      "Partially implemented",
+      "docs/phase5-coverage.md",
+      "",
+      "docs/phase5-results.md",
+      "Honest partial delivery; no claim to full Phase V."
+    ]
+  },
+  "III": {
+    "0": [
+      "Partially implemented",
+      "src;console;tools",
+      "",
+      "docs/phase3-results.md",
+      "Local engineering research, not full product."
+    ],
+    "1": [
+      "Implemented, verified within bounds",
+      "tools/phase3_wsl.py",
+      "tools/phase3_blackout.py",
+      "evidence/phase3-windows-release.json",
+      "Verified local Windows/WSL setup."
+    ],
+    "2": [
+      "Partially implemented",
+      "src;tests;tools",
+      "",
+      "docs/phase3-independent-review.md",
+      "Qualified subset; no universal guarantee."
+    ],
+    "3": [
+      "Implemented, verified within bounds",
+      "docs/phase3-agents.md",
+      "",
+      "docs/phase3-agents.md",
+      "Actual documented roles; six parallel slots ceiling."
+    ],
+    "4": [
+      "Partially implemented",
+      "tools/phase3_blackout.py",
+      "evidence/phase3-baseline/oracle.py",
+      "evidence/phase3-baseline;docs/phase3-baseline.md",
+      "Native baseline, scoped verification."
+    ],
+    "5": [
+      "Partially implemented",
+      "src/storage.rs;src/sql/query.rs;src/tx.rs;src/raft.rs;tools/phase2_shards.py",
+      "tests/storage.rs;tests/sql.rs",
+      "docs/phase3-coverage.md;docs/phase3-consistency.md",
+      "No arbitrary online sharding or dynamic membership."
+    ],
+    "6": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No SQL JIT or machine code."
+    ],
+    "7": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No general vectorized or SIMD engine; streaming scalar SQL is not vectorization."
+    ],
+    "8": [
+      "Partially implemented",
+      "src/sql/query.rs",
+      "tests/sql.rs",
+      "evidence/phase3-query-diff.json",
+      "Adaptive native join decisions; no continuous optimizer."
+    ],
+    "9": [
+      "Partially implemented",
+      "tools/phase2_shards.py",
+      "evidence/phase3-consistency.json",
+      "docs/phase2-sharding.md",
+      "One-host, manually routed gateway; not geographic."
+    ],
+    "10": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No native document, vector, graph or time-series engines."
+    ],
+    "11": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No cross-model execution."
+    ],
+    "12": [
+      "Partially implemented",
+      "tools;src/sql.rs",
+      "tests",
+      "docs/phase3-stream.md;evidence/phase3-stream-final.jsonl",
+      "Bounded transactional outbox with real restart; no general multi-host stream compute or CDC."
+    ],
+    "13": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No WASM."
+    ],
+    "14": [
+      "Partially implemented",
+      "src/storage.rs;src/storage/images.rs",
+      "tests/storage.rs",
+      "docs/phase3-backup.md;evidence/phase3-backup-final.json",
+      "Offline incremental archive, no full new storage architecture."
+    ],
+    "15": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No database branches/merges."
+    ],
+    "16": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No autonomous placement, repair or self-tuning control plane."
+    ],
+    "17": [
+      "Partially implemented",
+      "src/security.rs;src/node/transport.rs;tools/titan_client.py",
+      "tests",
+      "docs/phase3-mtls-client.md;evidence/phase3-mtls-client-final.json",
+      "mTLS and local permissions; not enterprise identity or complete security assurance."
+    ],
+    "18": [
+      "Partially implemented",
+      "src/tx/history.rs;src/raft/simulation.rs;src/node/phase3_consistency.rs",
+      "src/raft/tests.rs;evidence/phase3-consistency.json",
+      "docs/phase3-consistency.md",
+      "Finite models and mutants; no formal proof of production runtime."
+    ],
+    "19": [
+      "Partially implemented",
+      "src/raft/simulation.rs",
+      "src/raft/tests.rs;tools/phase3_blackout.py",
+      "evidence/phase3-baseline/campaign.jsonl;evidence/phase3-chaos-final-summary.json",
+      "Bounded configurations and observed faults only."
+    ],
+    "20": [
+      "Partially implemented",
+      "src/sql/query.rs",
+      "evidence/phase3-postgres-streaming-oracle.py",
+      "evidence/phase3-postgres-streaming.json;evidence/phase3-chaos-final-replay.json",
+      "Corpus and limited crash modes."
+    ],
+    "21": [
+      "Partially implemented",
+      "src/sql/query.rs",
+      "tests/phase3_scale.rs;tools/phase3_blackout.py",
+      "evidence/phase3-scale-wsl-streaming.txt;evidence/phase3-blackout",
+      "10M embedded, 100k five-voter recovery; no SLA."
+    ],
+    "22": [
+      "Partially implemented",
+      "sdk;tools/titan_client.py;tools/phase3_wsl.py",
+      "sdk/tests",
+      "docs/PHASE-III.md;evidence/phase3-windows-release.json",
+      "Native clients/ops, PostgreSQL wire arrived as partial Phase IV gateway."
+    ],
+    "23": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "24": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "25": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "26": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "27": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "28": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "29": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "30": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "31": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "32": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "33": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "34": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "35": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "36": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "37": [
+      "Partially implemented",
+      "console/app;console/server.mjs",
+      "console/tests/monolith.mjs;console/tests/smoke.mjs",
+      "evidence/phase3-console;docs/phase3-monolith-review.md",
+      "Scoped browser/product feature; dedicated vector/graph/JIT/formal/autonomous/branching views not supplied; replay explicitly simulated."
+    ],
+    "38": [
+      "Partially implemented",
+      "tools/phase3_blackout.py;tools/demo.py",
+      "tools/phase3_blackout.py",
+      "evidence/phase3-blackout;docs/phase3-results.md",
+      "Five-voter local subset only."
+    ],
+    "39": [
+      "Partially implemented",
+      "docs/phase3-coverage.md;docs/phase3-agents.md",
+      "tools/phase3_blackout.py",
+      "docs/phase3-results.md;docs/phase3-independent-review.md",
+      "Evidence and delivery requirements met only within reported scope."
+    ],
+    "40": [
+      "Partially implemented",
+      "docs/phase3-coverage.md;docs/phase3-agents.md",
+      "tools/phase3_blackout.py",
+      "docs/phase3-results.md;docs/phase3-independent-review.md",
+      "Evidence and delivery requirements met only within reported scope."
+    ],
+    "41": [
+      "Partially implemented",
+      "docs/phase3-coverage.md;docs/phase3-agents.md",
+      "tools/phase3_blackout.py",
+      "docs/phase3-results.md;docs/phase3-independent-review.md",
+      "Evidence and delivery requirements met only within reported scope."
+    ],
+    "42": [
+      "Partially implemented",
+      "docs/phase3-coverage.md;docs/phase3-agents.md",
+      "tools/phase3_blackout.py",
+      "docs/phase3-results.md;docs/phase3-independent-review.md",
+      "Evidence and delivery requirements met only within reported scope."
+    ],
+    "43": [
+      "Partially implemented",
+      "docs/phase3-coverage.md;docs/phase3-agents.md",
+      "tools/phase3_blackout.py",
+      "docs/phase3-results.md;docs/phase3-independent-review.md",
+      "Evidence and delivery requirements met only within reported scope."
+    ]
+  },
+  "IV": {
+    "1": [
+      "Partially implemented",
+      "src/phase4_storage.rs",
+      "tests/phase4_storage.rs;examples/phase4_record_bench.rs",
+      "evidence/phase4-record-wsl.jsonl;evidence/phase4-storage-review-run.txt",
+      "Embedded point writes, no SQL storage cutover."
+    ],
+    "2": [
+      "Partially implemented",
+      "tools/phase4_pgwire.py",
+      "tests/phase4_pgwire_live.py;tests/phase4_pgclients.py",
+      "evidence/phase4-pgclients.jsonl;evidence/phase4-pgwire.jsonl",
+      "Partial wire/dialect and client matrix, three ORM failures."
+    ],
+    "3": [
+      "Partially implemented",
+      "tools/phase4_pgwire.py;examples/phase4_migrate.rs",
+      "tests/phase4_pgclients_migrate.py;tests/phase4_pgclients_apps.py",
+      "evidence/phase4-pgclients.jsonl;evidence/phase4-migrate-live.json",
+      "Small generated fixtures; no universal production migration or CDC."
+    ],
+    "4": [
+      "Partially implemented",
+      "src/phase4_storage.rs",
+      "tests/phase4_storage.rs;tests/phase4_storage_audit_replay.py",
+      "evidence/phase4-storage-review-model.jsonl",
+      "Point OCC; no general range/SSI."
+    ],
+    "5": [
+      "Partially implemented",
+      "tools/phase2_shards.py",
+      "evidence/phase5-baseline-check.py",
+      "evidence/phase2-shards-ext4.jsonl",
+      "Inherited narrow gateway, no new distributed transaction protocol."
+    ],
+    "6": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No global metadata and automatic placement."
+    ],
+    "7": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No online versioned schema evolution/backfill."
+    ],
+    "8": [
+      "Partially implemented",
+      "tools;src/security.rs",
+      "tools/phase4_acceptance.py",
+      "evidence/phase4-tenants.json;evidence/phase4-release-review-tenants.json",
+      "Local tenant isolation and cold recovery; not managed cloud."
+    ],
+    "9": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No serverless runtime."
+    ],
+    "10": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No distributed query fragment planner/execution."
+    ],
+    "11": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No JIT/SSA/native compiler/WASM."
+    ],
+    "12": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No GPU execution."
+    ],
+    "13": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No autonomous tuning."
+    ],
+    "14": [
+      "Partially implemented",
+      "src/phase4_storage.rs",
+      "tests/phase4_storage_audit_replay.py;tools/phase4_acceptance.py",
+      "evidence/phase4-storage-review-witness.jsonl",
+      "Point-level bounded witness and fail cases."
+    ],
+    "15": [
+      "Partially implemented",
+      "src/tx/history.rs",
+      "tests/phase4_storage_audit_replay.py",
+      "evidence/phase4-storage-review-model.jsonl",
+      "Finite point schedules, not exhaustive implementation proof."
+    ],
+    "16": [
+      "Partially implemented",
+      "src/storage.rs;src/phase4_storage.rs",
+      "tests/storage.rs;tests/phase4_baseline_audit.py",
+      "evidence/phase4_baseline_durability.txt;evidence/phase4-release-review-tenants.json",
+      "Local process/disk-error techniques; not physical power-cut or general PITR."
+    ],
+    "17": [
+      "Partially implemented",
+      "src/security.rs;tools/phase4_pgwire.py",
+      "tests/phase4_pgwire_live.py",
+      "evidence/phase4-pgwire.jsonl;evidence/phase4-tenants.json",
+      "Scoped mTLS and local wire TLS/SCRAM; no production certification."
+    ],
+    "18": [
+      "Partially implemented",
+      "examples/phase4_record_bench.rs;tests/phase4_baseline.rs",
+      "tests/phase4_baseline_audit.py",
+      "evidence/phase4_baseline_summary.json;evidence/phase4-release-review-repeat.jsonl",
+      "Four local sizes up to 10M, no 100M benchmark."
+    ],
+    "19": [
+      "Partially implemented",
+      "tools;docs",
+      "tools/phase4_acceptance.py",
+      "evidence/phase4-offline-acceptance.json",
+      "Local harnesses, no remote continuous deploy."
+    ],
+    "20": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "Local web MONOLITH exists; no new native workstation."
+    ],
+    "21": [
+      "Not implemented",
+      "",
+      "",
+      "",
+      "No cloud control center."
+    ],
+    "22": [
+      "Partially implemented",
+      "tools;src/phase4_storage.rs",
+      "tools/phase4_acceptance.py",
+      "evidence/phase4-qualification-final.jsonl;evidence/phase4-tenants-repeat.json",
+      "Actual local subsets, full Extinction absent."
+    ],
+    "23": [
+      "Partially implemented",
+      "evidence/phase4-release-review-check.py",
+      "evidence/phase4-release-review-check.py",
+      "docs/phase4-release-review.md",
+      "Finite independent adversarial review."
+    ],
+    "24": [
+      "Implemented, verified within bounds",
+      "docs/PHASE-IV.md;docs/phase4-agents.md",
+      "console/tests/leviathan.mjs",
+      "evidence/phase4-browser-integration/verification.json",
+      "Verified artifacts and launcher for scoped lab."
+    ],
+    "25": [
+      "Partially implemented",
+      "docs/phase4-coverage.md",
+      "",
+      "docs/phase4-results.md",
+      "Verified independent paths only."
+    ]
+  }
+}

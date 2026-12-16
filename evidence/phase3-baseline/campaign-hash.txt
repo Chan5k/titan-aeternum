@@ -1,0 +1,2 @@
+a36e7e6f690c4305b0ff53e0a236df78546d1e96e68c99ddbe0f524fada665c0  target/release/examples/phase3_campaign
+000bc2e3f2b331fdcd5a8f9cc4caa00511a29c5e9256d4a242ad73a599b07438  evidence/phase3_campaign.rs

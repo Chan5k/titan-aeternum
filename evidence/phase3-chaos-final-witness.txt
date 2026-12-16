@@ -1,0 +1,20 @@
+verified source a175f864113f3366c01eb7e7fc8d386aa409d306cd1a88af208be7b5c3a6032c
+client completions in orchestration window (not proof of continuous availability) 1 partition {'ack': 8, 'read': 13, 'conflict': 2}
+client completions in orchestration window (not proof of continuous availability) 2 follower {'ack': 19, 'read': 23, 'conflict': 2}
+client completions in orchestration window (not proof of continuous availability) 3 leader {'ack': 7, 'read': 15, 'conflict': 3}
+client completions in orchestration window (not proof of continuous availability) 4 partition {'ack': 7, 'read': 14, 'conflict': 4}
+client completions in orchestration window (not proof of continuous availability) 5 leader {'ack': 6, 'read': 11, 'conflict': 1}
+client completions in orchestration window (not proof of continuous availability) 6 follower {'ack': 14, 'read': 24, 'conflict': 7}
+client completions in orchestration window (not proof of continuous availability) 7 partition {'ack': 8, 'read': 13, 'conflict': 1}
+correctly rejected unverified all-node crash: missing crash
+correctly rejected missing tail: incomplete journal
+correctly rejected skipped sequence: discontinuous journal
+correctly rejected changed COMMIT response: COMMIT retry receipt mismatch
+correctly rejected minority write accepted: minority unexpectedly acknowledged or probe invalid {'seq': 192, 'event': 'minority', 'ns': 4323635571058, 'utc_ns': 1797433535994224817, 'key': 1, 'value': -907818, 'leader': 1, 'outcome': 'ACK', 'index': None, 'commits': [228, 228]}
+correctly rejected commit despite timeout: minority committed unconfirmed proposal
+correctly rejected minority read accepted: old leader gave minority quorum read or probe failed
+correctly rejected divergent replica apply: unconverged replica
+correctly rejected missing durable transfer: broken serial chain 229 9986024 9986059
+correctly rejected preserved sum but wrong balances: final balances disagree with ledger 9985971
+correctly rejected read older than prior ACKs: real-time inversion at rank 1
+correctly rejected post-crash ledger loss: changed on restart ledger

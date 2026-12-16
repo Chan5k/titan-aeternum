@@ -1,0 +1,7 @@
+target
+.git
+.env
+.titan-local
+console
+evidence
+**/__pycache__

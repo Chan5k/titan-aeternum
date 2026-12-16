@@ -1,0 +1,19 @@
+# Unmodified Phase III test artifacts keep their original bytes for SHA-256 replay.
+evidence/phase3-* -text
+evidence/phase3-*/** -text
+
+# Keep Phase IV raw verification evidence byte exact.
+evidence/phase4-* -text
+evidence/phase4-*/** -text
+
+evidence/phase4_baseline* -text
+
+# Save exact bytes for Phase V witnesses.
+evidence/phase5* -text
+evidence/phase5-*/** -text
+evidence/phase5_failpoints.txt -diff
+evidence/phase5-integrated-release-tests.txt -diff
+
+evidence/phase5* whitespace=cr-at-eol
+evidence/phase5-*/** whitespace=cr-at-eol
+evidence/phase5-kernel.txt -diff

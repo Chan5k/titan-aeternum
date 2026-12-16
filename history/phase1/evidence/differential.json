@@ -1,0 +1,6 @@
+{
+  "asserted_queries": 43,
+  "seed": 631,
+  "oracle": "SQLite in verifier memory only",
+  "unix_time": 1797430448.9763236
+}

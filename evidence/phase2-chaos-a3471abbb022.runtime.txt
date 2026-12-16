@@ -1,0 +1,12 @@
+Live native Linux lab; local disposable subprocesses, not Docker. Host may have other workloads.
+Command: TMPDIR="$PWD" python3 -B tools/phase2_chaos.py --run-native --seconds 120
+Generated seed: 120705847309841
+Working node directories: /workspace ext4
+History journal: /workspace ext4
+Pinned binary SHA-256: dcfc2845472ba94868f9d7aebf250a5032f997d9b91a4cd9fc5e3555b7c11017
+dcfc2845472ba94868f9d7aebf250a5032f997d9b91a4cd9fc5e3555b7c11017  target/release/titan
+3e6b4ad8b4ca54c1582d0639ddc800e03d4a999e93fcbcd7da9acec0ffd47cb2  tools/phase2_chaos.py
+3b71045862f535d84eab5c8fac67c80153143191fe8821efd4af8ade3d8612dc  tools/titan_client.py
+dff5f41e6d2acb5702778d8fb8d81521fd2d4997d1df5df8b8d07246305196b1  tests/phase2_history.py
+1af47482d41c78f2dffd498507e4f28bafc42bc07820ab3b801e65000b938ced  tests/phase2_history_witness.py
+Python 3.12.16

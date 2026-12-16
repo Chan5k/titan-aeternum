@@ -1,0 +1,5 @@
+{"event": "leader-prefix-compacted", "leader": 2, "offline_voter": 1, "offline_last_index": 3, "snapshot_index": 10, "retained_log_entries": 0}
+{"event": "snapshot-installed-on-lagging-replica", "node": 1, "snapshot_index": 10, "commit_index": 11, "data_sha256": "dd8d10f4ed3d3af6e4e1cd576ebcab33168c615405e48ea2c9e36d736398925d"}
+{"event": "installed-snapshot-survived-restart", "node": 1, "index": 10}
+{"event": "stale-minority-read-denied", "old_leader": 2, "current_leader": 4}
+{"event": "proof-passed", "test_table": "snapshot_2a9fcd46", "snapshot_index": 10, "nodes": 5}

@@ -1,0 +1,3 @@
+Native adapter SHA256: 3491310cec1772899b53162faf0756c55ab3e78fc63d00a2a647de051fe8b18f
+fixed: 5316 verified records, 0 mismatches, corpus e7de3678c5b28bf400ee09c0ef721b6075fac6697ed8dc4d01d5b053bf785108
+Additional native SQL replay: 5316 responses matched the recorded PostgreSQL oracle.

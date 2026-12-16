@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "D:\TITAN Phase II\tools\phase2_shards_cluster.py", line 120, in <module>
+    main()
+  File "D:\TITAN Phase II\tools\phase2_shards_cluster.py", line 75, in main
+    img, runner = image_id(args.image), image_id(args.runner)
+                  ^^^^^^^^^^^^^^^^^^^^
+  File "D:\TITAN Phase II\tools\phase2_shards_cluster.py", line 30, in image_id
+    value = subprocess.check_output(
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\inter\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\inter\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['docker', 'image', 'inspect', '--format', '{{.Id}}', 'sha256:a56f33d9fb3f001934a1559ff50780d925c05ec79e268558a58f0b3cbaca5601']' returned non-zero exit status 4294967295.

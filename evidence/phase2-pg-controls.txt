@@ -1,0 +1,11 @@
+Rejected: one-unit error next to signed minimum
+Rejected: wrong ordering
+Rejected: missing group
+Rejected: boolean in place of integer
+Rejected: incorrect mutation count
+Rejected: incorrect error type
+Rejected: oracle unexpectedly accepted invalid input
+Rejected: partial state after failed mutation
+Rejected: silent AVG cancellation
+Rejected: false rather than NULL
+10/10 independent in-memory corruptions rejected

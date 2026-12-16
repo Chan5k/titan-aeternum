@@ -1,0 +1,12 @@
+test_bounded_fifo_no_barging (__main__.AdmissionTests.test_bounded_fifo_no_barging) ... ok
+test_exact_capacity (__main__.AdmissionTests.test_exact_capacity) ... ok
+test_policy_and_names (__main__.AdmissionTests.test_policy_and_names) ... ok
+test_releases_on_unknown_failure_and_rejects_shutdown_while_active (__main__.AdmissionTests.test_releases_on_unknown_failure_and_rejects_shutdown_while_active) ... ok
+test_shutdown_cancels_waiters_not_admitted_calls (__main__.AdmissionTests.test_shutdown_cancels_waiters_not_admitted_calls) ... ok
+test_strict_limits (__main__.AdmissionTests.test_strict_limits) ... ok
+test_timed_out_ticket_cannot_block_next_caller (__main__.AdmissionTests.test_timed_out_ticket_cannot_block_next_caller) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.031s
+
+OK

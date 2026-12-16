@@ -1,0 +1,149 @@
+{
+  "scope": "five actual local voters; no geographic deployment",
+  "binary_sha256": "ac989c2666856d29a7c649233a2ca51e824a45d5dc78cd3eb7abc336de09109d",
+  "test_data_filesystem": "ext2/ext3",
+  "snapshot_trace": "blackout-1797433987460116112.jsonl",
+  "snapshot_sha256": "cdba646f7a7850dc701e0e92f129bf39b418d8fd730db882a8c6a70f33156dd3",
+  "integrity_trace": "demo-570db987.jsonl",
+  "integrity_sha256": "44fedf03a5de30da8699aa5ccbb9717f10f8a17f47c9e3e12855f0855a82dc40",
+  "result": {
+    "kind": "full-chaos",
+    "table": "ledger_570db987",
+    "records": 100000,
+    "bulk_records_per_second": 13344.7,
+    "failover_seconds": 0.67,
+    "acks_before_failover_report": 2,
+    "acknowledgements": 33,
+    "minority_reason": "TIMEOUT",
+    "reported_pre_crash_image_sha256": "c31c3210c5b5904103a8945469ac5da12c9ff9c5912d90214ba57ecac4242356",
+    "reported_common_recovery_index": 184,
+    "reported_verified_rows": 100000,
+    "recovery_seconds": 6.828,
+    "total_balance": 200000,
+    "elapsed_seconds": 22.898
+  },
+  "read_compare": [
+    {
+      "mode": "replicated",
+      "workers": 8,
+      "operations": 256,
+      "seconds": 14.4441,
+      "leader": 3,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 361,
+          "p50_us": 19010,
+          "p99_us": 25933,
+          "total_ns": 6904742442,
+          "window": 361
+        },
+        "journal_persist": {
+          "calls": 723,
+          "p50_us": 17895,
+          "p99_us": 22060,
+          "total_ns": 12266984393,
+          "window": 723
+        },
+        "quorum_query_execution": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        },
+        "quorum_round": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        }
+      },
+      "ops_per_second": 17.7,
+      "p50_ms": 448.948,
+      "p99_ms": 503.918
+    },
+    {
+      "mode": "quorum",
+      "workers": 8,
+      "operations": 256,
+      "seconds": 0.1471,
+      "leader": 3,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 361,
+          "p50_us": 19010,
+          "p99_us": 25933,
+          "total_ns": 6904742442,
+          "window": 361
+        },
+        "journal_persist": {
+          "calls": 723,
+          "p50_us": 17895,
+          "p99_us": 22060,
+          "total_ns": 12266984393,
+          "window": 723
+        },
+        "quorum_query_execution": {
+          "calls": 256,
+          "p50_us": 33,
+          "p99_us": 102,
+          "total_ns": 8766302,
+          "window": 256
+        },
+        "quorum_round": {
+          "calls": 189,
+          "p50_us": 534,
+          "p99_us": 922,
+          "total_ns": 102540707,
+          "window": 189
+        }
+      },
+      "ops_per_second": 1740.4,
+      "p50_ms": 4.27,
+      "p99_ms": 13.906
+    }
+  ],
+  "replicas": [
+    {
+      "id": 1,
+      "commit_index": 544,
+      "snapshot_index": 10,
+      "sha256": "c31c3210c5b5904103a8945469ac5da12c9ff9c5912d90214ba57ecac4242356"
+    },
+    {
+      "id": 2,
+      "commit_index": 544,
+      "snapshot_index": 0,
+      "sha256": "c31c3210c5b5904103a8945469ac5da12c9ff9c5912d90214ba57ecac4242356"
+    },
+    {
+      "id": 3,
+      "commit_index": 544,
+      "snapshot_index": 10,
+      "sha256": "c31c3210c5b5904103a8945469ac5da12c9ff9c5912d90214ba57ecac4242356"
+    },
+    {
+      "id": 4,
+      "commit_index": 544,
+      "snapshot_index": 0,
+      "sha256": "c31c3210c5b5904103a8945469ac5da12c9ff9c5912d90214ba57ecac4242356"
+    },
+    {
+      "id": 5,
+      "commit_index": 544,
+      "snapshot_index": 0,
+      "sha256": "c31c3210c5b5904103a8945469ac5da12c9ff9c5912d90214ba57ecac4242356"
+    }
+  ],
+  "not_tested_here": [
+    "multi-region",
+    "online voter rebalancing",
+    "arbitrary cross-shard SQL",
+    "online schema changes",
+    "JIT",
+    "cross-model queries",
+    "arbitrary PITR",
+    "power loss"
+  ]
+}

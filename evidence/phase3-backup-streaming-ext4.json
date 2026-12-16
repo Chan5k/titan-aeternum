@@ -1,0 +1,61 @@
+{
+  "binary_sha256": "ac989c2666856d29a7c649233a2ca51e824a45d5dc78cd3eb7abc336de09109d",
+  "before": {
+    "action": "create",
+    "point": "20261216T151236815763Z-5dedc8092602a1e79f1d3a72d4d50efe93ff4bca187e02a156441dddc17e6413.json",
+    "new_block_bytes": 3192772,
+    "captured_utc": "2026-12-16T15:12:36.815763+00:00",
+    "bytes": 9509052,
+    "voters": [
+      1,
+      2,
+      3
+    ],
+    "commit_index": 18,
+    "commit_term": 1,
+    "snapshot_sha256": "dab158d6deaf47cc8b69c86fdd704db6de9384ab1dd918769507f846d82022ef",
+    "data_sha256": "d9b37a28804c6d6747efa7f33eee4aff16864d95f4d965e3a61d2036096a2cb2"
+  },
+  "after": {
+    "action": "create",
+    "point": "20261216T151240090602Z-4f3c075010c055c706316b053c2df7e2780662c2bc63963622e04087840f67af.json",
+    "new_block_bytes": 1447451,
+    "captured_utc": "2026-12-16T15:12:40.090602+00:00",
+    "bytes": 11533365,
+    "voters": [
+      1,
+      2,
+      3
+    ],
+    "commit_index": 20,
+    "commit_term": 2,
+    "snapshot_sha256": "3cf9403a05f7cd10f8c24ab138c75295da8aa30eeec078d5adb014d80bbb4538",
+    "data_sha256": "9eb637837cdea395ec9b45db906c5dab0e6d08793d8166829c7dc508327dae41"
+  },
+  "unchanged_new_bytes": 0,
+  "payload_bytes_recovered": 1320100,
+  "recovered_rows": [
+    [
+      1,
+      1500
+    ],
+    [
+      2,
+      500
+    ]
+  ],
+  "restored_data_sha256": "d9b37a28804c6d6747efa7f33eee4aff16864d95f4d965e3a61d2036096a2cb2",
+  "restored_replicas": 3,
+  "new_commit_after_restore": true,
+  "identical_physical_files": 24,
+  "negative_controls": [
+    "cannot lock",
+    "restore target must not exist",
+    "no captured backup",
+    "invalid backup point",
+    "voters disagree on recovered state",
+    "manifest checksum mismatch",
+    "invalid block",
+    "native recovery rejected voter"
+  ]
+}

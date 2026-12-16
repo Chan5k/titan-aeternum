@@ -1,0 +1,26 @@
+809ad091c299928809459c4480eaa9ca6a21faa811fc1202c64960fffda6fcaa  target/release/build/titan/0615a4c719a84a44/out/phase2_sql-0615a4c719a84a44
+732a5da6dda6eb0c845ff1dca8620b5aac7940782bc2d64dda0416a7dfa2d135  target/release/build/titan/206ac97fa7d5a684/out/sql-206ac97fa7d5a684
+
+running 4 tests
+test signed_min_literal_remainder_and_exact_aggregate ... ok
+test reversed_and_intersecting_bounds_do_not_escape_or_panic ... ok
+test null_windows_group_binding_and_distinct_ordering ... ok
+test ordered_index_window_counts_accepted_rows_and_preserves_other_plans ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 10 tests
+test catalog_audit_rejects_bad_rows_and_dangling_uniques ... ok
+test ctes_and_subqueries ... ok
+test aggregate_left_join_and_having ... ok
+test rollback_violations_and_reopen ... ok
+test three_table_reorder_preserves_logical_columns_and_nulls ... ok
+test operator_measurements ... ok
+test input_and_resource_boundaries ... ok
+test parser_fuzz_seeded ... ok
+test randomized_primary_key_model ... ok
+test stable_ordering_external_and_aliases ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

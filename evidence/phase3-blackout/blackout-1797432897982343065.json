@@ -1,0 +1,148 @@
+{
+  "scope": "five actual local voters; no geographic deployment",
+  "binary_sha256": "4edf6bc4eaa5dd161028ee9d132eb21e64f29b5fa2f48a9f376f6f81ae2bf75c",
+  "snapshot_trace": "blackout-1797432897982343065.jsonl",
+  "snapshot_sha256": "6f793f2008852f3383f8ebd242cbd51d7e71f71bbf9615666262bfc2ed2ecb99",
+  "integrity_trace": "demo-889a3c53.jsonl",
+  "integrity_sha256": "189f7d213d6d352280410dcf8763ac04524896c91ae18ba59f8ebf932db9d456",
+  "result": {
+    "kind": "chaos-rehearsal",
+    "table": "ledger_889a3c53",
+    "records": 1000,
+    "bulk_records_per_second": 193063.3,
+    "failover_seconds": 0.624,
+    "acks_before_failover_report": 4,
+    "acknowledgements": 33,
+    "minority_reason": "TIMEOUT",
+    "reported_pre_crash_image_sha256": "d4be0efa4730141d89ab5526fd9f88ed1edf1aeff40327ccef9433679b5b370e",
+    "reported_common_recovery_index": 85,
+    "reported_verified_rows": 1000,
+    "recovery_seconds": 0.507,
+    "total_balance": 200000,
+    "elapsed_seconds": 5.446
+  },
+  "read_compare": [
+    {
+      "mode": "replicated",
+      "workers": 8,
+      "operations": 16,
+      "seconds": 0.019,
+      "leader": 2,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 22,
+          "p50_us": 143,
+          "p99_us": 644,
+          "total_ns": 3770497,
+          "window": 22
+        },
+        "journal_persist": {
+          "calls": 44,
+          "p50_us": 12,
+          "p99_us": 32,
+          "total_ns": 607069,
+          "window": 44
+        },
+        "quorum_query_execution": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        },
+        "quorum_round": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        }
+      },
+      "ops_per_second": 843.4,
+      "p50_ms": 5.791,
+      "p99_ms": 10.507
+    },
+    {
+      "mode": "quorum",
+      "workers": 8,
+      "operations": 16,
+      "seconds": 0.0151,
+      "leader": 2,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 22,
+          "p50_us": 143,
+          "p99_us": 644,
+          "total_ns": 3770497,
+          "window": 22
+        },
+        "journal_persist": {
+          "calls": 44,
+          "p50_us": 12,
+          "p99_us": 32,
+          "total_ns": 607069,
+          "window": 44
+        },
+        "quorum_query_execution": {
+          "calls": 16,
+          "p50_us": 30,
+          "p99_us": 75,
+          "total_ns": 527610,
+          "window": 16
+        },
+        "quorum_round": {
+          "calls": 12,
+          "p50_us": 484,
+          "p99_us": 597,
+          "total_ns": 5973642,
+          "window": 12
+        }
+      },
+      "ops_per_second": 1058.0,
+      "p50_ms": 5.478,
+      "p99_ms": 10.131
+    }
+  ],
+  "replicas": [
+    {
+      "id": 1,
+      "commit_index": 106,
+      "snapshot_index": 10,
+      "sha256": "d4be0efa4730141d89ab5526fd9f88ed1edf1aeff40327ccef9433679b5b370e"
+    },
+    {
+      "id": 2,
+      "commit_index": 106,
+      "snapshot_index": 0,
+      "sha256": "d4be0efa4730141d89ab5526fd9f88ed1edf1aeff40327ccef9433679b5b370e"
+    },
+    {
+      "id": 3,
+      "commit_index": 106,
+      "snapshot_index": 10,
+      "sha256": "d4be0efa4730141d89ab5526fd9f88ed1edf1aeff40327ccef9433679b5b370e"
+    },
+    {
+      "id": 4,
+      "commit_index": 106,
+      "snapshot_index": 0,
+      "sha256": "d4be0efa4730141d89ab5526fd9f88ed1edf1aeff40327ccef9433679b5b370e"
+    },
+    {
+      "id": 5,
+      "commit_index": 106,
+      "snapshot_index": 0,
+      "sha256": "d4be0efa4730141d89ab5526fd9f88ed1edf1aeff40327ccef9433679b5b370e"
+    }
+  ],
+  "not_tested_here": [
+    "multi-region",
+    "online voter rebalancing",
+    "arbitrary cross-shard SQL",
+    "online schema changes",
+    "JIT",
+    "cross-model queries",
+    "arbitrary PITR",
+    "power loss"
+  ]
+}

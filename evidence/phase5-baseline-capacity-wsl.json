@@ -1,0 +1,119 @@
+{
+  "scope": "one private voter, deterministic logical-size boundary; not a large SQL scale run",
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "python": "3.14.4",
+  "filesystem": "ext2/ext3",
+  "executable": "titan-phase5-linux",
+  "binary_sha256": "c10d5423aff1950358a791bc144461f4195bb79c6acce3f67ca5eac2c9177584",
+  "probe_sha256": "4cc7680e78ec5a75f32fa96c5d6a3ae1b87752a44b260c647027693448d461a7",
+  "cap_bytes": 536870912,
+  "address_space_cap_mib": 3072,
+  "initial": {
+    "role": "leader",
+    "index": 1,
+    "base": 0,
+    "retained": 1,
+    "deferred": null,
+    "hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc",
+    "images": 1,
+    "savepoints": 0
+  },
+  "pinned": {
+    "role": "leader",
+    "index": 86,
+    "base": 0,
+    "retained": 86,
+    "deferred": null,
+    "hash": "04b49221d62bfeb7bed1a292cf0a76b149808c2efe0a1f7d4e96b0c9a5857543",
+    "images": 33,
+    "savepoints": 32
+  },
+  "logical_snapshot_lower_bound_bytes": 561000000,
+  "early_manual": {
+    "reply": {
+      "code": "SNAPSHOT_TOO_LARGE",
+      "error": "Raft snapshot deferred: current logical state exceeds the snapshot bound",
+      "ok": false
+    },
+    "state": {
+      "role": "leader",
+      "index": 86,
+      "base": 0,
+      "retained": 86,
+      "deferred": {
+        "applied_index": 86,
+        "byte_limit": 536870912,
+        "retry_at": 1024
+      },
+      "hash": "04b49221d62bfeb7bed1a292cf0a76b149808c2efe0a1f7d4e96b0c9a5857543",
+      "images": 33,
+      "savepoints": 32
+    }
+  },
+  "auto_deferral": {
+    "role": "leader",
+    "index": 1024,
+    "base": 0,
+    "retained": 1024,
+    "deferred": {
+      "applied_index": 1024,
+      "byte_limit": 536870912,
+      "retry_at": 1088
+    },
+    "hash": "04b49221d62bfeb7bed1a292cf0a76b149808c2efe0a1f7d4e96b0c9a5857543",
+    "images": 33,
+    "savepoints": 32
+  },
+  "manual_reply": {
+    "code": "SNAPSHOT_TOO_LARGE",
+    "error": "Raft snapshot deferred: current logical state exceeds the snapshot bound",
+    "ok": false
+  },
+  "private_after_refusal": [
+    [
+      1,
+      32
+    ]
+  ],
+  "before_retry": {
+    "role": "leader",
+    "index": 1087,
+    "base": 0,
+    "retained": 1087,
+    "deferred": {
+      "applied_index": 1024,
+      "byte_limit": 536870912,
+      "retry_at": 1088
+    },
+    "hash": "4527d1d33fff4569995b219c2e5d58d3cc1e56e2620761c5ba0c56464200caaa",
+    "images": 1,
+    "savepoints": 0
+  },
+  "resumed": {
+    "role": "leader",
+    "index": 1088,
+    "base": 1088,
+    "retained": 0,
+    "deferred": null,
+    "hash": "4527d1d33fff4569995b219c2e5d58d3cc1e56e2620761c5ba0c56464200caaa",
+    "images": 1,
+    "savepoints": 0
+  },
+  "reopened": {
+    "role": "leader",
+    "index": 1089,
+    "base": 1088,
+    "retained": 1,
+    "deferred": null,
+    "hash": "4527d1d33fff4569995b219c2e5d58d3cc1e56e2620761c5ba0c56464200caaa",
+    "images": 1,
+    "savepoints": 0
+  },
+  "verified_payload_bytes": 17000000,
+  "counter_reopened": [
+    [
+      1,
+      3
+    ]
+  ]
+}

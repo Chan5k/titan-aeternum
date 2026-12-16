@@ -1,0 +1,4 @@
+TMPDIR="$PWD/.tls-data" python3 -B tools/phase2_tls.py --binary target/release/titan
+test data filesystem: ext4
+018736918064092bcc984f8fef6573f6f88f8b09815b50d40e7f2a9445b352e6  tools/phase2_tls.py
+f32bc700e305f208cc4410b94103b7b37509736f1639c5b270359abf9db1a26a  target/release/titan

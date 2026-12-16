@@ -1,0 +1,30 @@
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+   Compiling titan v0.1.0 (.)
+    Finished `release` profile [optimized] target(s) in 2.41s
+     Running tests/phase4_baseline_durability.rs (target/release/build/titan/98e11a7de6abff7d/out/phase4_baseline_durability-98e11a7de6abff7d)
+
+running 1 test
+test phase4_baseline_acknowledged_sql_survives_kill ... 
+running 1 test
+P4_DURABILITY {"ack_index":3,"after_retry_and_reopen":[[51],[50]],"exit":"signal: 9 (SIGKILL)","mode":"wal","post_kill_rows":[[51],[50]],"writer_excluded":true}
+
+running 1 test
+P4_DURABILITY {"ack_index":7,"after_retry_and_reopen":[[34],[67]],"exit":"signal: 9 (SIGKILL)","mode":"savepoint","post_kill_rows":[[51],[50]],"writer_excluded":true}
+
+running 1 test
+P4_DURABILITY {"ack_index":8,"after_retry_and_reopen":[[34],[67]],"exit":"signal: 9 (SIGKILL)","mode":"commit","post_kill_rows":[[34],[67]],"writer_excluded":true}
+
+running 1 test
+P4_DURABILITY {"ack_index":8,"after_retry_and_reopen":[[34],[67]],"exit":"signal: 9 (SIGKILL)","mode":"checkpoint","post_kill_rows":[[34],[67]],"writer_excluded":true}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+

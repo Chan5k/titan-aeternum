@@ -1,0 +1,38 @@
+{
+  "record_build_sha256": "e25053875567cdd9da413aade6ef42dcc188407415293879477dca0685e8549a",
+  "records": [
+    {
+      "records": 10000,
+      "wal_bytes_per_mutation": 82,
+      "p50_ms": 9.985392,
+      "p99_ms": 12.9695
+    },
+    {
+      "records": 100000,
+      "wal_bytes_per_mutation": 82,
+      "p50_ms": 10.027074,
+      "p99_ms": 13.051680000000001
+    },
+    {
+      "records": 1000000,
+      "wal_bytes_per_mutation": 82,
+      "p50_ms": 10.008691,
+      "p99_ms": 12.077582
+    },
+    {
+      "records": 10000000,
+      "wal_bytes_per_mutation": 82,
+      "p50_ms": 16.987359,
+      "p99_ms": 32.259357
+    }
+  ],
+  "migrated_rows": 1025,
+  "note": "offline consistency checks are not signatures or proof of arbitrary storage histories",
+  "mutated_witnesses_rejected": [
+    "row_count",
+    "wal",
+    "host",
+    "scope",
+    "migration_digest"
+  ]
+}

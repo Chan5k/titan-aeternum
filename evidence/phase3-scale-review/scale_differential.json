@@ -1,0 +1,17 @@
+{
+  "duckdb": "1.4.4",
+  "seed": 917483,
+  "inherited_adapter": true,
+  "counts": {
+    "write": 54,
+    "streamed_plan": 13,
+    "plan": 13,
+    "streamed_read": 370,
+    "read": 567,
+    "i64_overflow": 2,
+    "bad": 5
+  },
+  "sql_and_results_sha256": "351b697993fc0b5b4ef60c46383c1f06bd9cc2de15d0ea7fbada86222f7cfa03",
+  "errors": 0,
+  "sample_errors": []
+}

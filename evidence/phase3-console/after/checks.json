@@ -1,0 +1,286 @@
+{
+  "url": "http://127.0.0.1:3092/",
+  "started": "2026-12-16T15:15:00.284Z",
+  "screen": [
+    {
+      "name": "cluster-1920",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "cluster-2560",
+      "width": 2560,
+      "height": 1440,
+      "documentWidth": 2560,
+      "contentWidth": 2354,
+      "scrollWidth": 2354,
+      "contentHeight": 1331,
+      "scrollHeight": 1331
+    },
+    {
+      "name": "cluster-3840",
+      "width": 3840,
+      "height": 2160,
+      "documentWidth": 3840,
+      "contentWidth": 3634,
+      "scrollWidth": 3634,
+      "contentHeight": 2051,
+      "scrollHeight": 2051
+    },
+    {
+      "name": "cluster-1440",
+      "width": 1440,
+      "height": 900,
+      "documentWidth": 1440,
+      "contentWidth": 1234,
+      "scrollWidth": 1234,
+      "contentHeight": 791,
+      "scrollHeight": 1185
+    },
+    {
+      "name": "cluster-1024",
+      "width": 1024,
+      "height": 768,
+      "documentWidth": 1024,
+      "contentWidth": 818,
+      "scrollWidth": 818,
+      "contentHeight": 659,
+      "scrollHeight": 1113
+    },
+    {
+      "name": "cluster-390",
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "contentWidth": 390,
+      "scrollWidth": 390,
+      "contentHeight": 735,
+      "scrollHeight": 1601
+    },
+    {
+      "name": "cluster-detail",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "light",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "palette",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "sql",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 1093
+    },
+    {
+      "name": "plan",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "storage",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "storage-mobile",
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "contentWidth": 390,
+      "scrollWidth": 390,
+      "contentHeight": 735,
+      "scrollHeight": 877
+    },
+    {
+      "name": "transactions",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "transactions-mobile",
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "contentWidth": 390,
+      "scrollWidth": 390,
+      "contentHeight": 735,
+      "scrollHeight": 950
+    },
+    {
+      "name": "consensus",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "consensus-mobile",
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "contentWidth": 390,
+      "scrollWidth": 390,
+      "contentHeight": 735,
+      "scrollHeight": 1398
+    },
+    {
+      "name": "performance",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 1096
+    },
+    {
+      "name": "performance-mobile",
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "contentWidth": 390,
+      "scrollWidth": 390,
+      "contentHeight": 735,
+      "scrollHeight": 2680
+    },
+    {
+      "name": "chaos",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "chaos-mobile",
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "contentWidth": 390,
+      "scrollWidth": 390,
+      "contentHeight": 735,
+      "scrollHeight": 1200
+    },
+    {
+      "name": "replay",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "contentWidth": 1714,
+      "scrollWidth": 1714,
+      "contentHeight": 971,
+      "scrollHeight": 971
+    },
+    {
+      "name": "replay-mobile",
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "contentWidth": 390,
+      "scrollWidth": 390,
+      "contentHeight": 735,
+      "scrollHeight": 846
+    }
+  ],
+  "events": [
+    {
+      "label": "open command palette",
+      "ms": 32.1
+    },
+    {
+      "label": "SQL workspace to ready Monaco",
+      "ms": 859.4
+    },
+    {
+      "label": "quorum SELECT response + render",
+      "ms": 30.6
+    },
+    {
+      "label": "switch to storage",
+      "ms": 43.9
+    },
+    {
+      "label": "switch to transactions",
+      "ms": 40.2
+    },
+    {
+      "label": "switch to consensus",
+      "ms": 50.9
+    },
+    {
+      "label": "switch to performance",
+      "ms": 51.9
+    },
+    {
+      "label": "switch to chaos",
+      "ms": 359.6
+    },
+    {
+      "label": "switch to replay",
+      "ms": 354.4
+    }
+  ],
+  "warnings": [],
+  "browser": "160.0.8195.19",
+  "navigation": {
+    "leaderObservedMs": 190.19999998807907,
+    "domReadyMs": 28.5,
+    "heap": 5966712
+  },
+  "end": {
+    "elapsedMs": 7096.800000011921,
+    "heap": 36662682
+  },
+  "outcome": "pass"
+}

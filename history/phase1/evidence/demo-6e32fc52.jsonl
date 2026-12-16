@@ -1,0 +1,5 @@
+{"event": "leader", "node": 2}
+{"event": "bulk-load", "records": 100000, "seconds": 9.551, "records_per_second": 10469.6}
+{"event": "indexed-plan", "plan": {"affected": 0, "columns": [], "plan": [{"actual_rows": 1, "detail": "1 fields", "elapsed_us": 1, "estimated_cost": 1, "estimated_rows": 1, "id": 0, "operator": "Project", "parent": null}, {"actual_rows": 1, "detail": "ledger_6e32fc52 | 2 of 3 fields | filter pushed", "elapsed_us": 10, "estimated_cost": 17, "estimated_rows": 1, "id": 1, "operator": "Primary Key Index Scan", "parent": 0}], "rows": []}}
+{"event": "balance-before", "total": 200000}
+{"event": "pass", "total_balance": 200000, "elapsed_s": 12.423, "records": 100000}

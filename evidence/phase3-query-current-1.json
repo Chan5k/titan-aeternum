@@ -1,0 +1,355 @@
+{
+  "backend": "in-process titan::sql::run",
+  "rows": [
+    10000,
+    100000
+  ],
+  "runs": 21,
+  "samples": [
+    {
+      "case": "pk_1",
+      "expected": [
+        [
+          49
+        ]
+      ],
+      "last_plan": [
+        {
+          "actual_rows": 1,
+          "detail": "1 fields",
+          "elapsed_us": 0,
+          "estimated_cost": 1,
+          "estimated_rows": 1,
+          "id": 0,
+          "operator": "Project",
+          "parent": null
+        },
+        {
+          "actual_rows": 1,
+          "detail": "WHERE",
+          "elapsed_us": 0,
+          "estimated_cost": 1,
+          "estimated_rows": 1,
+          "id": 1,
+          "operator": "Filter",
+          "parent": 0
+        },
+        {
+          "actual_rows": 1,
+          "detail": "INNER | stable LHS order | adaptive: observed left 1, estimated 1 | probe cost 17, scan 100000 | probe preferred",
+          "elapsed_us": 0,
+          "estimated_cost": 18,
+          "estimated_rows": 1,
+          "id": 2,
+          "operator": "Index Nested Loop Join",
+          "parent": 1
+        },
+        {
+          "actual_rows": 1,
+          "detail": "s | 2 of 3 fields | filter pushed",
+          "elapsed_us": 0,
+          "estimated_cost": 14,
+          "estimated_rows": 1,
+          "id": 3,
+          "operator": "Primary Key Index Scan",
+          "parent": 2
+        },
+        {
+          "actual_rows": 1,
+          "detail": "b | id | 2 of 3 fields | 1 probes, 1 hits (including repeats)",
+          "elapsed_us": 0,
+          "estimated_cost": 17,
+          "estimated_rows": 1,
+          "id": 4,
+          "operator": "Primary Key Index Probe",
+          "parent": 2
+        }
+      ],
+      "median_ns": 10095,
+      "p95_nearest_rank_ns": 10656,
+      "samples_ns": [
+        10376,
+        8803,
+        8714,
+        11888,
+        8643,
+        10656,
+        10375,
+        10406,
+        10426,
+        8813,
+        10486,
+        8352,
+        10155,
+        8503,
+        9924,
+        10095,
+        8663,
+        8413,
+        10376,
+        10246,
+        10065
+      ],
+      "sql": "SELECT b.amount FROM small s JOIN big b ON b.id=s.ref WHERE s.id=624"
+    },
+    {
+      "case": "unique_1",
+      "expected": [
+        [
+          30
+        ]
+      ],
+      "last_plan": [
+        {
+          "actual_rows": 1,
+          "detail": "1 fields",
+          "elapsed_us": 0,
+          "estimated_cost": 1,
+          "estimated_rows": 1,
+          "id": 0,
+          "operator": "Project",
+          "parent": null
+        },
+        {
+          "actual_rows": 1,
+          "detail": "WHERE",
+          "elapsed_us": 0,
+          "estimated_cost": 1,
+          "estimated_rows": 1,
+          "id": 1,
+          "operator": "Filter",
+          "parent": 0
+        },
+        {
+          "actual_rows": 1,
+          "detail": "LEFT | stable LHS order | adaptive: observed left 1, estimated 1 | probe cost 34, scan 100000 | probe preferred",
+          "elapsed_us": 0,
+          "estimated_cost": 35,
+          "estimated_rows": 1,
+          "id": 2,
+          "operator": "Index Nested Loop Join",
+          "parent": 1
+        },
+        {
+          "actual_rows": 1,
+          "detail": "s | 2 of 3 fields | filter pushed",
+          "elapsed_us": 0,
+          "estimated_cost": 14,
+          "estimated_rows": 1,
+          "id": 3,
+          "operator": "Primary Key Index Scan",
+          "parent": 2
+        },
+        {
+          "actual_rows": 1,
+          "detail": "b | ticket | 2 of 3 fields | 1 probes, 1 hits (including repeats)",
+          "elapsed_us": 0,
+          "estimated_cost": 34,
+          "estimated_rows": 1,
+          "id": 4,
+          "operator": "Unique Index Probe",
+          "parent": 2
+        }
+      ],
+      "median_ns": 10145,
+      "p95_nearest_rank_ns": 10856,
+      "samples_ns": [
+        8843,
+        10415,
+        10856,
+        8743,
+        9955,
+        10355,
+        10206,
+        10315,
+        10065,
+        10386,
+        10606,
+        8572,
+        10235,
+        9945,
+        8653,
+        10595,
+        10145,
+        8393,
+        11898,
+        9845,
+        9925
+      ],
+      "sql": "SELECT b.amount FROM small s LEFT JOIN big b ON b.ticket=s.ref WHERE s.id=624"
+    },
+    {
+      "case": "selective_5",
+      "expected": [
+        [
+          5
+        ]
+      ],
+      "last_plan": [
+        {
+          "actual_rows": 1,
+          "detail": "0 grouping keys",
+          "elapsed_us": 0,
+          "estimated_cost": 2,
+          "estimated_rows": 1,
+          "id": 0,
+          "operator": "Hash Aggregate",
+          "parent": null
+        },
+        {
+          "actual_rows": 5,
+          "detail": "WHERE",
+          "elapsed_us": 0,
+          "estimated_cost": 5,
+          "estimated_rows": 2,
+          "id": 1,
+          "operator": "Filter",
+          "parent": 0
+        },
+        {
+          "actual_rows": 5,
+          "detail": "INNER | stable RHS order | adaptive: observed left 5, estimated 3334 | probe cost 85, scan 100000 | probe preferred",
+          "elapsed_us": 4,
+          "estimated_cost": 90,
+          "estimated_rows": 5,
+          "id": 2,
+          "operator": "Index Nested Loop Join",
+          "parent": 1
+        },
+        {
+          "actual_rows": 5,
+          "detail": "s | 2 of 3 fields | filter pushed",
+          "elapsed_us": 448,
+          "estimated_cost": 10000,
+          "estimated_rows": 3334,
+          "id": 3,
+          "operator": "Sequential Scan",
+          "parent": 2
+        },
+        {
+          "actual_rows": 5,
+          "detail": "b | id | 1 of 3 fields | 5 probes, 5 hits (including repeats)",
+          "elapsed_us": 2,
+          "estimated_cost": 85,
+          "estimated_rows": 5,
+          "id": 4,
+          "operator": "Primary Key Index Probe",
+          "parent": 2
+        }
+      ],
+      "median_ns": 474690,
+      "p95_nearest_rank_ns": 511875,
+      "samples_ns": [
+        511875,
+        557243,
+        481891,
+        505366,
+        455922,
+        484885,
+        450924,
+        478205,
+        444294,
+        498946,
+        449743,
+        481590,
+        450833,
+        472286,
+        445806,
+        441700,
+        479807,
+        460448,
+        488751,
+        442772,
+        474690
+      ],
+      "sql": "SELECT COUNT(*) FROM small s JOIN big b ON s.ref=b.id WHERE s.flag<5"
+    },
+    {
+      "case": "dense_10000",
+      "expected": [
+        [
+          10000
+        ]
+      ],
+      "last_plan": [
+        {
+          "actual_rows": 1,
+          "detail": "0 grouping keys",
+          "elapsed_us": 160,
+          "estimated_cost": 33334,
+          "estimated_rows": 1,
+          "id": 0,
+          "operator": "Hash Aggregate",
+          "parent": null
+        },
+        {
+          "actual_rows": 10000,
+          "detail": "WHERE",
+          "elapsed_us": 541,
+          "estimated_cost": 100000,
+          "estimated_rows": 33334,
+          "id": 1,
+          "operator": "Filter",
+          "parent": 0
+        },
+        {
+          "actual_rows": 10000,
+          "detail": "INNER | build left | adaptive: observed left 10000, estimated 3334 | probe cost 170000, scan 100000 | probe cap exceeded",
+          "elapsed_us": 7313,
+          "estimated_cost": 206668,
+          "estimated_rows": 100000,
+          "id": 2,
+          "operator": "Hash Join",
+          "parent": 1
+        },
+        {
+          "actual_rows": 10000,
+          "detail": "s | 2 of 3 fields | filter pushed",
+          "elapsed_us": 846,
+          "estimated_cost": 10000,
+          "estimated_rows": 3334,
+          "id": 3,
+          "operator": "Sequential Scan",
+          "parent": 2
+        },
+        {
+          "actual_rows": 100000,
+          "detail": "b | 1 of 3 fields",
+          "elapsed_us": 10236,
+          "estimated_cost": 100000,
+          "estimated_rows": 100000,
+          "id": 4,
+          "operator": "Sequential Scan",
+          "parent": 2
+        }
+      ],
+      "median_ns": 21116996,
+      "p95_nearest_rank_ns": 25467009,
+      "samples_ns": [
+        25467009,
+        18860553,
+        19675441,
+        20588967,
+        20750097,
+        19040002,
+        19173049,
+        19041062,
+        20804048,
+        24058102,
+        22871698,
+        21707509,
+        23027000,
+        26189168,
+        22873912,
+        23707607,
+        22359384,
+        23696602,
+        21116996,
+        20809576,
+        20833973
+      ],
+      "sql": "SELECT COUNT(*) FROM small s JOIN big b ON s.ref=b.id WHERE s.flag>=0"
+    }
+  ],
+  "warmups": 2
+}

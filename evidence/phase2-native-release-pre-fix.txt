@@ -1,0 +1,133 @@
+ Downloading crates ...
+  Downloaded fastrand v2.5.0
+  Downloaded rand v0.10.5
+  Downloaded toml_parser v1.1.7+spec-1.1.0
+  Downloaded bit-set v0.11.1
+  Downloaded bitflags v2.13.2
+  Downloaded quick-error v1.2.3
+  Downloaded wait-timeout v0.2.1
+  Downloaded bit-vec v0.10.2
+  Downloaded cfg_aliases v0.2.2
+  Downloaded fnv v1.0.7
+  Downloaded hashbrown v0.17.2
+  Downloaded unarray v0.1.4
+  Downloaded borsh-derive v1.9.0
+  Downloaded proptest v1.12.0
+  Downloaded cpufeatures v0.3.2
+  Downloaded indexmap v2.15.0
+  Downloaded tempfile v3.27.0
+  Downloaded regex-syntax v0.8.12
+  Downloaded core_detect v1.0.0
+  Downloaded equivalent v1.0.3
+  Downloaded num-traits v0.2.19
+  Downloaded toml_edit v0.25.21+spec-1.1.0
+  Downloaded rand_xorshift v0.5.0
+  Downloaded rustix v1.1.6
+  Downloaded winnow v1.0.5
+  Downloaded borsh v1.9.0
+  Downloaded getrandom v0.4.4
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded autocfg v1.5.2
+  Downloaded rusty-fork v0.3.1
+  Downloaded chacha20 v0.10.2
+  Downloaded proc-macro-crate v3.5.0
+  Downloaded rand_core v0.10.1
+  Downloaded toml_datetime v1.1.3+spec-1.1.0
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.4
+   Compiling rustix v1.1.6
+   Compiling bitflags v2.13.2
+   Compiling cpufeatures v0.3.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling autocfg v1.5.2
+   Compiling fastrand v2.5.0
+   Compiling num-traits v0.2.19
+   Compiling wait-timeout v0.2.1
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.10.2
+   Compiling quick-error v1.2.3
+   Compiling bit-set v0.11.1
+   Compiling chacha20 v0.10.2
+   Compiling rand v0.10.5
+   Compiling rand_xorshift v0.5.0
+   Compiling regex-syntax v0.8.12
+   Compiling core_detect v1.0.0
+   Compiling unarray v0.1.4
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+   Compiling tempfile v3.27.0
+   Compiling rusty-fork v0.3.1
+   Compiling proptest v1.12.0
+   Compiling titan v0.1.0 (<TITAN-PHASE-II-WORKSPACE>)
+warning: `titan` (bin "titan" test) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 29.67s
+     Running unittests src/lib.rs (target/release/build/titan/4218ea4fe97fb712/out/titan-4218ea4fe97fb712)
+
+running 39 tests
+test raft::simulation::register::tests::overlapping_operations_and_a_visible_incomplete_write_are_allowed ... ok
+test raft::simulation::register::tests::rejects_future_reads_stale_reads_and_reappearing_values ... ok
+test raft::tests::compacted_log_is_absolute_and_reboots_with_correct_election_tail ... ok
+test raft::tests::delayed_heartbeat_cannot_commit_a_divergent_suffix_or_shorten_the_log ... ok
+test raft::tests::duplicate_votes_cannot_elect_and_minority_cannot_commit ... ok
+test raft::tests::install_snapshot_retains_only_a_matching_tail_and_binds_term_and_digest ... ok
+test raft::tests::old_term_quorum_is_not_a_commit_and_out_of_order_rejections_do_not_rewind_match ... ok
+test raft::simulation::register::tests::cluster_checker_agrees_with_a_sequential_spec_on_small_histories ... ok
+test raft::tests::read_index_needs_current_term_commit_recognized_leader_and_fresh_round ... ok
+test raft::tests::reboot_of_lagging_replica_recovers_across_bounded_batches ... ok
+test raft::tests::refuses_invalid_durable_state_and_junk_packets ... ok
+test raft::tests::log_batch_limits_include_large_command_catchup ... ok
+test raft::tests::rejects_stale_history_and_preserves_a_single_vote_across_reboot ... ok
+test raft::tests::single_voter_elects_and_commits_without_waiting_for_network ... ok
+test raft::simulation::tests::minimizer_keeps_only_the_causal_fault_families ... ok
+seed 90: Report { seed: 90, ticks: 183, deliveries: 439, drops: 158, duplicates: 8, crashes: 9, disk_failures: 1, elections: 3, proposals: 21, committed_commands: 21, final_index: 24, writes_completed: 7, compactions: 0, installations: 0, reads_completed: 6 }; 2298 trace events
+Raft RPC mutation corpus 8192: decoded=22, rejected=8170
+test raft::tests::replay_is_deterministic_and_exercises_failures ... ok
+test raft::tests::raft_wire_mutation_corpus ... ok
+test sql::permissions::tests::delegated_table_scope_includes_nested_access ... ok
+test tx::tests::deterministic_expiry_and_lease_reclamation ... ok
+test tx::tests::concurrent_writers_same_snapshot_exactly_one_publishes ... ok
+test tx::tests::dirty_nonrepeatable_and_phantom_reads ... ok
+test tx::tests::idempotent_receipts_are_scoped_to_payload_and_survive_restart ... ok
+test tx::tests::lost_update_conflict_is_durable_and_retry_resnapshots ... ok
+test tx::tests::history_oracle_distinguishes_strict_order_budget_abort_and_ranges ... ok
+test tx::tests::recovery_rejects_a_checksummed_image_with_a_bad_primary_mapping ... ok
+test tx::tests::replay_after_crash_before_commit_fence ... ok
+test tx::tests::replica_digest_excludes_private_changes_and_local_timings ... ok
+test tx::tests::savepoints_recover_through_checkpoints_and_statement_failures ... ok
+test tx::tests::statement_and_transaction_atomicity ... ok
+test raft::tests::snapshot_retry_duplicate_corruption_reboot_and_no_rollback ... ok
+test tx::tests::write_skew_disjoint_keys_and_serial_history ... ok
+test raft::tests::raft_schedule_smoke ... ok
+test tx::tests::tag_eviction_reclaims_receipts ... ok
+snapshots enabled: compactions=468 installations=46
+Raft seeds 0..=63 elapsed=33.758496ms, ticks=11186 packets=29478 dropped=11229 duplicate=998 crashes=606 failed_fsync=62 elections=218 proposed=1426 committed=914 completed_get=274 completed_put=308
+test raft::tests::compacted_schedule_smoke ... ok
+test tx::tests::seeded_five_client_sql_histories_match_independent_serial_oracle ... ok
+test sql::sort::tests::spill_roundtrip_stable_and_checksummed ... ok
+
+thread 'raft::tests::raft_snapshot_hundred_thousand' (807) panicked at src/raft/tests.rs:337:17:
+seed 3394, tick 450: no full convergence after fault-free recovery window; trace "/tmp/titan-raft-seed-3394.json"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test raft::tests::raft_snapshot_hundred_thousand ... FAILED
+Raft seeds 0..=9999 elapsed=1.952093495s, ticks=1744945 packets=4698186 dropped=1766618 duplicate=161621 crashes=95966 failed_fsync=9634 elections=34723 proposed=227641 committed=148620 completed_get=44488 completed_put=49833
+test raft::tests::raft_ten_thousand ... ok
+Raft seeds 0..=99999 elapsed=19.301219461s, ticks=17459431 packets=47109737 dropped=17704076 duplicate=1626169 crashes=960379 failed_fsync=96083 elections=347144 proposed=2284165 committed=1499026 completed_get=448731 completed_put=502304
+test raft::tests::raft_hundred_thousand ... ok
+
+failures:
+
+failures:
+    raft::tests::raft_snapshot_hundred_thousand
+
+test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.30s
+
+error: test failed, to rerun pass `--lib`

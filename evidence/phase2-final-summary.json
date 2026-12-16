@@ -1,0 +1,54 @@
+{
+  "source_binary_sha256": "4edf6bc4eaa5dd161028ee9d132eb21e64f29b5fa2f48a9f376f6f81ae2bf75c",
+  "release_tests": 94,
+  "release_test_binaries_counts": [
+    41,
+    15,
+    1,
+    4,
+    11,
+    2,
+    10,
+    9,
+    1,
+    0
+  ],
+  "demo_journal": "demo-e92f1509.jsonl",
+  "snapshot_proof": "phase2-snapshot-native-a7c8ae3d.jsonl",
+  "matched_reads": [
+    {
+      "mode": "replicated",
+      "workers": 1,
+      "operations": 128,
+      "ops_per_second": 129.1,
+      "p50_ms": 7.151,
+      "p99_ms": 17.806
+    },
+    {
+      "mode": "replicated",
+      "workers": 8,
+      "operations": 128,
+      "ops_per_second": 164.0,
+      "p50_ms": 47.941,
+      "p99_ms": 56.39
+    },
+    {
+      "mode": "quorum",
+      "workers": 1,
+      "operations": 128,
+      "ops_per_second": 2674.7,
+      "p50_ms": 0.33,
+      "p99_ms": 1.246
+    },
+    {
+      "mode": "quorum",
+      "workers": 8,
+      "operations": 128,
+      "ops_per_second": 4170.7,
+      "p50_ms": 1.376,
+      "p99_ms": 7.193
+    }
+  ],
+  "native_filesystem": "ext4",
+  "note": "Long chaos and multi-group ext4 proofs used dcfc2845... before the narrow Linux normal-close fence fix; this final suite and 100k five-node demo were rerun after it."
+}

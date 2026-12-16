@@ -1,0 +1,96 @@
+{
+  "scope": "Offline log consistency and file hashes only; no database read, physical recovery test, or independent recomputation of the reported image hash or timing samples.",
+  "source_sha256": {
+    "demo-117032cc.jsonl": "013627cf849385f6d234e4a2fde456a37f5e8c492edbed91bc12d9a2493d25b9",
+    "demo-3e2a42e0.jsonl": "8b483602e0e04082481a12dde05173e868d7c7e3b09900c0aeb9a2242b48e27b",
+    "demo-6e32fc52.jsonl": "ddb6cf57007f3f9b96f0c66f8cea2a5a36dbd3452ffd82c410637f943f899491",
+    "benchmark.json": "c7f684413324954030139506bb451a4415cd86e99173e4c31df341b1dd187ee4",
+    "benchmark-initial.json": "371eb3f2e311a7054c58581da5de183d84d2318785c6bc2fb6919c0fc43173e4"
+  },
+  "demos": [
+    {
+      "kind": "full-chaos",
+      "table": "ledger_117032cc",
+      "records": 100000,
+      "bulk_records_per_second": 8810.1,
+      "failover_seconds": 0.839,
+      "acks_before_failover_report": 4,
+      "acknowledgements": 33,
+      "minority_reason": "TIMEOUT",
+      "reported_pre_crash_image_sha256": "07102816493aa1608ae8c5bcf83f8f28b8d196e03e830eafd28b97db9afb8e42",
+      "reported_common_recovery_index": 863,
+      "reported_verified_rows": 100000,
+      "recovery_seconds": 8.954,
+      "total_balance": 200000,
+      "elapsed_seconds": 33.957
+    },
+    {
+      "kind": "chaos-rehearsal",
+      "table": "ledger_3e2a42e0",
+      "records": 1000,
+      "bulk_records_per_second": 2442.9,
+      "failover_seconds": 0.893,
+      "acks_before_failover_report": 4,
+      "acknowledgements": 33,
+      "minority_reason": null,
+      "reported_pre_crash_image_sha256": null,
+      "reported_common_recovery_index": 318,
+      "reported_verified_rows": 1000,
+      "recovery_seconds": 2.116,
+      "total_balance": 200000,
+      "elapsed_seconds": 13.919
+    },
+    {
+      "kind": "preliminary-no-chaos",
+      "table": "ledger_6e32fc52",
+      "records": 100000,
+      "bulk_records_per_second": 10469.6,
+      "total_balance": 200000,
+      "elapsed_seconds": 12.423
+    }
+  ],
+  "benchmark": {
+    "table": "ledger_117032cc",
+    "dataset_kind": "full-chaos",
+    "runs": [
+      {
+        "workers": 1,
+        "operations": 128,
+        "seconds": 8.939,
+        "ops_per_second": 14.3,
+        "p50_ms": 67.946,
+        "p99_ms": 92.105
+      },
+      {
+        "workers": 8,
+        "operations": 128,
+        "seconds": 6.9494,
+        "ops_per_second": 18.4,
+        "p50_ms": 430.83,
+        "p99_ms": 745.491
+      }
+    ]
+  },
+  "initial_benchmark": {
+    "table": "ledger_6e32fc52",
+    "dataset_kind": "preliminary-no-chaos",
+    "runs": [
+      {
+        "workers": 1,
+        "operations": 128,
+        "seconds": 9.2597,
+        "ops_per_second": 13.8,
+        "p50_ms": 70.238,
+        "p99_ms": 99.216
+      },
+      {
+        "workers": 8,
+        "operations": 128,
+        "seconds": 7.3203,
+        "ops_per_second": 17.5,
+        "p50_ms": 450.952,
+        "p99_ms": 493.58
+      }
+    ]
+  }
+}

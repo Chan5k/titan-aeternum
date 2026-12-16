@@ -1,0 +1,1 @@
+Ready release returned 200; isolated console with no database returned liveness 200 and readiness 503.

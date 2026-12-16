@@ -1,0 +1,746 @@
+{
+  "os": "Linux",
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "python": "3.14.4",
+  "baseline": "179bc09847bc33faa41586215c0e18e74aa02a00",
+  "inputs": {
+    "evidence/phase5-baseline.py": "66a9cf350bd33a04bb423195199e4dbb1728f4188dc6f10e8378451c2129049c",
+    "tests/phase4_migrate_live.py": "d73eee7ceec9ec140f47133a25a610a15ab242a6a6167502b4586125572561fb",
+    "tools/phase4_record_job.py": "24f27b2fa6f1c82d34b5963047fcd0ea4e9c65580a9ddd065f24ff49748a93e3",
+    "tests/phase4_storage_audit_replay.py": "d9bcb9f9306824d0b7958797126f74ef62dd0b9048f823133cea7d212197054b",
+    "tests/phase4_baseline_audit.py": "ccb6162d3c87495a6ba5d0bc4df59bc7b220e8958be8b9579b734e1343c16ea2"
+  },
+  "replayed": {
+    "scope": "verification of prior traces, not a new scale or failure run",
+    "sha256": {
+      "phase4-storage-review-model.jsonl": "cecad643588f7fe05951b459639098bc0d1c7406963a176f7266c81dd7c81f61",
+      "phase4-storage-review-ring.jsonl": "095fb5e5220835176387969d5ac71b13bea57fbc6ac645f80de502d9515136bd",
+      "phase4-storage-review-witness.jsonl": "fc57a8ee39ddc217037f279331de5c1d80b8a0467aaa1a312c7e58c0b5d67555",
+      "phase4_baseline_10000.txt": "169bbf9d68f741992c306b7b1fb41da649ce6b1bbff5e70f1029c7bf164f3ac6",
+      "phase4_baseline_100000.txt": "8acc065156b50d3da6ffd043eea36c0fcec625bbae9455a677b515ba148c5e15",
+      "phase4_baseline_1000000.txt": "c653f811c14608e1fca95308cd89f2f4d6d0239adc2c10562b715a07568357ee",
+      "phase4_baseline_10000000.txt": "1f682ac8e9adcc174fc6329143ce5bb82749ab40dc66e1e898057a98c84a6604",
+      "phase4_baseline_durability.txt": "0349935e305833eb15bfd9c3be0799ca80f4f17ec21ddb2a107efff4215cb4fb"
+    },
+    "legacy": {
+      "scales": [
+        {
+          "p50_commit_ns": 3329331,
+          "p50_linux_write_bytes": 36864,
+          "p50_manifest_bytes": 528,
+          "p50_manifest_image_bytes": 325242,
+          "p50_new_chunk_bytes": 24810,
+          "p50_process_wchar": 32432,
+          "p50_read_ns": 3756,
+          "p50_stage_us": {
+            "clone_and_expire_us": 1,
+            "durable_store_us": 2056,
+            "execute_and_receipt_us": 300,
+            "gc_and_metadata_us": 8,
+            "image_hash_and_dedup_us": 416,
+            "logical_image_encode_us": 326,
+            "publish_us": 226
+          },
+          "p50_transaction_metadata_bytes": 2567,
+          "p50_unattributed_ns": 4741,
+          "p50_wal_bytes": 28336,
+          "p50_wal_to_value": 3542.0,
+          "p99_read_ns": 9514,
+          "peak_rss_kib": 11484,
+          "read_io": {
+            "linux_read_bytes": 0,
+            "linux_write_bytes": 0,
+            "rchar_minus_probe": 0,
+            "rchar_raw": 111,
+            "wchar": 0
+          },
+          "reopen_io": {
+            "linux_read_bytes": 0,
+            "linux_write_bytes": 0,
+            "rchar_minus_probe": 599100,
+            "rchar_raw": 599210,
+            "wchar": 0
+          },
+          "reopen_us": 5099,
+          "rows": 10000,
+          "verified_writes": 9
+        },
+        {
+          "p50_commit_ns": 20460656,
+          "p50_linux_write_bytes": 40960,
+          "p50_manifest_bytes": 4432,
+          "p50_manifest_image_bytes": 3348783,
+          "p50_new_chunk_bytes": 24810,
+          "p50_process_wchar": 36344,
+          "p50_read_ns": 4116,
+          "p50_stage_us": {
+            "clone_and_expire_us": 2,
+            "durable_store_us": 2504,
+            "execute_and_receipt_us": 3846,
+            "gc_and_metadata_us": 30,
+            "image_hash_and_dedup_us": 4493,
+            "logical_image_encode_us": 4444,
+            "publish_us": 2519
+          },
+          "p50_transaction_metadata_bytes": 2575,
+          "p50_unattributed_ns": 6906,
+          "p50_wal_bytes": 32248,
+          "p50_wal_to_value": 4031.0,
+          "p99_read_ns": 5809,
+          "peak_rss_kib": 89896,
+          "read_io": {
+            "linux_read_bytes": 0,
+            "linux_write_bytes": 0,
+            "rchar_minus_probe": 0,
+            "rchar_raw": 114,
+            "wchar": 0
+          },
+          "reopen_io": {
+            "linux_read_bytes": 0,
+            "linux_write_bytes": 0,
+            "rchar_minus_probe": 7097796,
+            "rchar_raw": 7097909,
+            "wchar": 0
+          },
+          "reopen_us": 67252,
+          "rows": 100000,
+          "verified_writes": 9
+        },
+        {
+          "p50_commit_ns": 219678711,
+          "p50_linux_write_bytes": 81920,
+          "p50_manifest_bytes": 44432,
+          "p50_manifest_image_bytes": 34484223,
+          "p50_new_chunk_bytes": 24810,
+          "p50_process_wchar": 79471,
+          "p50_read_ns": 11387,
+          "p50_stage_us": {
+            "clone_and_expire_us": 13,
+            "durable_store_us": 3291,
+            "execute_and_receipt_us": 47849,
+            "gc_and_metadata_us": 192,
+            "image_hash_and_dedup_us": 46967,
+            "logical_image_encode_us": 75978,
+            "publish_us": 36163
+          },
+          "p50_transaction_metadata_bytes": 5699,
+          "p50_unattributed_ns": 9356763,
+          "p50_wal_bytes": 75375,
+          "p50_wal_to_value": 9421.875,
+          "p99_read_ns": 29484,
+          "peak_rss_kib": 472660,
+          "read_io": {
+            "linux_read_bytes": 0,
+            "linux_write_bytes": 0,
+            "rchar_minus_probe": 0,
+            "rchar_raw": 119,
+            "wchar": 0
+          },
+          "reopen_io": {
+            "linux_read_bytes": 0,
+            "linux_write_bytes": 0,
+            "rchar_minus_probe": 75704795,
+            "rchar_raw": 75704912,
+            "wchar": 0
+          },
+          "reopen_us": 620989,
+          "rows": 1000000,
+          "verified_writes": 9
+        },
+        {
+          "p50_commit_ns": 2210197294,
+          "p50_linux_write_bytes": 524288,
+          "p50_manifest_bytes": 457328,
+          "p50_manifest_image_bytes": 354838603,
+          "p50_new_chunk_bytes": 24810,
+          "p50_process_wchar": 520983,
+          "p50_read_ns": 5999,
+          "p50_stage_us": {
+            "clone_and_expire_us": 39,
+            "durable_store_us": 2711,
+            "execute_and_receipt_us": 428916,
+            "gc_and_metadata_us": 2181,
+            "image_hash_and_dedup_us": 500729,
+            "logical_image_encode_us": 817798,
+            "publish_us": 339561
+          },
+          "p50_transaction_metadata_bytes": 34312,
+          "p50_unattributed_ns": 110251305,
+          "p50_wal_bytes": 516887,
+          "p50_wal_to_value": 64610.875,
+          "p99_read_ns": 19068,
+          "peak_rss_kib": 4232156,
+          "read_io": {
+            "linux_read_bytes": 0,
+            "linux_write_bytes": 0,
+            "rchar_minus_probe": 0,
+            "rchar_raw": 128,
+            "wchar": 0
+          },
+          "reopen_io": {
+            "linux_read_bytes": 0,
+            "linux_write_bytes": 0,
+            "rchar_minus_probe": 780250051,
+            "rchar_raw": 780250177,
+            "wchar": 0
+          },
+          "reopen_us": 8868352,
+          "rows": 10000000,
+          "verified_writes": 9
+        }
+      ],
+      "scope": "SQL engine baseline, not record API, no consensus",
+      "verified_process_kills": 4
+    },
+    "point": [
+      "map replay: {'read_only': 1461, 'reads': 4730, 'commits': 886, 'conflicts': 686, 'checkpoints': 121, 'reopens': 32, 'events': 17174}",
+      "ring replay: 48 waves verified",
+      "detected altered observation: step 1 in slot 0: {'Get': 0}: expected {'Read': None}, observed {'Read': []}",
+      "detected altered observation: wave 47"
+    ],
+    "capacity_estimate": {
+      "scope": "analytic, not a 10M replicated run; two distinct equal-length pinned versions",
+      "image_bytes": 354838603,
+      "pair_excluding_metadata_bytes": 709677206,
+      "raft_cap_bytes": 536870912,
+      "over_raft_cap_by_bytes": 172806294
+    }
+  },
+  "fresh": {
+    "filesystem": "ext2/ext3",
+    "isolated": {
+      "scope": "five disposable local native voters, SQL, plaintext loopback, two rows only",
+      "binary_sha256": "ac989c2666856d29a7c649233a2ca51e824a45d5dc78cd3eb7abc336de09109d",
+      "initial": [
+        {
+          "id": 1,
+          "term": 1,
+          "role": "leader",
+          "commit": 1,
+          "applied": 1,
+          "snapshot": 0,
+          "rounds": 0,
+          "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+        },
+        {
+          "id": 2,
+          "term": 1,
+          "role": "follower",
+          "commit": 1,
+          "applied": 1,
+          "snapshot": 0,
+          "rounds": 0,
+          "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+        },
+        {
+          "id": 3,
+          "term": 1,
+          "role": "follower",
+          "commit": 1,
+          "applied": 1,
+          "snapshot": 0,
+          "rounds": 0,
+          "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+        },
+        {
+          "id": 4,
+          "term": 1,
+          "role": "follower",
+          "commit": 1,
+          "applied": 1,
+          "snapshot": 0,
+          "rounds": 0,
+          "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+        },
+        {
+          "id": 5,
+          "term": 1,
+          "role": "follower",
+          "commit": 1,
+          "applied": 1,
+          "snapshot": 0,
+          "rounds": 0,
+          "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+        }
+      ],
+      "reads": [
+        {
+          "mode": "quorum",
+          "client_us_in_order": [
+            19731,
+            1343,
+            976,
+            1118,
+            800,
+            842,
+            707,
+            895,
+            866,
+            840,
+            910,
+            876,
+            1164,
+            971,
+            933,
+            774
+          ],
+          "commit_index_delta": 0,
+          "leader_rounds_delta": 16
+        },
+        {
+          "mode": "replicated",
+          "client_us_in_order": [
+            44425,
+            67130,
+            71839,
+            66113,
+            64986,
+            72021,
+            65987,
+            66975,
+            72992,
+            52027,
+            62934,
+            56320,
+            63742,
+            66958,
+            53028,
+            63930
+          ],
+          "commit_index_delta": 16,
+          "leader_rounds_delta": 0
+        }
+      ],
+      "disjoint_second_writer": "40001 serialization conflict; retry the entire transaction with new request IDs",
+      "after_disjoint": [
+        [
+          1,
+          103
+        ],
+        [
+          2,
+          200
+        ]
+      ],
+      "post_install": [
+        {
+          "id": 1,
+          "term": 1,
+          "role": "leader",
+          "commit": 29,
+          "applied": 29,
+          "snapshot": 29,
+          "rounds": 17,
+          "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+        },
+        {
+          "id": 2,
+          "term": 1,
+          "role": "follower",
+          "commit": 29,
+          "applied": 29,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+        },
+        {
+          "id": 3,
+          "term": 1,
+          "role": "follower",
+          "commit": 29,
+          "applied": 29,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+        },
+        {
+          "id": 4,
+          "term": 1,
+          "role": "follower",
+          "commit": 29,
+          "applied": 29,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+        },
+        {
+          "id": 5,
+          "term": 1,
+          "role": "follower",
+          "commit": 29,
+          "applied": 29,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+        }
+      ],
+      "lagging": {
+        "id": 2,
+        "last_applied": 25,
+        "compacted": 29
+      },
+      "public_before_commit": [
+        [
+          1,
+          103
+        ],
+        [
+          2,
+          200
+        ]
+      ],
+      "staged": [
+        [
+          1,
+          95
+        ],
+        [
+          2,
+          288
+        ]
+      ],
+      "before_restart": [
+        [
+          1,
+          95
+        ],
+        [
+          2,
+          209
+        ]
+      ],
+      "pre_kill": [
+        {
+          "id": 1,
+          "term": 1,
+          "role": "leader",
+          "commit": 34,
+          "applied": 34,
+          "snapshot": 29,
+          "rounds": 19,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        },
+        {
+          "id": 2,
+          "term": 1,
+          "role": "follower",
+          "commit": 34,
+          "applied": 34,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        },
+        {
+          "id": 3,
+          "term": 1,
+          "role": "follower",
+          "commit": 34,
+          "applied": 34,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        },
+        {
+          "id": 4,
+          "term": 1,
+          "role": "follower",
+          "commit": 34,
+          "applied": 34,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        },
+        {
+          "id": 5,
+          "term": 1,
+          "role": "follower",
+          "commit": 34,
+          "applied": 34,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        }
+      ],
+      "restart_exit_codes": [
+        -9,
+        -9,
+        -9,
+        -9,
+        -9
+      ],
+      "reopened": [
+        {
+          "id": 1,
+          "term": 2,
+          "role": "leader",
+          "commit": 35,
+          "applied": 35,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        },
+        {
+          "id": 2,
+          "term": 2,
+          "role": "follower",
+          "commit": 35,
+          "applied": 35,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        },
+        {
+          "id": 3,
+          "term": 2,
+          "role": "follower",
+          "commit": 35,
+          "applied": 35,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        },
+        {
+          "id": 4,
+          "term": 2,
+          "role": "follower",
+          "commit": 35,
+          "applied": 35,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        },
+        {
+          "id": 5,
+          "term": 2,
+          "role": "follower",
+          "commit": 35,
+          "applied": 35,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+        }
+      ],
+      "after_restart": [
+        [
+          1,
+          95
+        ],
+        [
+          2,
+          209
+        ]
+      ],
+      "same_request_after_restart": [
+        [
+          1,
+          95
+        ],
+        [
+          2,
+          209
+        ]
+      ],
+      "different_payload": "request_id reused with a different command",
+      "same_request_after_127": [
+        [
+          1,
+          95
+        ],
+        [
+          2,
+          209
+        ]
+      ],
+      "same_request_after_128": [
+        [
+          1,
+          95
+        ],
+        [
+          2,
+          210
+        ]
+      ],
+      "observed_reexecution_at_128": true,
+      "final": [
+        {
+          "id": 1,
+          "term": 2,
+          "role": "leader",
+          "commit": 167,
+          "applied": 167,
+          "snapshot": 29,
+          "rounds": 4,
+          "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+        },
+        {
+          "id": 2,
+          "term": 2,
+          "role": "follower",
+          "commit": 167,
+          "applied": 167,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+        },
+        {
+          "id": 3,
+          "term": 2,
+          "role": "follower",
+          "commit": 167,
+          "applied": 167,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+        },
+        {
+          "id": 4,
+          "term": 2,
+          "role": "follower",
+          "commit": 167,
+          "applied": 167,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+        },
+        {
+          "id": 5,
+          "term": 2,
+          "role": "follower",
+          "commit": 167,
+          "applied": 167,
+          "snapshot": 29,
+          "rounds": 0,
+          "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+        }
+      ]
+    },
+    "migration": {
+      "fixture_binary_sha256": "ac989c2666856d29a7c649233a2ca51e824a45d5dc78cd3eb7abc336de09109d",
+      "migrator_sha256": "0c29e450ec9487343a927ec33b84c221a40aadc36561a4362509081009082794",
+      "verified_rows": 1025,
+      "witness_sha256": "90f635b1667340984e518b50d2a20b43f2b66c96daa3c44a8eabbad8eb56f7e6",
+      "then_rejected_existing_destination": true,
+      "scope": "private offline one-table logical conversion after native SQL writes"
+    },
+    "native_record_test": [
+      {
+        "case": "durable point-record scale",
+        "binary_sha256": "e25053875567cdd9da413aade6ef42dcc188407415293879477dca0685e8549a",
+        "filesystem": "ext2/ext3",
+        "target_rows": [
+          10000,
+          100000
+        ],
+        "address_space_limit_kib": 8500000,
+        "timeout_s": 80
+      },
+      {
+        "checkpoint_seconds": 0.019149891,
+        "ingest_seconds": 0.038905166,
+        "linux_io_counters_during_probe": {
+          "cancelled_write_bytes": 0,
+          "rchar": 109,
+          "read_bytes": 0,
+          "syscr": 4,
+          "syscw": 1024,
+          "wchar": 1069568,
+          "write_bytes": 2117632
+        },
+        "mutation_p50_us": 10007.99,
+        "mutation_p99_us": 11964.455,
+        "mutations": 256,
+        "pages_bytes_after_probe": 319488,
+        "pages_bytes_before_probe": 319488,
+        "peak_rss_kib": 7008,
+        "point_read_p50_us": 0.38,
+        "point_read_p99_us": 1.894,
+        "probe": "read + update + durable commit of one integer record",
+        "reopen_seconds": 0.007184106,
+        "rows": 10000,
+        "scope": "single engine record API; no SQL, network, or replication",
+        "storage_stats_before_reopen": {
+          "cache_hits": 10180,
+          "cache_limit": 256,
+          "cache_misses": 77,
+          "cache_pages": 77,
+          "checkpoint_sequence": 4,
+          "dirty_records": 256,
+          "keys": 10001,
+          "last_local_write": {
+            "fence_write_and_sync_us": 5012,
+            "index_publish_us": 10,
+            "sequence": 260,
+            "wal_append_and_sync_us": 5010,
+            "wal_encode_us": 0
+          },
+          "merges": 0,
+          "pages": 78,
+          "recovered_batches": 0,
+          "sequence": 260,
+          "splits": 663,
+          "torn_bytes": 0,
+          "wal_bytes": 20992
+        },
+        "verified_point_samples": 2048,
+        "verified_rows_after_reopen": 10000,
+        "wal_bytes_added": 20992,
+        "wal_bytes_per_mutation": 82.0,
+        "unique_value_checks_on_reopen": 2248
+      },
+      {
+        "checkpoint_seconds": 0.070968015,
+        "ingest_seconds": 0.35698924,
+        "linux_io_counters_during_probe": {
+          "cancelled_write_bytes": 0,
+          "rchar": 454772,
+          "read_bytes": 0,
+          "syscr": 115,
+          "syscw": 1024,
+          "wchar": 1069568,
+          "write_bytes": 2117632
+        },
+        "mutation_p50_us": 10003.425,
+        "mutation_p99_us": 12063.102,
+        "mutations": 256,
+        "pages_bytes_after_probe": 3133440,
+        "pages_bytes_before_probe": 3133440,
+        "peak_rss_kib": 41760,
+        "point_read_p50_us": 2.204,
+        "point_read_p99_us": 6.473,
+        "probe": "read + update + durable commit of one integer record",
+        "reopen_seconds": 0.032082148,
+        "rows": 100000,
+        "scope": "single engine record API; no SQL, network, or replication",
+        "storage_stats_before_reopen": {
+          "cache_hits": 99382,
+          "cache_limit": 256,
+          "cache_misses": 875,
+          "cache_pages": 256,
+          "checkpoint_sequence": 26,
+          "dirty_records": 256,
+          "keys": 100001,
+          "last_local_write": {
+            "fence_write_and_sync_us": 4988,
+            "index_publish_us": 12,
+            "sequence": 282,
+            "wal_append_and_sync_us": 4958,
+            "wal_encode_us": 0
+          },
+          "merges": 0,
+          "pages": 765,
+          "recovered_batches": 0,
+          "sequence": 282,
+          "splits": 6661,
+          "torn_bytes": 0,
+          "wal_bytes": 20992
+        },
+        "verified_point_samples": 2048,
+        "verified_rows_after_reopen": 100000,
+        "wal_bytes_added": 20992,
+        "wal_bytes_per_mutation": 82.0,
+        "unique_value_checks_on_reopen": 2297
+      }
+    ]
+  }
+}

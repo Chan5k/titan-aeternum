@@ -1,0 +1,11 @@
+test_bad_endpoint (__main__.AuthTests.test_bad_endpoint) ... ok
+test_bad_params (__main__.AuthTests.test_bad_params) ... ok
+test_do_not_retry_uncertain_sql (__main__.AuthTests.test_do_not_retry_uncertain_sql) ... ok
+test_fail_incomplete_frames (__main__.AuthTests.test_fail_incomplete_frames) ... ok
+test_quorum_confirmation (__main__.AuthTests.test_quorum_confirmation) ... ok
+test_token_is_one_line (__main__.AuthTests.test_token_is_one_line) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.016s
+
+OK

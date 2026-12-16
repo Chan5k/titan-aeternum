@@ -1,0 +1,29 @@
+verified source 0409bb4e9ef18f1bf0348b76fa7ae80e20111ac9d37d6ecaa8ae7cf64d56c8c7
+client completions in orchestration window (not proof of continuous availability) 1 partition {'ack': 8, 'read': 16, 'conflict': 3}
+client completions in orchestration window (not proof of continuous availability) 2 leader {'ack': 8, 'read': 8, 'conflict': 0}
+client completions in orchestration window (not proof of continuous availability) 3 follower {'ack': 12, 'read': 14, 'conflict': 1}
+client completions in orchestration window (not proof of continuous availability) 4 partition {'ack': 13, 'read': 20, 'conflict': 4}
+client completions in orchestration window (not proof of continuous availability) 5 leader {'ack': 12, 'read': 22, 'conflict': 4}
+client completions in orchestration window (not proof of continuous availability) 6 follower {'ack': 16, 'read': 29, 'conflict': 3}
+client completions in orchestration window (not proof of continuous availability) 7 partition {'ack': 14, 'read': 18, 'conflict': 1}
+client completions in orchestration window (not proof of continuous availability) 8 leader {'ack': 12, 'read': 17, 'conflict': 3}
+client completions in orchestration window (not proof of continuous availability) 9 follower {'ack': 11, 'read': 20, 'conflict': 3}
+client completions in orchestration window (not proof of continuous availability) 10 partition {'ack': 7, 'read': 12, 'conflict': 2}
+client completions in orchestration window (not proof of continuous availability) 11 follower {'ack': 21, 'read': 26, 'conflict': 2}
+client completions in orchestration window (not proof of continuous availability) 12 leader {'ack': 9, 'read': 19, 'conflict': 4}
+client completions in orchestration window (not proof of continuous availability) 13 follower {'ack': 16, 'read': 25, 'conflict': 5}
+client completions in orchestration window (not proof of continuous availability) 14 leader {'ack': 13, 'read': 18, 'conflict': 1}
+client completions in orchestration window (not proof of continuous availability) 15 partition {'ack': 8, 'read': 13, 'conflict': 1}
+client completions in orchestration window (not proof of continuous availability) 16 partition {'ack': 14, 'read': 22, 'conflict': 1}
+correctly rejected unverified all-node crash: missing crash
+correctly rejected missing tail: incomplete journal
+correctly rejected skipped sequence: discontinuous journal
+correctly rejected changed COMMIT response: COMMIT retry receipt mismatch
+correctly rejected minority write accepted: minority unexpectedly acknowledged or probe invalid {'seq': 178, 'event': 'minority', 'ns': 2749991471478, 'utc_ns': 1797431962350125257, 'key': 1, 'value': -892558, 'leader': 3, 'outcome': 'ACK', 'index': None, 'commits': [197, 197]}
+correctly rejected commit despite timeout: minority committed unconfirmed proposal
+correctly rejected minority read accepted: old leader gave minority quorum read or probe failed
+correctly rejected divergent replica apply: unconverged replica
+correctly rejected missing durable transfer: final balances disagree with ledger 9970992
+correctly rejected preserved sum but wrong balances: final balances disagree with ledger 9970966
+correctly rejected read older than prior ACKs: real-time inversion at rank 1
+correctly rejected post-crash ledger loss: changed on restart ledger

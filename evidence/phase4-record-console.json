@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "binary_sha256": "779ba731c68055f7f090857390856f0d4c7731faeda27321348bcf6963a4d18d",
+  "runs": 30,
+  "rejections": 18,
+  "initial": {
+    "records": 0,
+    "sequence": 1
+  },
+  "final": {
+    "records": 2,
+    "sequence": 4
+  },
+  "recovered_in_separate_process": true,
+  "concurrent_writer_refused": true,
+  "scope": "disposable HOME; local point store; not SQL or Raft"
+}

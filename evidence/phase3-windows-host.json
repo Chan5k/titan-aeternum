@@ -1,0 +1,23 @@
+{
+  "cpu": {
+    "Name": "AMD Ryzen 9 9900X 12-Core Processor            ",
+    "NumberOfCores": 12,
+    "NumberOfLogicalProcessors": 24
+  },
+  "host_memory_bytes": 66155413504,
+  "reported_video_adapters": [
+    "AMD Radeon RX 7800 XT",
+    "AMD Radeon(TM) Graphics"
+  ],
+  "d_free_bytes": 265703989248,
+  "wsl": [
+    "Linux 6.18.33.2-microsoft-standard-WSL2",
+    "24",
+    "MemTotal:       31628976 kB",
+    "Filesystem     Type  1K-blocks  Used Available Use% Mounted on",
+    "tmpfs          tmpfs  15814488 69456  15745032   1% /tmp",
+    "WSL_GPU_DEVICE_PRESENT"
+  ],
+  "gpu_operators_tested": false,
+  "docker_control_plane": "docker version timed out (5 seconds) without daemon restart"
+}

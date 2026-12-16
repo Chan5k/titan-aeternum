@@ -1,0 +1,170 @@
+//! TITAN node executable. All mutation happens in a single consensus actor.
+mod node;
+mod protocol;
+mod security;
+
+use protocol::Credentials;
+use std::collections::{BTreeMap, BTreeSet};
+use std::env;
+use std::io::{self, ErrorKind};
+use std::net::{IpAddr, SocketAddr};
+use std::path::PathBuf;
+
+const HELP: &str = "\
+titan --id 1 --peers 1=127.0.0.1:9411,2=127.0.0.1:9412 --data /path/to/node1
+      [--bind 127.0.0.1:9411]
+Set TITAN_TOKEN and TITAN_PEER_TOKEN to distinct high-entropy secrets (16–256 printable
+non-space ASCII characters). Optional TITAN_READER_TOKEN provides SELECT-only access.
+Only numeric loopback endpoints are accepted by default. TITAN_ALLOW_PRIVATE_BIND=1
+also permits a private container network and the wildcard container listener.
+Plaintext by default: never publish these ports on a public interface.
+Optional TITAN_WRITER_TOKEN enables delegated DML. For mutual TLS set
+TITAN_TLS_CERT, TITAN_TLS_KEY, TITAN_TLS_CA, TITAN_TLS_PEER_PINS and TITAN_TLS_ROLE_PINS;
+set TITAN_REQUIRE_TLS=1 to reject incomplete TLS configuration.";
+
+fn invalid(reason: &str) -> io::Error {
+    io::Error::new(ErrorKind::InvalidInput, reason)
+}
+
+fn allowed(ip: IpAddr, internal: bool) -> bool {
+    ip.is_loopback()
+        || (internal
+            && match ip {
+                IpAddr::V4(v) => v.is_private(),
+                IpAddr::V6(v) => v.is_unique_local(),
+            })
+}
+
+struct Config {
+    id: u64,
+    peers: BTreeMap<u64, String>,
+    bind: SocketAddr,
+    data: PathBuf,
+    internal: bool,
+}
+
+impl Config {
+    fn parse(args: &[String], internal: bool) -> io::Result<Self> {
+        let mut options = BTreeMap::new();
+        for pair in args.chunks(2) {
+            if pair.len() != 2
+                || !matches!(pair[0].as_str(), "--id" | "--peers" | "--bind" | "--data")
+                || options.insert(pair[0].as_str(), pair[1].as_str()).is_some()
+            {
+                return Err(invalid(
+                    "Expected unique --id, --peers, --data, optionally --bind",
+                ));
+            }
+        }
+        let required = |key| {
+            options
+                .get(key)
+                .copied()
+                .filter(|v| !v.is_empty())
+                .ok_or_else(|| invalid(HELP))
+        };
+        let id = required("--id")?
+            .parse::<u64>()
+            .map_err(|_| invalid("Invalid node ID"))?;
+        let data = PathBuf::from(required("--data")?);
+        let mut peers = BTreeMap::new();
+        let mut addrs = BTreeSet::new();
+        for peer in required("--peers")?.split(',') {
+            let (n, addr) = peer
+                .split_once('=')
+                .ok_or_else(|| invalid("Expected id=host:port"))?;
+            let n: u64 = n.parse().map_err(|_| invalid("Invalid peer id"))?;
+            if let Ok(socket) = addr.parse::<SocketAddr>() {
+                if socket.port() == 0 || !allowed(socket.ip(), internal) {
+                    return Err(invalid(
+                        "Peer must be a loopback or permitted private endpoint",
+                    ));
+                }
+            } else {
+                let (host, port) = addr
+                    .rsplit_once(':')
+                    .ok_or_else(|| invalid("Invalid peer"))?;
+                // Only single-component container DNS names. Validate *resolved* IP before sending.
+                if !internal
+                    || host.is_empty()
+                    || host.len() > 63
+                    || !host.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                    || port.parse::<u16>().unwrap_or_default() == 0
+                {
+                    return Err(invalid(
+                        "DNS peer must be a private container name and port",
+                    ));
+                }
+            }
+            if !addrs.insert(addr.to_ascii_lowercase())
+                || peers.insert(n, addr.to_owned()).is_some()
+            {
+                return Err(invalid("Duplicate peer ID or address"));
+            }
+        }
+        if peers.len() > 31 {
+            return Err(invalid("Maximum 31 voters"));
+        }
+        let local = peers
+            .get(&id)
+            .ok_or_else(|| invalid("This node must occur in --peers"))?;
+        let bind = options
+            .get("--bind")
+            .copied()
+            .unwrap_or(local)
+            .parse::<SocketAddr>()
+            .map_err(|_| invalid("--bind must specify a numeric address"))?;
+        if bind.port() == 0
+            || !(allowed(bind.ip(), internal) || internal && bind.ip().is_unspecified())
+        {
+            return Err(invalid("Only loopback listeners permitted by default"));
+        }
+        Ok(Self {
+            id,
+            peers,
+            bind,
+            data,
+            internal,
+        })
+    }
+}
+
+#[tokio::main(worker_threads = 2)]
+async fn main() -> io::Result<()> {
+    let args: Vec<_> = env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{HELP}");
+        return Ok(());
+    }
+    let cfg = Config::parse(
+        &args,
+        env::var("TITAN_ALLOW_PRIVATE_BIND").as_deref() == Ok("1"),
+    )?;
+    let credentials = Credentials::from_env(cfg.id, &cfg.peers)?;
+    node::run(cfg, credentials).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn config(peers: &str, bind: &str, internal: bool) -> io::Result<Config> {
+        Config::parse(
+            &[
+                "--id", "1", "--data", "data", "--peers", peers, "--bind", bind,
+            ]
+            .map(str::to_owned),
+            internal,
+        )
+    }
+
+    #[test]
+    fn listeners_and_membership_are_explicit() {
+        assert!(config("1=127.0.0.1:1", "127.0.0.1:1", false).is_ok());
+        assert!(config("1=127.0.0.1:1", "0.0.0.0:1", false).is_err());
+        assert!(config("1=titan1:1", "0.0.0.0:1", false).is_err());
+        assert!(config("1=titan1:1", "0.0.0.0:1", true).is_ok());
+        assert!(config("1=8.8.8.8:1", "0.0.0.0:1", true).is_err());
+        assert!(config("1=127.0.0.1:1,2=127.0.0.1:1", "127.0.0.1:1", false).is_err());
+        assert!(config("2=127.0.0.1:1", "127.0.0.1:1", false).is_err());
+    }
+}

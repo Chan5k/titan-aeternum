@@ -1,0 +1,36 @@
+
+running 4 tests
+test signed_min_literal_remainder_and_exact_aggregate ... ok
+test null_windows_group_binding_and_distinct_ordering ... ok
+test reversed_and_intersecting_bounds_do_not_escape_or_panic ... ok
+test ordered_index_window_counts_accepted_rows_and_preserves_other_plans ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test runtime_row_bounds_do_not_reorder_later_join_through_derived_relation ... ok
+test keyed_joins_preserve_stable_hash_probe_order_limits_and_aliases ... ok
+test reorder_multiway_keeps_original_slots_and_uses_both_indexes ... ok
+test nulls_misses_repeats_and_post_join_where_are_not_lost ... ok
+test nonidentical_index_encodings_fall_back_without_changing_comparison_semantics ... ok
+test measured_cardinality_changes_algorithm_in_both_directions ... ok
+test generated_transcripts_match_independent_nested_loop_oracle ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 10 tests
+test aggregate_left_join_and_having ... ok
+test ctes_and_subqueries ... ok
+test catalog_audit_rejects_bad_rows_and_dangling_uniques ... ok
+test rollback_violations_and_reopen ... ok
+test three_table_reorder_preserves_logical_columns_and_nulls ... ok
+test operator_measurements ... ok
+test input_and_resource_boundaries ... ok
+test parser_fuzz_seeded ... ok
+test randomized_primary_key_model ... ok
+test stable_ordering_external_and_aliases ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

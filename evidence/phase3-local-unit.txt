@@ -1,0 +1,62 @@
+=== phase3_backup_files.py
+test_file_publish_is_exclusive (__main__.BackupFiles.test_file_publish_is_exclusive) ... ok
+test_incremental_reuses_only_identical_blocks_and_rechecks_bytes (__main__.BackupFiles.test_incremental_reuses_only_identical_blocks_and_rechecks_bytes) ... ok
+test_locked_fence_cannot_be_reopened (__main__.BackupFiles.test_locked_fence_cannot_be_reopened) ... ok
+test_refuse_alias_and_path_traversal (__main__.BackupFiles.test_refuse_alias_and_path_traversal) ... ok
+test_refuse_newly_occupied_empty_destination (__main__.BackupFiles.test_refuse_newly_occupied_empty_destination) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.086s
+
+OK
+=== phase3_consistency.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.264s
+
+OK
+=== phase3_mtls_client.py
+test_bad_endpoint (__main__.AuthTests.test_bad_endpoint) ... ok
+test_bad_params (__main__.AuthTests.test_bad_params) ... ok
+test_do_not_retry_uncertain_sql (__main__.AuthTests.test_do_not_retry_uncertain_sql) ... ok
+test_fail_incomplete_frames (__main__.AuthTests.test_fail_incomplete_frames) ... ok
+test_quorum_confirmation (__main__.AuthTests.test_quorum_confirmation) ... ok
+test_token_is_one_line (__main__.AuthTests.test_token_is_one_line) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.017s
+
+OK
+=== phase3_stream_live.py
+test_digest (__main__.Contract.test_digest) ... ok
+test_strict_keys (__main__.Contract.test_strict_keys) ... ok
+test_windows (__main__.Contract.test_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+=== phase3_witness.py
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.776s
+
+OK
+=== Node broker
+
+> titan-console@0.1.0 test
+> node --test tests/*.test.mjs
+
+Γ£ö Actions cannot select an arbitrary endpoint, change credentials, send raft frames or leak parameters (1.1515ms)
+Γ£ö Fault endpoint requires explicit confirmation, two different configured nodes and a boolean state (0.184ms)
+Γ£ö Checkpoint requires confirmation and only forwards the checkpoint command (0.1235ms)
+Γ£ö Transport consumes one UTF-8 frame and handles bad replies (23.8601ms)
+Γ£ö quorum read requests do not receive durable receipts or transaction IDs (0.3046ms)
+Γä╣ tests 5
+Γä╣ suites 0
+Γä╣ pass 5
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 97.5345

@@ -1,0 +1,49 @@
+name: titan-phase2-chaos
+x-node: &node
+  image: titan-phase2:dev
+  environment:
+    TITAN_TOKEN: ${TITAN_TOKEN:?Set TITAN_TOKEN in .env}
+    TITAN_PEER_TOKEN: ${TITAN_PEER_TOKEN:?Set TITAN_PEER_TOKEN in .env}
+    TITAN_ALLOW_PRIVATE_BIND: "1"
+  networks: [cluster]
+  init: true
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  tmpfs: ["/tmp:size=16m"]
+  mem_limit: 512m
+  pids_limit: 48
+services:
+  titan1:
+    <<: *node
+    command: ["--id","1","--bind","0.0.0.0:9411","--peers","1=titan1:9411,2=titan2:9411,3=titan3:9411,4=titan4:9411,5=titan5:9411","--data","/data"]
+    volumes: ["node1:/data"]
+    ports: ["127.0.0.1:9521:9411"]
+  titan2:
+    <<: *node
+    command: ["--id","2","--bind","0.0.0.0:9411","--peers","1=titan1:9411,2=titan2:9411,3=titan3:9411,4=titan4:9411,5=titan5:9411","--data","/data"]
+    volumes: ["node2:/data"]
+    ports: ["127.0.0.1:9522:9411"]
+  titan3:
+    <<: *node
+    command: ["--id","3","--bind","0.0.0.0:9411","--peers","1=titan1:9411,2=titan2:9411,3=titan3:9411,4=titan4:9411,5=titan5:9411","--data","/data"]
+    volumes: ["node3:/data"]
+    ports: ["127.0.0.1:9523:9411"]
+  titan4:
+    <<: *node
+    command: ["--id","4","--bind","0.0.0.0:9411","--peers","1=titan1:9411,2=titan2:9411,3=titan3:9411,4=titan4:9411,5=titan5:9411","--data","/data"]
+    volumes: ["node4:/data"]
+    ports: ["127.0.0.1:9524:9411"]
+  titan5:
+    <<: *node
+    command: ["--id","5","--bind","0.0.0.0:9411","--peers","1=titan1:9411,2=titan2:9411,3=titan3:9411,4=titan4:9411,5=titan5:9411","--data","/data"]
+    volumes: ["node5:/data"]
+    ports: ["127.0.0.1:9525:9411"]
+networks:
+  cluster: {}
+volumes:
+  node1: {}
+  node2: {}
+  node3: {}
+  node4: {}
+  node5: {}

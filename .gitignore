@@ -1,0 +1,6 @@
+target/
+.env
+.titan-local/
+console/node_modules/
+console/.next/
+__pycache__/

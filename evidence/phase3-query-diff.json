@@ -1,0 +1,14 @@
+{
+  "seed": 117,
+  "statements": 3005,
+  "selects": 2900,
+  "legacy_diff": 0,
+  "sqlite": "3.55.0",
+  "sqlite_ordered_selects": 2050,
+  "ordered_diffs": 0,
+  "corpus_sha256": "9bffbc31b983e4255b580a6f32638645818b3cd15e2f4783ae92cc1995651775",
+  "adapter_sha256": [
+    "6ca3a4160af9e20eea2a5b8544638039e53cbadbb98178e0b9fcaa5bb0da6de5",
+    "c0f8eab37f4c85cf0f56d64b194ef53b78e52c53c27b4b822000e87879afa7be"
+  ]
+}

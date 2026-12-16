@@ -1,0 +1,10 @@
+{"event": "binary", "sha256": "4edf6bc4eaa5dd161028ee9d132eb21e64f29b5fa2f48a9f376f6f81ae2bf75c", "binding": "1=127.0.0.1:42661,2=127.0.0.1:44477,3=127.0.0.1:43607"}
+{"event": "start", "pids": [9, 10, 11]}
+{"event": "all-killed", "exits": {"9": -9, "10": -9, "11": -9}, "checkpoint": {"applied_index": 5, "commit_index": 5, "id": 3}}
+{"event": "start", "pids": [18, 19, 20]}
+{"event": "uncommitted-remains-private", "after_restart": [[1, 1000], [2, 2000]], "private": [[1, 1123], [2, 2000]], "post_rollback": "25P01 no active transaction (expired or closed)"}
+{"event": "stale-writer", "reject": "40001 serialization conflict; retry the entire transaction with new request IDs", "committed": {"affected": 0, "columns": [], "rows": [], "snapshot": 3, "status": "COMMIT", "version": 18}, "public": [[1, 979], [2, 2021]]}
+{"event": "start", "pids": [27, 28, 29]}
+{"event": "receipt-after-restart", "duplicate": {"affected": 0, "columns": [], "rows": [], "snapshot": 3, "status": "COMMIT", "version": 18}, "rejected": "request_id reused with a different command", "public": [[1, 979], [2, 2021]]}
+{"event": "bounded-retry-window", "recent": [[1, 980], [2, 2021]], "late": [[1, 981], [2, 2021]], "intervening_ids": 128}
+{"event": "converged", "heads": [[1, 153, "6d78a9e41caded34754a666e3c4c9e170624e2b8eb077fb0b33ad8c4784897ad"], [2, 153, "6d78a9e41caded34754a666e3c4c9e170624e2b8eb077fb0b33ad8c4784897ad"], [3, 153, "6d78a9e41caded34754a666e3c4c9e170624e2b8eb077fb0b33ad8c4784897ad"]]}

@@ -1,0 +1,64 @@
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.18
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling cc v1.14.0
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling getrandom v0.2.17
+   Compiling typenum v1.20.1
+   Compiling ring v0.17.14
+   Compiling parking_lot_core v0.9.12
+   Compiling zerocopy v0.8.66
+   Compiling serde_core v1.0.230
+   Compiling zeroize v1.9.2
+   Compiling smallvec v1.16.6
+   Compiling untrusted v0.9.0
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling rustls-pki-types v1.16.0
+   Compiling errno v0.3.15
+   Compiling zmij v1.0.23
+   Compiling rustls v0.23.49
+   Compiling signal-hook-registry v1.4.9
+   Compiling tokio-macros v2.7.2
+   Compiling parking_lot v0.12.5
+   Compiling ppv-lite86 v0.2.21
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling rand_core v0.6.4
+   Compiling mio v1.2.6
+   Compiling socket2 v0.6.7
+   Compiling subtle v2.6.1
+   Compiling bytes v1.12.2
+   Compiling once_cell v1.21.4
+   Compiling serde v1.0.230
+   Compiling crc32fast v1.5.6
+   Compiling pin-project-lite v0.2.19
+   Compiling serde_json v1.0.157
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio v1.54.2
+   Compiling rand_chacha v0.3.1
+   Compiling digest v0.10.7
+   Compiling serde_derive v1.0.230
+   Compiling itoa v1.0.19
+   Compiling cpufeatures v0.2.17
+   Compiling memchr v2.8.4
+   Compiling tokio-rustls v0.26.4
+   Compiling sha2 v0.10.9
+   Compiling rand v0.8.8
+   Compiling titan v0.1.0 (<isolated-build>)
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 28.32s

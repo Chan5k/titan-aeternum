@@ -1,0 +1,260 @@
+{
+  "project": "titan-local",
+  "containers": {
+    "titan-local-titan1-1": {
+      "id": "daffdcdaae95",
+      "state": "running",
+      "tcp": "127.0.0.1:9411 -> 9411"
+    },
+    "titan-local-titan2-1": {
+      "id": "91fef9b43012",
+      "state": "running",
+      "tcp": "127.0.0.1:9412 -> 9411"
+    },
+    "titan-local-titan3-1": {
+      "id": "83d54c14ee93",
+      "state": "running",
+      "tcp": "127.0.0.1:9413 -> 9411"
+    },
+    "titan-local-titan4-1": {
+      "id": "15e0b14bf7b5",
+      "state": "running",
+      "tcp": "127.0.0.1:9414 -> 9411"
+    },
+    "titan-local-titan5-1": {
+      "id": "a2137c416915",
+      "state": "running",
+      "tcp": "127.0.0.1:9415 -> 9411"
+    }
+  },
+  "samples": [
+    {
+      "utc": "2026-12-16T14:15:51.377075+00:00",
+      "elapsed_s": 2.093,
+      "totals": {
+        "cpu_pct": 6.23,
+        "memory_mib": 844.1,
+        "pids": 46
+      },
+      "nodes": {
+        "titan-local-titan1-1": {
+          "cpu_pct": 2.48,
+          "memory_mib": 172.0,
+          "limit_mib": 512.0,
+          "pids": 16,
+          "net_rx_tx": "4.71MB / 8.07MB",
+          "block_read_write": "0B / 15.7MB"
+        },
+        "titan-local-titan2-1": {
+          "cpu_pct": 0.97,
+          "memory_mib": 170.7,
+          "limit_mib": 512.0,
+          "pids": 8,
+          "net_rx_tx": "1.61MB / 1.51MB",
+          "block_read_write": "0B / 15.7MB"
+        },
+        "titan-local-titan3-1": {
+          "cpu_pct": 0.91,
+          "memory_mib": 159.3,
+          "limit_mib": 512.0,
+          "pids": 7,
+          "net_rx_tx": "1.52MB / 1.48MB",
+          "block_read_write": "0B / 15.8MB"
+        },
+        "titan-local-titan4-1": {
+          "cpu_pct": 0.93,
+          "memory_mib": 170.9,
+          "limit_mib": 512.0,
+          "pids": 7,
+          "net_rx_tx": "1.52MB / 1.49MB",
+          "block_read_write": "0B / 15.8MB"
+        },
+        "titan-local-titan5-1": {
+          "cpu_pct": 0.94,
+          "memory_mib": 171.2,
+          "limit_mib": 512.0,
+          "pids": 8,
+          "net_rx_tx": "1.46MB / 1.45MB",
+          "block_read_write": "0B / 15.8MB"
+        }
+      }
+    },
+    {
+      "utc": "2026-12-16T14:15:56.453368+00:00",
+      "elapsed_s": 7.156,
+      "totals": {
+        "cpu_pct": 6.15,
+        "memory_mib": 844.4,
+        "pids": 46
+      },
+      "nodes": {
+        "titan-local-titan1-1": {
+          "cpu_pct": 2.48,
+          "memory_mib": 172.5,
+          "limit_mib": 512.0,
+          "pids": 16,
+          "net_rx_tx": "4.85MB / 8.22MB",
+          "block_read_write": "0B / 15.7MB"
+        },
+        "titan-local-titan2-1": {
+          "cpu_pct": 0.89,
+          "memory_mib": 170.7,
+          "limit_mib": 512.0,
+          "pids": 8,
+          "net_rx_tx": "1.64MB / 1.54MB",
+          "block_read_write": "0B / 15.7MB"
+        },
+        "titan-local-titan3-1": {
+          "cpu_pct": 0.92,
+          "memory_mib": 158.3,
+          "limit_mib": 512.0,
+          "pids": 7,
+          "net_rx_tx": "1.57MB / 1.52MB",
+          "block_read_write": "0B / 15.8MB"
+        },
+        "titan-local-titan4-1": {
+          "cpu_pct": 0.93,
+          "memory_mib": 171.4,
+          "limit_mib": 512.0,
+          "pids": 7,
+          "net_rx_tx": "1.55MB / 1.52MB",
+          "block_read_write": "0B / 15.8MB"
+        },
+        "titan-local-titan5-1": {
+          "cpu_pct": 0.93,
+          "memory_mib": 171.5,
+          "limit_mib": 512.0,
+          "pids": 8,
+          "net_rx_tx": "1.5MB / 1.49MB",
+          "block_read_write": "0B / 15.8MB"
+        }
+      }
+    },
+    {
+      "utc": "2026-12-16T14:16:01.536423+00:00",
+      "elapsed_s": 12.25,
+      "totals": {
+        "cpu_pct": 8.03,
+        "memory_mib": 844.6,
+        "pids": 46
+      },
+      "nodes": {
+        "titan-local-titan1-1": {
+          "cpu_pct": 3.16,
+          "memory_mib": 172.0,
+          "limit_mib": 512.0,
+          "pids": 16,
+          "net_rx_tx": "5.01MB / 8.5MB",
+          "block_read_write": "0B / 15.7MB"
+        },
+        "titan-local-titan2-1": {
+          "cpu_pct": 1.29,
+          "memory_mib": 171.0,
+          "limit_mib": 512.0,
+          "pids": 8,
+          "net_rx_tx": "1.68MB / 1.71MB",
+          "block_read_write": "0B / 15.7MB"
+        },
+        "titan-local-titan3-1": {
+          "cpu_pct": 1.29,
+          "memory_mib": 158.5,
+          "limit_mib": 512.0,
+          "pids": 7,
+          "net_rx_tx": "1.61MB / 1.68MB",
+          "block_read_write": "0B / 15.8MB"
+        },
+        "titan-local-titan4-1": {
+          "cpu_pct": 1.25,
+          "memory_mib": 171.3,
+          "limit_mib": 512.0,
+          "pids": 7,
+          "net_rx_tx": "1.6MB / 1.69MB",
+          "block_read_write": "0B / 15.8MB"
+        },
+        "titan-local-titan5-1": {
+          "cpu_pct": 1.04,
+          "memory_mib": 171.8,
+          "limit_mib": 512.0,
+          "pids": 8,
+          "net_rx_tx": "1.53MB / 1.6MB",
+          "block_read_write": "0B / 15.8MB"
+        }
+      }
+    },
+    {
+      "utc": "2026-12-16T14:16:06.614674+00:00",
+      "elapsed_s": 17.328,
+      "totals": {
+        "cpu_pct": 6.71,
+        "memory_mib": 844.3,
+        "pids": 46
+      },
+      "nodes": {
+        "titan-local-titan1-1": {
+          "cpu_pct": 2.67,
+          "memory_mib": 171.4,
+          "limit_mib": 512.0,
+          "pids": 16,
+          "net_rx_tx": "5.17MB / 8.8MB",
+          "block_read_write": "0B / 15.8MB"
+        },
+        "titan-local-titan2-1": {
+          "cpu_pct": 0.97,
+          "memory_mib": 170.5,
+          "limit_mib": 512.0,
+          "pids": 8,
+          "net_rx_tx": "1.73MB / 1.92MB",
+          "block_read_write": "0B / 27.4MB"
+        },
+        "titan-local-titan3-1": {
+          "cpu_pct": 1.0,
+          "memory_mib": 159.8,
+          "limit_mib": 512.0,
+          "pids": 7,
+          "net_rx_tx": "1.65MB / 1.85MB",
+          "block_read_write": "0B / 15.9MB"
+        },
+        "titan-local-titan4-1": {
+          "cpu_pct": 0.98,
+          "memory_mib": 171.1,
+          "limit_mib": 512.0,
+          "pids": 7,
+          "net_rx_tx": "1.65MB / 1.86MB",
+          "block_read_write": "0B / 15.9MB"
+        },
+        "titan-local-titan5-1": {
+          "cpu_pct": 1.09,
+          "memory_mib": 171.5,
+          "limit_mib": 512.0,
+          "pids": 8,
+          "net_rx_tx": "1.58MB / 1.81MB",
+          "block_read_write": "0B / 15.9MB"
+        }
+      }
+    }
+  ],
+  "aggregate_observed_range": {
+    "cpu_pct": {
+      "min": 6.15,
+      "max": 8.03,
+      "last_minus_first": 0.48
+    },
+    "memory_mib": {
+      "min": 844.1,
+      "max": 844.6,
+      "last_minus_first": 0.2
+    },
+    "pids": {
+      "min": 46,
+      "max": 46,
+      "last_minus_first": 0
+    }
+  },
+  "limitations": [
+    "Docker stats --no-stream; no SQL or load issued by this observer.",
+    "Network and block I/O are rounded cumulative counters, not throughput.",
+    "100% CPU represents one logical core. PID counts may include threads.",
+    "Memory is Docker-reported usage, not application heap size.",
+    "Brief snapshots cannot establish peak load, recovery to a pre-test baseline or absence of leaks."
+  ]
+}

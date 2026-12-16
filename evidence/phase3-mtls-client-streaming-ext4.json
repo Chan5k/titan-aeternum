@@ -1,0 +1,34 @@
+{
+  "sha256": "ac989c2666856d29a7c649233a2ca51e824a45d5dc78cd3eb7abc336de09109d",
+  "sdk_sha256": "97e39e130f4dfc08a1a6bf019561552cbf3218a0060432f420955bbecbce4afa",
+  "voters": 3,
+  "python": "3.14.4",
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026",
+  "leader": "3",
+  "successor": "1",
+  "after_rejoin": "1",
+  "rejections": [
+    "wrong_leaf",
+    "wrong_san",
+    "untrusted_ca_with_correct_pin",
+    "reader_mutation",
+    "cli_mutation"
+  ],
+  "verified_rows": [
+    [
+      1,
+      43
+    ]
+  ],
+  "read_paths": [
+    "quorum",
+    "quorum",
+    "quorum"
+  ],
+  "terms": [
+    1,
+    2,
+    2
+  ],
+  "cli_exit": 0
+}

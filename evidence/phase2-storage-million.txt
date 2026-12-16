@@ -1,0 +1,14 @@
+Wed Dec 16 14:37:44 UTC 2026
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Filesystem     Type 1K-blocks    Used Available Use% Mounted on
+/dev/vdb       ext4  20466256 1263824  18137472   7% /workspace
+f6741897d12c44a1f053d90b607af19f5aeeaa85a88d35915a125d1ef291c1ea  target/release/build/titan/80a033f070de52e2/out/phase2_storage_profile-80a033f070de52e2
+0ac495e18593c6baadcfe7c2c9f5b4872357705f6359ba61bd65487cc5cb0eeb  tests/phase2_storage_profile.rs
+
+running 1 test
+test million ... {"batch":10000,"checkpoint_us":44013,"cold_rss_kib":2688,"ingest_us":13874643,"ingested_rss_kib":407552,"last_logged_profile":{"clone_and_expire_us":4,"durable_store_us":750,"execute_and_receipt_us":8,"gc_and_metadata_us":33,"image_hash_and_dedup_us":0,"index":166,"logical_image_encode_us":0,"publish_us":3},"last_logged_store":{"fence_write_and_sync_us":107,"index_publish_us":4,"sequence":166,"wal_append_and_sync_us":638,"wal_encode_us":0},"local_p50_ns":5107,"local_p99_ns":24266,"local_read_count":2048,"logged_p50_ns":951943,"logged_p99_ns":7917497,"logged_read_count":64,"pages_bytes":34750464,"peak_rss_kib":478664,"reopen_us":506369,"rows":1000000,"snapshot_bytes":34305286,"snapshot_export_us":102400,"update_profile":{"clone_and_expire_us":23,"durable_store_us":1676,"execute_and_receipt_us":41317,"gc_and_metadata_us":628,"image_hash_and_dedup_us":49336,"index":102,"logical_image_encode_us":103908,"publish_us":43538},"update_store":{"fence_write_and_sync_us":390,"index_publish_us":68,"sequence":102,"wal_append_and_sync_us":1207,"wal_encode_us":9},"update_us":240444,"update_wal_bytes":101282,"wal_bytes":40148108}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 15.22s
+
+filesystem minimum available KiB (250ms sample): 18092784; exit: 0

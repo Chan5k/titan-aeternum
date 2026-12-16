@@ -1,0 +1,73 @@
+{
+  "after_rejoin": "2",
+  "binary_sha256": "7c4ba387fb1485e5286e5d13c43cd0fbb1715fff33fe357de7464656b1d9e635",
+  "failed_startup": {
+    "duplicate_leaf": 1,
+    "malformed_acl": 1,
+    "mismatched_key": 1,
+    "mismatched_local_pin": 1,
+    "missing_key": 1,
+    "missing_role_pin": 1,
+    "typo_in_acl": 1
+  },
+  "files_checked_for_credentials": 18,
+  "leader": "3",
+  "ok": true,
+  "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+  "role_denials": [
+    "reader_wrong_token",
+    "reader_write",
+    "reader_session",
+    "writer_ddl",
+    "writer_control",
+    "writer_unauthorized_table",
+    "reader_subquery",
+    "reader_cte",
+    "admin_mutation_as_query"
+  ],
+  "server_security": {
+    "1": {
+      "handshake_errors": 0,
+      "peer_pinning": true,
+      "reader": true,
+      "reader_table_scope": true,
+      "transport": "mutual_tls",
+      "writer": true,
+      "writer_table_scope": true
+    },
+    "2": {
+      "handshake_errors": 0,
+      "peer_pinning": true,
+      "reader": true,
+      "reader_table_scope": true,
+      "transport": "mutual_tls",
+      "writer": true,
+      "writer_table_scope": true
+    },
+    "3": {
+      "handshake_errors": 0,
+      "peer_pinning": true,
+      "reader": true,
+      "reader_table_scope": true,
+      "transport": "mutual_tls",
+      "writer": true,
+      "writer_table_scope": true
+    }
+  },
+  "successor": "2",
+  "transport": "TLSv1.3 mutual",
+  "transport_denials": [
+    "no_client_cert",
+    "unknown_leaf",
+    "wrong_server_name",
+    "TLS1.2",
+    "plaintext"
+  ],
+  "verified_rows": [
+    [
+      1,
+      42
+    ]
+  ],
+  "voters": 3
+}

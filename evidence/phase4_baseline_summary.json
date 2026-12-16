@@ -1,0 +1,170 @@
+{
+  "scales": [
+    {
+      "p50_commit_ns": 3329331,
+      "p50_linux_write_bytes": 36864,
+      "p50_manifest_bytes": 528,
+      "p50_manifest_image_bytes": 325242,
+      "p50_new_chunk_bytes": 24810,
+      "p50_process_wchar": 32432,
+      "p50_read_ns": 3756,
+      "p50_stage_us": {
+        "clone_and_expire_us": 1,
+        "durable_store_us": 2056,
+        "execute_and_receipt_us": 300,
+        "gc_and_metadata_us": 8,
+        "image_hash_and_dedup_us": 416,
+        "logical_image_encode_us": 326,
+        "publish_us": 226
+      },
+      "p50_transaction_metadata_bytes": 2567,
+      "p50_unattributed_ns": 4741,
+      "p50_wal_bytes": 28336,
+      "p50_wal_to_value": 3542.0,
+      "p99_read_ns": 9514,
+      "peak_rss_kib": 11484,
+      "read_io": {
+        "linux_read_bytes": 0,
+        "linux_write_bytes": 0,
+        "rchar_minus_probe": 0,
+        "rchar_raw": 111,
+        "wchar": 0
+      },
+      "reopen_io": {
+        "linux_read_bytes": 0,
+        "linux_write_bytes": 0,
+        "rchar_minus_probe": 599100,
+        "rchar_raw": 599210,
+        "wchar": 0
+      },
+      "reopen_us": 5099,
+      "rows": 10000,
+      "verified_writes": 9
+    },
+    {
+      "p50_commit_ns": 20460656,
+      "p50_linux_write_bytes": 40960,
+      "p50_manifest_bytes": 4432,
+      "p50_manifest_image_bytes": 3348783,
+      "p50_new_chunk_bytes": 24810,
+      "p50_process_wchar": 36344,
+      "p50_read_ns": 4116,
+      "p50_stage_us": {
+        "clone_and_expire_us": 2,
+        "durable_store_us": 2504,
+        "execute_and_receipt_us": 3846,
+        "gc_and_metadata_us": 30,
+        "image_hash_and_dedup_us": 4493,
+        "logical_image_encode_us": 4444,
+        "publish_us": 2519
+      },
+      "p50_transaction_metadata_bytes": 2575,
+      "p50_unattributed_ns": 6906,
+      "p50_wal_bytes": 32248,
+      "p50_wal_to_value": 4031.0,
+      "p99_read_ns": 5809,
+      "peak_rss_kib": 89896,
+      "read_io": {
+        "linux_read_bytes": 0,
+        "linux_write_bytes": 0,
+        "rchar_minus_probe": 0,
+        "rchar_raw": 114,
+        "wchar": 0
+      },
+      "reopen_io": {
+        "linux_read_bytes": 0,
+        "linux_write_bytes": 0,
+        "rchar_minus_probe": 7097796,
+        "rchar_raw": 7097909,
+        "wchar": 0
+      },
+      "reopen_us": 67252,
+      "rows": 100000,
+      "verified_writes": 9
+    },
+    {
+      "p50_commit_ns": 219678711,
+      "p50_linux_write_bytes": 81920,
+      "p50_manifest_bytes": 44432,
+      "p50_manifest_image_bytes": 34484223,
+      "p50_new_chunk_bytes": 24810,
+      "p50_process_wchar": 79471,
+      "p50_read_ns": 11387,
+      "p50_stage_us": {
+        "clone_and_expire_us": 13,
+        "durable_store_us": 3291,
+        "execute_and_receipt_us": 47849,
+        "gc_and_metadata_us": 192,
+        "image_hash_and_dedup_us": 46967,
+        "logical_image_encode_us": 75978,
+        "publish_us": 36163
+      },
+      "p50_transaction_metadata_bytes": 5699,
+      "p50_unattributed_ns": 9356763,
+      "p50_wal_bytes": 75375,
+      "p50_wal_to_value": 9421.875,
+      "p99_read_ns": 29484,
+      "peak_rss_kib": 472660,
+      "read_io": {
+        "linux_read_bytes": 0,
+        "linux_write_bytes": 0,
+        "rchar_minus_probe": 0,
+        "rchar_raw": 119,
+        "wchar": 0
+      },
+      "reopen_io": {
+        "linux_read_bytes": 0,
+        "linux_write_bytes": 0,
+        "rchar_minus_probe": 75704795,
+        "rchar_raw": 75704912,
+        "wchar": 0
+      },
+      "reopen_us": 620989,
+      "rows": 1000000,
+      "verified_writes": 9
+    },
+    {
+      "p50_commit_ns": 2210197294,
+      "p50_linux_write_bytes": 524288,
+      "p50_manifest_bytes": 457328,
+      "p50_manifest_image_bytes": 354838603,
+      "p50_new_chunk_bytes": 24810,
+      "p50_process_wchar": 520983,
+      "p50_read_ns": 5999,
+      "p50_stage_us": {
+        "clone_and_expire_us": 39,
+        "durable_store_us": 2711,
+        "execute_and_receipt_us": 428916,
+        "gc_and_metadata_us": 2181,
+        "image_hash_and_dedup_us": 500729,
+        "logical_image_encode_us": 817798,
+        "publish_us": 339561
+      },
+      "p50_transaction_metadata_bytes": 34312,
+      "p50_unattributed_ns": 110251305,
+      "p50_wal_bytes": 516887,
+      "p50_wal_to_value": 64610.875,
+      "p99_read_ns": 19068,
+      "peak_rss_kib": 4232156,
+      "read_io": {
+        "linux_read_bytes": 0,
+        "linux_write_bytes": 0,
+        "rchar_minus_probe": 0,
+        "rchar_raw": 128,
+        "wchar": 0
+      },
+      "reopen_io": {
+        "linux_read_bytes": 0,
+        "linux_write_bytes": 0,
+        "rchar_minus_probe": 780250051,
+        "rchar_raw": 780250177,
+        "wchar": 0
+      },
+      "reopen_us": 8868352,
+      "rows": 10000000,
+      "verified_writes": 9
+    }
+  ],
+  "scope": "SQL engine baseline, not record API, no consensus",
+  "verified_process_kills": 4
+}

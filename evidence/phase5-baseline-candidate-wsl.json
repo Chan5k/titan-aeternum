@@ -1,0 +1,407 @@
+{
+  "scope": "five disposable local native voters, SQL, plaintext loopback, two rows only",
+  "binary_sha256": "c10d5423aff1950358a791bc144461f4195bb79c6acce3f67ca5eac2c9177584",
+  "initial": [
+    {
+      "id": 1,
+      "term": 1,
+      "role": "follower",
+      "commit": 1,
+      "applied": 1,
+      "snapshot": 0,
+      "rounds": 0,
+      "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+    },
+    {
+      "id": 2,
+      "term": 1,
+      "role": "follower",
+      "commit": 1,
+      "applied": 1,
+      "snapshot": 0,
+      "rounds": 0,
+      "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+    },
+    {
+      "id": 3,
+      "term": 1,
+      "role": "follower",
+      "commit": 1,
+      "applied": 1,
+      "snapshot": 0,
+      "rounds": 0,
+      "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+    },
+    {
+      "id": 4,
+      "term": 1,
+      "role": "follower",
+      "commit": 1,
+      "applied": 1,
+      "snapshot": 0,
+      "rounds": 0,
+      "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+    },
+    {
+      "id": 5,
+      "term": 1,
+      "role": "leader",
+      "commit": 1,
+      "applied": 1,
+      "snapshot": 0,
+      "rounds": 0,
+      "sql_hash": "d4fdaf3ef6e7b78dc1a224d36c8f3530f79170316cdaadf83a757322bb82badc"
+    }
+  ],
+  "reads": [
+    {
+      "mode": "quorum",
+      "client_us_in_order": [
+        17474,
+        754,
+        787,
+        760,
+        741,
+        784,
+        660,
+        686,
+        748,
+        664,
+        768,
+        684,
+        746,
+        810,
+        678,
+        720
+      ],
+      "commit_index_delta": 0,
+      "leader_rounds_delta": 16
+    },
+    {
+      "mode": "replicated",
+      "client_us_in_order": [
+        41906,
+        54939,
+        67178,
+        61982,
+        62935,
+        72976,
+        71033,
+        50107,
+        58911,
+        63964,
+        62985,
+        62993,
+        48109,
+        62153,
+        51787,
+        62043
+      ],
+      "commit_index_delta": 16,
+      "leader_rounds_delta": 0
+    }
+  ],
+  "disjoint_second_writer": "40001 serialization conflict; retry the entire transaction with new request IDs",
+  "after_disjoint": [
+    [
+      1,
+      103
+    ],
+    [
+      2,
+      200
+    ]
+  ],
+  "post_install": [
+    {
+      "id": 1,
+      "term": 1,
+      "role": "follower",
+      "commit": 29,
+      "applied": 29,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+    },
+    {
+      "id": 2,
+      "term": 1,
+      "role": "follower",
+      "commit": 29,
+      "applied": 29,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+    },
+    {
+      "id": 3,
+      "term": 1,
+      "role": "follower",
+      "commit": 29,
+      "applied": 29,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+    },
+    {
+      "id": 4,
+      "term": 1,
+      "role": "follower",
+      "commit": 29,
+      "applied": 29,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+    },
+    {
+      "id": 5,
+      "term": 1,
+      "role": "leader",
+      "commit": 29,
+      "applied": 29,
+      "snapshot": 29,
+      "rounds": 17,
+      "sql_hash": "72c93375d70c7bb48a85c9b8c0e4e4464bcab6c633833debd00202164ddc18e3"
+    }
+  ],
+  "lagging": {
+    "id": 1,
+    "last_applied": 25,
+    "compacted": 29
+  },
+  "public_before_commit": [
+    [
+      1,
+      103
+    ],
+    [
+      2,
+      200
+    ]
+  ],
+  "staged": [
+    [
+      1,
+      95
+    ],
+    [
+      2,
+      288
+    ]
+  ],
+  "before_restart": [
+    [
+      1,
+      95
+    ],
+    [
+      2,
+      209
+    ]
+  ],
+  "pre_kill": [
+    {
+      "id": 1,
+      "term": 1,
+      "role": "follower",
+      "commit": 34,
+      "applied": 34,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    },
+    {
+      "id": 2,
+      "term": 1,
+      "role": "follower",
+      "commit": 34,
+      "applied": 34,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    },
+    {
+      "id": 3,
+      "term": 1,
+      "role": "follower",
+      "commit": 34,
+      "applied": 34,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    },
+    {
+      "id": 4,
+      "term": 1,
+      "role": "follower",
+      "commit": 34,
+      "applied": 34,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    },
+    {
+      "id": 5,
+      "term": 1,
+      "role": "leader",
+      "commit": 34,
+      "applied": 34,
+      "snapshot": 29,
+      "rounds": 19,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    }
+  ],
+  "restart_exit_codes": [
+    -9,
+    -9,
+    -9,
+    -9,
+    -9
+  ],
+  "reopened": [
+    {
+      "id": 1,
+      "term": 2,
+      "role": "leader",
+      "commit": 35,
+      "applied": 35,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    },
+    {
+      "id": 2,
+      "term": 2,
+      "role": "follower",
+      "commit": 35,
+      "applied": 35,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    },
+    {
+      "id": 3,
+      "term": 2,
+      "role": "follower",
+      "commit": 35,
+      "applied": 35,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    },
+    {
+      "id": 4,
+      "term": 2,
+      "role": "follower",
+      "commit": 35,
+      "applied": 35,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    },
+    {
+      "id": 5,
+      "term": 2,
+      "role": "follower",
+      "commit": 35,
+      "applied": 35,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "e6d724d8dfe9aca81fd09bd9e7531a023ca69901bf1ec03c6d7728ce84efa780"
+    }
+  ],
+  "after_restart": [
+    [
+      1,
+      95
+    ],
+    [
+      2,
+      209
+    ]
+  ],
+  "same_request_after_restart": [
+    [
+      1,
+      95
+    ],
+    [
+      2,
+      209
+    ]
+  ],
+  "different_payload": "request_id reused with a different command",
+  "same_request_after_127": [
+    [
+      1,
+      95
+    ],
+    [
+      2,
+      209
+    ]
+  ],
+  "same_request_after_128": [
+    [
+      1,
+      95
+    ],
+    [
+      2,
+      210
+    ]
+  ],
+  "observed_reexecution_at_128": true,
+  "final": [
+    {
+      "id": 1,
+      "term": 2,
+      "role": "leader",
+      "commit": 167,
+      "applied": 167,
+      "snapshot": 29,
+      "rounds": 4,
+      "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+    },
+    {
+      "id": 2,
+      "term": 2,
+      "role": "follower",
+      "commit": 167,
+      "applied": 167,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+    },
+    {
+      "id": 3,
+      "term": 2,
+      "role": "follower",
+      "commit": 167,
+      "applied": 167,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+    },
+    {
+      "id": 4,
+      "term": 2,
+      "role": "follower",
+      "commit": 167,
+      "applied": 167,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+    },
+    {
+      "id": 5,
+      "term": 2,
+      "role": "follower",
+      "commit": 167,
+      "applied": 167,
+      "snapshot": 29,
+      "rounds": 0,
+      "sql_hash": "7fed314746c73b45872d2b8ed465a3fb8e9761ab759ece1f938056db7c48e8ff"
+    }
+  ]
+}

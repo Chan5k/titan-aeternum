@@ -1,0 +1,14 @@
+{
+  "binary_sha256": "05fc49bb61c1350c8ba0c1a7a90f226533a756eb0b362e8605bc0d0b4ff50250",
+  "readiness": {
+    "ready": true,
+    "observed_at": 1797433380623,
+    "online": 5,
+    "configured": 5
+  },
+  "liveness": {
+    "ok": true
+  },
+  "seed_rows": 120,
+  "verified_at": "2026-12-16T15:03:00.7926137Z"
+}

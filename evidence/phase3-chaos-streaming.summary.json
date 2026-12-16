@@ -1,0 +1,46 @@
+{
+  "client_operations": 1171,
+  "read_paths": {
+    "quorum": 299,
+    "sql": 294
+  },
+  "outcomes": {
+    "ack": 560,
+    "conflict": 18,
+    "read": 593
+  },
+  "recovered_transfers": 560,
+  "unknown_but_recovered": 0,
+  "balances": [
+    [
+      1,
+      9979767
+    ],
+    [
+      2,
+      10020233
+    ]
+  ],
+  "minority_results": {
+    "TIMEOUT": 2
+  },
+  "commit_retries_verified": 140,
+  "faults": {
+    "follower": 3,
+    "partition": 2,
+    "leader": 2
+  },
+  "seed": 330220261216,
+  "workers": {
+    "0": 287,
+    "1": 291,
+    "2": 299,
+    "3": 294
+  },
+  "workload_seconds": 60.005,
+  "journal_sha256": "1bb87f0d3fda384cc3d4f9f37de57a941c18441377e4d75a35dd51190ae7b917",
+  "run": "0823105adced",
+  "image": "sha256:ac989c2666856d29a7c649233a2ca51e824a45d5dc78cd3eb7abc336de09109d",
+  "deployment": "native-linux",
+  "verified_index": 3924
+}

@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmitOnError": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "typeRoots": [
+      "../../console/node_modules/@types"
+    ],
+    "types": [
+      "node"
+    ],
+    "rootDir": "..",
+    "outDir": ".build"
+  },
+  "include": [
+    "./smoke.ts",
+    "../typescript/index.ts"
+  ]
+}

@@ -1,0 +1,10 @@
+[package]
+name = "titan-pgclients"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+diesel = { version = "2.3", default-features = false, features = ["postgres"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-native-tls", "postgres"] }
+tokio = { version = "1", features = ["rt", "macros"] }

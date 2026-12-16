@@ -1,0 +1,30 @@
+
+> titan-console@0.1.0 check
+> tsc --noEmit
+
+
+> titan-console@0.1.0 browser
+> node tests/smoke.mjs
+
+Verified cluster
+Verified sql
+Verified sql-plan
+Verified storage
+Verified transactions
+Verified consensus
+Verified performance
+Verified chaos
+Verified replay
+Verified mobile
+Verified 23 views; timings include Playwright and two animation frames. [
+  { label: 'open command palette', ms: 32.1 },
+  { label: 'SQL workspace to ready Monaco', ms: 859.4 },
+  { label: 'quorum SELECT response + render', ms: 30.6 },
+  { label: 'switch to storage', ms: 43.9 },
+  { label: 'switch to transactions', ms: 40.2 },
+  { label: 'switch to consensus', ms: 50.9 },
+  { label: 'switch to performance', ms: 51.9 },
+  { label: 'switch to chaos', ms: 359.6 },
+  { label: 'switch to replay', ms: 354.4 }
+]
+Ready release returned 200; isolated console with no database returned liveness 200 and readiness 503.

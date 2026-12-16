@@ -1,0 +1,130 @@
+{
+  "after_rejoin": "2",
+  "binary_sha256": "f32bc700e305f208cc4410b94103b7b37509736f1639c5b270359abf9db1a26a",
+  "failed_startup": {
+    "duplicate_leaf": 1,
+    "malformed_acl": 1,
+    "mismatched_key": 1,
+    "mismatched_local_pin": 1,
+    "missing_key": 1,
+    "missing_role_pin": 1,
+    "typo_in_acl": 1,
+    "wrong_node_san": 1
+  },
+  "files_checked_for_credentials": 18,
+  "leader": "3",
+  "leader_pre_kill_handshake_errors_after": 5,
+  "leader_pre_kill_handshake_errors_before": 0,
+  "ok": true,
+  "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+  "reads": [
+    {
+      "index": 11,
+      "path": "replicated_sql",
+      "rows": [
+        [
+          1,
+          42
+        ]
+      ],
+      "stage": "deduplicated_update",
+      "term": 1,
+      "voter": "3"
+    },
+    {
+      "index": 11,
+      "path": "quorum",
+      "rows": [
+        [
+          1,
+          42
+        ]
+      ],
+      "stage": "before_kill",
+      "term": 1,
+      "voter": "3"
+    },
+    {
+      "index": 12,
+      "path": "quorum",
+      "rows": [
+        [
+          1,
+          42
+        ]
+      ],
+      "stage": "on_successor",
+      "term": 2,
+      "voter": "2"
+    },
+    {
+      "index": 12,
+      "path": "quorum",
+      "rows": [
+        [
+          1,
+          42
+        ]
+      ],
+      "stage": "after_rejoin",
+      "term": 2,
+      "voter": "2"
+    }
+  ],
+  "role_denials": {
+    "admin_mutation_as_query": "UNAUTHORIZED",
+    "reader_cte": "UNAUTHORIZED",
+    "reader_session": "UNAUTHORIZED",
+    "reader_subquery": "UNAUTHORIZED",
+    "reader_write": "UNAUTHORIZED",
+    "reader_wrong_token": "UNAUTHORIZED",
+    "writer_control": "UNAUTHORIZED",
+    "writer_ddl": "UNAUTHORIZED",
+    "writer_unauthorized_table": "UNAUTHORIZED"
+  },
+  "server_security": {
+    "1": {
+      "handshake_errors": 0,
+      "peer_pinning": true,
+      "reader": true,
+      "reader_table_scope": true,
+      "transport": "mutual_tls",
+      "writer": true,
+      "writer_table_scope": true
+    },
+    "2": {
+      "handshake_errors": 0,
+      "peer_pinning": true,
+      "reader": true,
+      "reader_table_scope": true,
+      "transport": "mutual_tls",
+      "writer": true,
+      "writer_table_scope": true
+    },
+    "3": {
+      "handshake_errors": 0,
+      "peer_pinning": true,
+      "reader": true,
+      "reader_table_scope": true,
+      "transport": "mutual_tls",
+      "writer": true,
+      "writer_table_scope": true
+    }
+  },
+  "successor": "2",
+  "transport": "TLSv1.3 mutual",
+  "transport_denials": [
+    "no_client_cert",
+    "unknown_leaf",
+    "wrong_server_name",
+    "TLS1.2",
+    "plaintext"
+  ],
+  "verified_rows": [
+    [
+      1,
+      42
+    ]
+  ],
+  "voters": 3
+}

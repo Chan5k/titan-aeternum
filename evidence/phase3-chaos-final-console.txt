@@ -1,0 +1,184 @@
+evidence/phase2-chaos-fbc47883e445.jsonl
+{"seq": 0, "event": "config", "ns": 4315179135056, "utc_ns": 1797433527537788363, "proof_version": 2, "quorum_read": true, "seed": 330120261216, "run": "fbc47883e445", "project": "native-linux", "image": "sha256:05fc49bb61c1350c8ba0c1a7a90f226533a756eb0b362e8605bc0d0b4ff50250", "seconds": 60, "harness_sha256": "3e6b4ad8b4ca54c1582d0639ddc800e03d4a999e93fcbcd7da9acec0ffd47cb2"}
+{"seq": 9, "event": "retry", "ns": 4315273254196, "utc_ns": 1797433527631907254, "id": 1, "version": 17}
+{"seq": 42, "event": "retry", "ns": 4316124318662, "utc_ns": 1797433528482971930, "id": 5, "version": 65}
+{"seq": 47, "event": "retry", "ns": 4316232843009, "utc_ns": 1797433528591496236, "id": 10000005, "version": 72}
+{"seq": 87, "event": "retry", "ns": 4317197070851, "utc_ns": 1797433529555723769, "id": 10000009, "version": 128}
+{"seq": 111, "event": "retry", "ns": 4317765866959, "utc_ns": 1797433530124520287, "id": 13, "version": 167}
+{"seq": 132, "event": "retry", "ns": 4318266424777, "utc_ns": 1797433530625078446, "id": 10000013, "version": 195}
+{"seq": 143, "event": "retry", "ns": 4318487423725, "utc_ns": 1797433530846077173, "id": 17, "version": 215}
+{"seq": 150, "event": "fault", "ns": 4318681218862, "utc_ns": 1797433531039872300, "number": 1, "kind": "partition", "leader": 1, "target": 1}
+{"seq": 152, "event": "cut", "ns": 4318697300628, "utc_ns": 1797433531055953635, "minority": [1, 4], "majority": [2, 3, 5]}
+{"seq": 157, "event": "majority", "ns": 4322823945973, "utc_ns": 1797433535182599441, "key": 1, "value": 907818, "leader": 5, "minority": [1, 4]}
+{"seq": 158, "event": "minority_read", "ns": 4322824786859, "utc_ns": 1797433535183440177, "key": 1, "leader": 1, "outcome": "NOT_LEADER"}
+{"seq": 178, "event": "retry", "ns": 4323322795820, "utc_ns": 1797433535681448767, "id": 10000017, "version": 259}
+{"seq": 186, "event": "retry", "ns": 4323465368189, "utc_ns": 1797433535824021097, "id": 21, "version": 270}
+{"seq": 192, "event": "minority", "ns": 4323635571058, "utc_ns": 1797433535994224817, "key": 1, "value": -907818, "leader": 1, "outcome": "NOT_LEADER", "index": null, "commits": [228, 228]}
+{"seq": 201, "event": "heal", "ns": 4323824373428, "utc_ns": 1797433536183026886, "number": 1}
+{"seq": 254, "event": "retry", "ns": 4325129488348, "utc_ns": 1797433537488141265, "id": 10000025, "version": 363}
+{"seq": 294, "event": "retry", "ns": 4326402937572, "utc_ns": 1797433538761590619, "id": 10000029, "version": 423}
+{"seq": 296, "event": "retry", "ns": 4326441025735, "utc_ns": 1797433538799678663, "id": 33, "version": 430}
+{"seq": 333, "event": "retry", "ns": 4327234588730, "utc_ns": 1797433539593241857, "id": 10000033, "version": 478}
+{"seq": 339, "event": "retry", "ns": 4327359973081, "utc_ns": 1797433539718626029, "id": 37, "version": 485}
+{"seq": 347, "event": "fault", "ns": 4327584851869, "utc_ns": 1797433539943505348, "number": 2, "kind": "follower", "leader": 5, "target": 1}
+{"seq": 348, "event": "exited", "ns": 4327587048312, "utc_ns": 1797433539945701219, "node": 1, "code": -9, "ids": [12]}
+{"seq": 371, "event": "retry", "ns": 4328123029476, "utc_ns": 1797433540481683015, "id": 10000037, "version": 532}
+{"seq": 378, "event": "retry", "ns": 4328205257606, "utc_ns": 1797433540563910613, "id": 41, "version": 539}
+{"seq": 401, "event": "retry", "ns": 4328832991864, "utc_ns": 1797433541191645152, "id": 10000041, "version": 580}
+{"seq": 414, "event": "retry", "ns": 4329096406676, "utc_ns": 1797433541455059693, "id": 45, "version": 600}
+{"seq": 433, "event": "remaining", "ns": 4329481132371, "utc_ns": 1797433541839785519, "leader": 5}
+{"seq": 442, "event": "retry", "ns": 4329696089924, "utc_ns": 1797433542054742932, "id": 10000045, "version": 641}
+{"seq": 443, "event": "heal", "ns": 4329702885316, "utc_ns": 1797433542061538243, "number": 2}
+{"seq": 474, "event": "retry", "ns": 4330498618990, "utc_ns": 1797433542857272037, "id": 10000049, "version": 688}
+{"seq": 487, "event": "retry", "ns": 4330735052799, "utc_ns": 1797433543093706247, "id": 53, "version": 708}
+{"seq": 510, "event": "retry", "ns": 4331344552312, "utc_ns": 1797433543703205450, "id": 10000053, "version": 742}
+{"seq": 527, "event": "retry", "ns": 4331680201934, "utc_ns": 1797433544038855002, "id": 57, "version": 763}
+{"seq": 550, "event": "retry", "ns": 4332278408163, "utc_ns": 1797433544637061180, "id": 10000057, "version": 797}
+{"seq": 561, "event": "retry", "ns": 4332460038861, "utc_ns": 1797433544818691858, "id": 61, "version": 812}
+{"seq": 590, "event": "retry", "ns": 4333220803030, "utc_ns": 1797433545579456357, "id": 65, "version": 859}
+{"seq": 597, "event": "retry", "ns": 4333371026790, "utc_ns": 1797433545729679898, "id": 10000061, "version": 867}
+{"seq": 632, "event": "retry", "ns": 4334246993878, "utc_ns": 1797433546605646775, "id": 10000065, "version": 915}
+{"seq": 637, "event": "retry", "ns": 4334337231895, "utc_ns": 1797433546695884862, "id": 69, "version": 922}
+{"seq": 668, "event": "retry", "ns": 4335072748408, "utc_ns": 1797433547431401345, "id": 10000069, "version": 969}
+{"seq": 675, "event": "retry", "ns": 4335242232215, "utc_ns": 1797433547600885463, "id": 73, "version": 977}
+{"seq": 680, "event": "fault", "ns": 4335373045181, "utc_ns": 1797433547731698438, "number": 3, "kind": "leader", "leader": 5, "target": 5}
+{"seq": 681, "event": "exited", "ns": 4335375441972, "utc_ns": 1797433547734095090, "node": 5, "code": -9, "ids": [16]}
+{"seq": 709, "event": "retry", "ns": 4336469445728, "utc_ns": 1797433548828098665, "id": 10000073, "version": 1020}
+{"seq": 725, "event": "remaining", "ns": 4336891697161, "utc_ns": 1797433549250350098, "leader": 3}
+{"seq": 734, "event": "heal", "ns": 4337066880709, "utc_ns": 1797433549425533997, "number": 3}
+{"seq": 753, "event": "retry", "ns": 4337488915057, "utc_ns": 1797433549847567984, "id": 10000077, "version": 1075}
+{"seq": 764, "event": "retry", "ns": 4337727060602, "utc_ns": 1797433550085713530, "id": 81, "version": 1095}
+{"seq": 793, "event": "retry", "ns": 4338440651613, "utc_ns": 1797433550799304510, "id": 10000081, "version": 1136}
+{"seq": 796, "event": "retry", "ns": 4338485470069, "utc_ns": 1797433550844123607, "id": 85, "version": 1143}
+{"seq": 831, "event": "retry", "ns": 4339393569296, "utc_ns": 1797433551752223004, "id": 10000085, "version": 1190}
+{"seq": 838, "event": "retry", "ns": 4339613188907, "utc_ns": 1797433551971842456, "id": 89, "version": 1199}
+{"seq": 867, "event": "retry", "ns": 4340443954989, "utc_ns": 1797433552802608236, "id": 10000089, "version": 1250}
+{"seq": 900, "event": "retry", "ns": 4341254802526, "utc_ns": 1797433553613455443, "id": 10000093, "version": 1299}
+{"seq": 905, "event": "retry", "ns": 4341399919693, "utc_ns": 1797433553758573171, "id": 97, "version": 1307}
+{"seq": 940, "event": "retry", "ns": 4342294117416, "utc_ns": 1797433554652770543, "id": 10000097, "version": 1353}
+{"seq": 951, "event": "fault", "ns": 4342538692004, "utc_ns": 1797433554897345442, "number": 4, "kind": "partition", "leader": 3, "target": 3}
+{"seq": 952, "event": "cut", "ns": 4342546590146, "utc_ns": 1797433554905243644, "minority": [3, 1], "majority": [2, 4, 5]}
+{"seq": 957, "event": "majority", "ns": 4343431904054, "utc_ns": 1797433555790557672, "key": 4, "value": 289537, "leader": 4, "minority": [3, 1]}
+{"seq": 958, "event": "minority_read", "ns": 4344062067348, "utc_ns": 1797433556420721077, "key": 4, "leader": 3, "outcome": "NOT_LEADER"}
+{"seq": 980, "event": "retry", "ns": 4344663833092, "utc_ns": 1797433557022486831, "id": 10000101, "version": 1408}
+{"seq": 989, "event": "retry", "ns": 4344836303511, "utc_ns": 1797433557194956588, "id": 105, "version": 1420}
+{"seq": 1001, "event": "minority", "ns": 4345119229639, "utc_ns": 1797433557477882567, "key": 4, "value": -289537, "leader": 3, "outcome": "TIMEOUT", "index": 1373, "commits": [1369, 1369]}
+{"seq": 1009, "event": "heal", "ns": 4345288189572, "utc_ns": 1797433557646842579, "number": 4}
+{"seq": 1017, "event": "retry", "ns": 4345481323797, "utc_ns": 1797433557839976895, "id": 10000105, "version": 1462}
+{"seq": 1055, "event": "retry", "ns": 4346496142964, "utc_ns": 1797433558854796261, "id": 10000109, "version": 1514}
+{"seq": 1067, "event": "retry", "ns": 4346779742317, "utc_ns": 1797433559138395455, "id": 113, "version": 1534}
+{"seq": 1091, "event": "retry", "ns": 4347364847254, "utc_ns": 1797433559723500582, "id": 10000113, "version": 1569}
+{"seq": 1101, "event": "retry", "ns": 4347610344454, "utc_ns": 1797433559968997512, "id": 117, "version": 1583}
+{"seq": 1136, "event": "retry", "ns": 4348444642772, "utc_ns": 1797433560803295810, "id": 10000117, "version": 1631}
+{"seq": 1139, "event": "retry", "ns": 4348568080974, "utc_ns": 1797433560926733901, "id": 121, "version": 1638}
+{"seq": 1170, "event": "retry", "ns": 4349376939693, "utc_ns": 1797433561735592611, "id": 10000121, "version": 1685}
+{"seq": 1175, "event": "retry", "ns": 4349472146959, "utc_ns": 1797433561830799987, "id": 125, "version": 1692}
+{"seq": 1211, "event": "retry", "ns": 4350384577003, "utc_ns": 1797433562743230041, "id": 129, "version": 1742}
+{"seq": 1239, "event": "fault", "ns": 4351104755961, "utc_ns": 1797433563463409098, "number": 5, "kind": "leader", "leader": 4, "target": 4}
+{"seq": 1240, "event": "exited", "ns": 4351107232491, "utc_ns": 1797433563465885508, "node": 4, "code": -9, "ids": [15]}
+{"seq": 1247, "event": "retry", "ns": 4351645827324, "utc_ns": 1797433564004480571, "id": 133, "version": 1791}
+{"seq": 1258, "event": "retry", "ns": 4351970782691, "utc_ns": 1797433564329436149, "id": 10000129, "version": 1810}
+{"seq": 1273, "event": "remaining", "ns": 4352334195712, "utc_ns": 1797433564692848749, "leader": 1}
+{"seq": 1280, "event": "heal", "ns": 4352493972764, "utc_ns": 1797433564852626213, "number": 5}
+{"seq": 1289, "event": "retry", "ns": 4352644277394, "utc_ns": 1797433565002930332, "id": 137, "version": 1845}
+{"seq": 1304, "event": "retry", "ns": 4353067268439, "utc_ns": 1797433565425921727, "id": 10000133, "version": 1867}
+{"seq": 1325, "event": "retry", "ns": 4353570323736, "utc_ns": 1797433565928977104, "id": 141, "version": 1895}
+{"seq": 1341, "event": "retry", "ns": 4353939218431, "utc_ns": 1797433566297871718, "id": 10000137, "version": 1921}
+{"seq": 1361, "event": "retry", "ns": 4354349637567, "utc_ns": 1797433566708290654, "id": 145, "version": 1955}
+{"seq": 1380, "event": "retry", "ns": 4354727365242, "utc_ns": 1797433567086018179, "id": 10000141, "version": 1982}
+{"seq": 1410, "event": "retry", "ns": 4355461534439, "utc_ns": 1797433567820188008, "id": 10000145, "version": 2026}
+{"seq": 1436, "event": "retry", "ns": 4356201988039, "utc_ns": 1797433568560641287, "id": 153, "version": 2063}
+{"seq": 1475, "event": "retry", "ns": 4357113208025, "utc_ns": 1797433569471860953, "id": 157, "version": 2118}
+{"seq": 1490, "event": "retry", "ns": 4357425052643, "utc_ns": 1797433569783705570, "id": 10000153, "version": 2139}
+{"seq": 1511, "event": "retry", "ns": 4358072983457, "utc_ns": 1797433570431636385, "id": 161, "version": 2171}
+{"seq": 1528, "event": "retry", "ns": 4358451685160, "utc_ns": 1797433570810338208, "id": 10000157, "version": 2199}
+{"seq": 1549, "event": "retry", "ns": 4358937007165, "utc_ns": 1797433571295660322, "id": 165, "version": 2227}
+{"seq": 1556, "event": "fault", "ns": 4359110915283, "utc_ns": 1797433571469568961, "number": 6, "kind": "follower", "leader": 1, "target": 2}
+{"seq": 1557, "event": "exited", "ns": 4359113854655, "utc_ns": 1797433571472507713, "node": 2, "code": -9, "ids": [13]}
+{"seq": 1594, "event": "retry", "ns": 4359962058539, "utc_ns": 1797433572320711586, "id": 10000165, "version": 2293}
+{"seq": 1628, "event": "retry", "ns": 4360851494793, "utc_ns": 1797433573210148131, "id": 10000169, "version": 2343}
+{"seq": 1643, "event": "remaining", "ns": 4361184188326, "utc_ns": 1797433573542841394, "leader": 1}
+{"seq": 1653, "event": "heal", "ns": 4361419361650, "utc_ns": 1797433573778014567, "number": 6}
+{"seq": 1660, "event": "retry", "ns": 4361576733933, "utc_ns": 1797433573935386851, "id": 10000173, "version": 2393}
+{"seq": 1667, "event": "retry", "ns": 4361763649962, "utc_ns": 1797433574122303280, "id": 177, "version": 2401}
+{"seq": 1701, "event": "retry", "ns": 4362643131593, "utc_ns": 1797433575001784521, "id": 181, "version": 2450}
+{"seq": 1738, "event": "retry", "ns": 4363615462548, "utc_ns": 1797433575974115485, "id": 10000181, "version": 2508}
+{"seq": 1764, "event": "retry", "ns": 4364282963789, "utc_ns": 1797433576641616736, "id": 189, "version": 2548}
+{"seq": 1775, "event": "retry", "ns": 4364500175727, "utc_ns": 1797433576858828754, "id": 10000185, "version": 2568}
+{"seq": 1797, "event": "retry", "ns": 4365005012718, "utc_ns": 1797433577363666497, "id": 193, "version": 2600}
+{"seq": 1813, "event": "retry", "ns": 4365361490735, "utc_ns": 1797433577720143842, "id": 10000189, "version": 2623}
+{"seq": 1840, "event": "retry", "ns": 4365969307897, "utc_ns": 1797433578327961045, "id": 197, "version": 2663}
+{"seq": 1845, "event": "retry", "ns": 4366048790715, "utc_ns": 1797433578407443722, "id": 10000193, "version": 2671}
+{"seq": 1874, "event": "fault", "ns": 4366820822084, "utc_ns": 1797433579179475021, "number": 7, "kind": "partition", "leader": 1, "target": 1}
+{"seq": 1875, "event": "cut", "ns": 4366828865633, "utc_ns": 1797433579187518550, "minority": [1, 2], "majority": [3, 4, 5]}
+{"seq": 1880, "event": "majority", "ns": 4367459270126, "utc_ns": 1797433579817923765, "key": 7, "value": 152211, "leader": 3, "minority": [1, 2]}
+{"seq": 1883, "event": "retry", "ns": 4368511947805, "utc_ns": 1797433580870600943, "id": 10000197, "version": 2720}
+{"seq": 1885, "event": "minority_read", "ns": 4368542509608, "utc_ns": 1797433580901162906, "key": 7, "leader": 1, "outcome": "NOT_LEADER"}
+{"seq": 1887, "event": "retry", "ns": 4368579500911, "utc_ns": 1797433580938154109, "id": 201, "version": 2728}
+{"seq": 1914, "event": "minority", "ns": 4369365691613, "utc_ns": 1797433581724345061, "key": 7, "value": -152211, "leader": 1, "outcome": "TIMEOUT", "index": 2716, "commits": [2712, 2712]}
+{"seq": 1919, "event": "retry", "ns": 4369449162023, "utc_ns": 1797433581807815532, "id": 10000201, "version": 2775}
+{"seq": 1928, "event": "heal", "ns": 4369565243246, "utc_ns": 1797433581923896174, "number": 7}
+{"seq": 1930, "event": "retry", "ns": 4369601649973, "utc_ns": 1797433581960304583, "id": 205, "version": 2786}
+{"seq": 1950, "event": "retry", "ns": 4370081028885, "utc_ns": 1797433582439682173, "id": 10000205, "version": 2823}
+{"seq": 1969, "event": "retry", "ns": 4370510576868, "utc_ns": 1797433582869229905, "id": 209, "version": 2845}
+{"seq": 1988, "event": "retry", "ns": 4370955340294, "utc_ns": 1797433583313993211, "id": 10000209, "version": 2878}
+{"seq": 2003, "event": "retry", "ns": 4371312366129, "utc_ns": 1797433583671019046, "id": 213, "version": 2899}
+{"seq": 2024, "event": "retry", "ns": 4371830818678, "utc_ns": 1797433584189471705, "id": 10000213, "version": 2933}
+{"seq": 2039, "event": "retry", "ns": 4372185793617, "utc_ns": 1797433584544446654, "id": 217, "version": 2954}
+{"seq": 2068, "event": "retry", "ns": 4372914420891, "utc_ns": 1797433585273074359, "id": 10000217, "version": 2996}
+{"seq": 2102, "event": "retry", "ns": 4373790233578, "utc_ns": 1797433586148886495, "id": 10000221, "version": 3044}
+{"seq": 2116, "event": "retry", "ns": 4374152483690, "utc_ns": 1797433586511137008, "id": 225, "version": 3069}
+{"seq": 2130, "event": "retry", "ns": 4374567879996, "utc_ns": 1797433586926533054, "id": 10000225, "version": 3090}
+{"seq": 2156, "event": "retry", "ns": 4375224231658, "utc_ns": 1797433587582885367, "id": 229, "version": 3131}
+{"seq": 2157, "event": "drained", "ns": 4375225606001, "utc_ns": 1797433587584259209, "duration": 60.02260364599988}
+{"seq": 2159, "event": "converged", "ns": 4375253624834, "utc_ns": 1797433587612278032, "states": [{"node": 1, "index": 3135, "applied": 3135, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 11, "snapshot_index": 3076}, {"node": 2, "index": 3135, "applied": 3135, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 11, "snapshot_index": 3080}, {"node": 3, "index": 3135, "applied": 3135, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 11, "snapshot_index": 3078}, {"node": 4, "index": 3135, "applied": 3135, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 11, "snapshot_index": 3084}, {"node": 5, "index": 3135, "applied": 3135, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 11, "snapshot_index": 3084}]}
+{"seq": 2160, "event": "crash_all", "ns": 4375256380717, "utc_ns": 1797433587615033734, "nodes": [1, 2, 3, 4, 5], "code": -9, "ids": [31, 40, 14, 37, 34]}
+{"seq": 2162, "event": "converged", "ns": 4375824032646, "utc_ns": 1797433588182685934, "states": [{"node": 1, "index": 3139, "applied": 3139, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 12, "snapshot_index": 3076}, {"node": 2, "index": 3139, "applied": 3139, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 12, "snapshot_index": 3080}, {"node": 3, "index": 3139, "applied": 3139, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 12, "snapshot_index": 3078}, {"node": 4, "index": 3139, "applied": 3139, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 12, "snapshot_index": 3084}, {"node": 5, "index": 3139, "applied": 3139, "hash": "4fe4a44d7f3eefefe99a4e9811d0b5c6ee870e86c4dc0fbaa1ee2f1e61f5b0ef", "term": 12, "snapshot_index": 3084}]}
+{"seq": 2163, "event": "complete", "ns": 4375824938330, "utc_ns": 1797433588183591187, "duration": 60.023}
+{
+  "client_operations": 1013,
+  "read_paths": {
+    "quorum": 279,
+    "sql": 277
+  },
+  "outcomes": {
+    "ack": 378,
+    "conflict": 79,
+    "read": 556
+  },
+  "recovered_transfers": 378,
+  "unknown_but_recovered": 0,
+  "balances": [
+    [
+      1,
+      9985971
+    ],
+    [
+      2,
+      10014029
+    ]
+  ],
+  "minority_results": {
+    "NOT_LEADER": 1,
+    "TIMEOUT": 2
+  },
+  "commit_retries_verified": 96,
+  "faults": {
+    "partition": 3,
+    "follower": 2,
+    "leader": 2
+  },
+  "seed": 330120261216,
+  "workers": {
+    "0": 229,
+    "1": 228,
+    "2": 279,
+    "3": 277
+  },
+  "workload_seconds": 60.023,
+  "journal_sha256": "a175f864113f3366c01eb7e7fc8d386aa409d306cd1a88af208be7b5c3a6032c",
+  "run": "fbc47883e445",
+  "image": "sha256:05fc49bb61c1350c8ba0c1a7a90f226533a756eb0b362e8605bc0d0b4ff50250",
+  "deployment": "native-linux",
+  "verified_index": 3139
+}

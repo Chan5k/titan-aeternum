@@ -1,0 +1,272 @@
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling proc-macro2 v1.0.107
+   Compiling shlex v2.0.1
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.18
+   Compiling quote v1.0.47
+   Compiling cc v1.14.0
+   Compiling getrandom v0.2.17
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling ring v0.17.14
+   Compiling parking_lot_core v0.9.12
+   Compiling once_cell v1.21.4
+   Compiling zerocopy v0.8.66
+   Compiling rand_core v0.10.1
+   Compiling typenum v1.20.1
+   Compiling zeroize v1.9.2
+   Compiling untrusted v0.9.0
+   Compiling getrandom v0.4.4
+   Compiling serde_core v1.0.230
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling rustls-pki-types v1.16.0
+   Compiling errno v0.3.15
+   Compiling rustix v1.1.6
+   Compiling rustls v0.23.49
+   Compiling zmij v1.0.23
+   Compiling signal-hook-registry v1.4.9
+   Compiling ppv-lite86 v0.2.21
+   Compiling rustls-webpki v0.103.17
+   Compiling parking_lot v0.12.5
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling tokio-macros v2.7.2
+   Compiling rand_core v0.6.4
+   Compiling socket2 v0.6.7
+   Compiling mio v1.2.6
+   Compiling autocfg v1.5.2
+   Compiling bytes v1.12.2
+   Compiling bitflags v2.13.2
+   Compiling crc32fast v1.5.6
+   Compiling subtle v2.6.1
+   Compiling cpufeatures v0.3.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling pin-project-lite v0.2.19
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+   Compiling tokio v1.54.2
+   Compiling num-traits v0.2.19
+   Compiling rand_chacha v0.3.1
+   Compiling digest v0.10.7
+   Compiling serde_derive v1.0.230
+   Compiling itoa v1.0.19
+   Compiling fastrand v2.5.0
+   Compiling memchr v2.8.4
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling rand v0.8.8
+   Compiling tokio-rustls v0.26.4
+   Compiling wait-timeout v0.2.1
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.10.2
+   Compiling quick-error v1.2.3
+   Compiling rusty-fork v0.3.1
+   Compiling bit-set v0.11.1
+   Compiling chacha20 v0.10.2
+   Compiling rand v0.10.5
+   Compiling rand_xorshift v0.5.0
+   Compiling regex-syntax v0.8.12
+   Compiling unarray v0.1.4
+   Compiling core_detect v1.0.0
+   Compiling titan v0.1.0 (<verification tree>)
+   Compiling proptest v1.12.0
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan" test) generated 1 warning
+warning: `titan` (bin "titan") generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 1m 31s
+     Running unittests src/lib.rs (target/release/build/titan/4218ea4fe97fb712/out/titan-4218ea4fe97fb712)
+
+running 41 tests
+test raft::tests::compacted_log_is_absolute_and_reboots_with_correct_election_tail ... ok
+test raft::simulation::register::tests::rejects_future_reads_stale_reads_and_reappearing_values ... ok
+test raft::simulation::register::tests::overlapping_operations_and_a_visible_incomplete_write_are_allowed ... ok
+test raft::tests::duplicate_votes_cannot_elect_and_minority_cannot_commit ... ok
+test raft::tests::install_snapshot_retains_only_a_matching_tail_and_binds_term_and_digest ... ok
+snapshot regression seed=3394 ticks=173
+test raft::tests::delayed_heartbeat_cannot_commit_a_divergent_suffix_or_shorten_the_log ... ok
+test raft::tests::old_term_quorum_is_not_a_commit_and_out_of_order_rejections_do_not_rewind_match ... ok
+test raft::tests::forward_probe_after_follower_compacts_a_known_match_seed_3394 ... ok
+test raft::tests::log_batch_limits_include_large_command_catchup ... ok
+test raft::tests::read_index_needs_current_term_commit_recognized_leader_and_fresh_round ... ok
+test raft::tests::reboot_of_lagging_replica_recovers_across_bounded_batches ... ok
+test raft::tests::refuses_invalid_durable_state_and_junk_packets ... ok
+test raft::tests::rejects_stale_history_and_preserves_a_single_vote_across_reboot ... ok
+test raft::simulation::tests::minimizer_keeps_only_the_causal_fault_families ... ok
+test raft::tests::single_voter_elects_and_commits_without_waiting_for_network ... ok
+Raft RPC mutation corpus 8192: decoded=22, rejected=8170
+test raft::tests::raft_wire_mutation_corpus ... ok
+test raft::simulation::register::tests::cluster_checker_agrees_with_a_sequential_spec_on_small_histories ... ok
+seed 90: Report { seed: 90, ticks: 183, deliveries: 439, drops: 158, duplicates: 8, crashes: 9, disk_failures: 1, elections: 3, proposals: 21, committed_commands: 21, final_index: 24, writes_completed: 7, compactions: 0, installations: 0, reads_completed: 6 }; 2298 trace events
+test sql::permissions::tests::delegated_table_scope_includes_nested_access ... ok
+test raft::tests::replay_is_deterministic_and_exercises_failures ... ok
+test storage::wal::tests::dropping_fence_releases_lock_despite_shared_description ... ok
+snapshots enabled: compactions=470 installations=45
+Raft seeds 0..=63 elapsed=16.945568ms, ticks=11186 packets=29494 dropped=11216 duplicate=997 crashes=608 failed_fsync=62 elections=218 proposed=1425 committed=913 completed_get=274 completed_put=308
+test raft::tests::compacted_schedule_smoke ... ok
+test raft::tests::snapshot_retry_duplicate_corruption_reboot_and_no_rollback ... ok
+test tx::tests::history_oracle_distinguishes_strict_order_budget_abort_and_ranges ... ok
+test raft::tests::raft_schedule_smoke ... ok
+test sql::sort::tests::spill_roundtrip_stable_and_checksummed ... ok
+test tx::tests::deterministic_expiry_and_lease_reclamation ... ok
+test tx::tests::idempotent_receipts_are_scoped_to_payload_and_survive_restart ... ok
+test tx::tests::recovery_rejects_a_checksummed_image_with_a_bad_primary_mapping ... ok
+test tx::tests::dirty_nonrepeatable_and_phantom_reads ... ok
+test tx::tests::lost_update_conflict_is_durable_and_retry_resnapshots ... ok
+test tx::tests::concurrent_writers_same_snapshot_exactly_one_publishes ... ok
+test tx::tests::replica_digest_excludes_private_changes_and_local_timings ... ok
+test tx::tests::seeded_five_client_sql_histories_match_independent_serial_oracle ... ok
+test tx::tests::savepoints_recover_through_checkpoints_and_statement_failures ... ok
+test tx::tests::statement_and_transaction_atomicity ... ok
+test tx::tests::write_skew_disjoint_keys_and_serial_history ... ok
+test tx::tests::replay_after_crash_before_commit_fence ... ok
+test tx::tests::tag_eviction_reclaims_receipts ... ok
+Raft seeds 0..=9999 elapsed=1.894708293s, ticks=1744945 packets=4698186 dropped=1766618 duplicate=161621 crashes=95966 failed_fsync=9634 elections=34723 proposed=227641 committed=148620 completed_get=44488 completed_put=49833
+test raft::tests::raft_ten_thousand ... ok
+Raft seeds 0..=99999 elapsed=19.150067841s, ticks=17459431 packets=47109737 dropped=17704076 duplicate=1626169 crashes=960379 failed_fsync=96083 elections=347144 proposed=2284165 committed=1499026 completed_get=448731 completed_put=502304
+test raft::tests::raft_hundred_thousand ... ok
+snapshots enabled: compactions=739046 installations=69238
+Raft seeds 0..=99999 elapsed=19.426495774s, ticks=17467227 packets=47119077 dropped=17661862 duplicate=1620332 crashes=960577 failed_fsync=96087 elections=346624 proposed=2280922 committed=1496056 completed_get=444953 completed_put=499459
+test raft::tests::raft_snapshot_hundred_thousand ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.43s
+
+     Running unittests src/main.rs (target/release/build/titan/6fba7fd326f9a37a/out/titan-6fba7fd326f9a37a)
+
+running 15 tests
+test protocol::tests::certificate_must_match_role_or_claimed_voter ... ok
+test protocol::tests::ambiguous_fields_and_empty_ids_never_reach_apply ... ok
+test protocol::tests::credentials_are_not_replicated ... ok
+test protocol::tests::framing ... ok
+test protocol::tests::separate_privileges_and_fail_closed ... ok
+test protocol::tests::writer_authorization_and_query_contract ... ok
+test tests::listeners_and_membership_are_explicit ... ok
+{"commit":0,"detail":"Durable state loaded; replayed 0 entries","kind":"startup","node":1,"role":"follower","term":0,"ts_ms":1797432640940}
+{"commit":0,"detail":"Durable state loaded; replayed 0 entries","kind":"startup","node":1,"role":"follower","term":0,"ts_ms":1797432640940}
+test node::durable::tests::stable_vote_cannot_change_or_disappear_within_one_term ... ok
+test node::durable::tests::incoming_snapshot_beyond_tail_does_not_allocate_or_fill_a_log_gap ... ok
+test node::durable::tests::suffix_recovery_and_directory_identity ... ok
+{"commit":2,"detail":"#2 CREATE applied","kind":"commit","node":1,"role":"follower","term":1,"ts_ms":1797432640953}
+{"commit":2,"detail":"Durable state loaded; replayed 1 entries","kind":"startup","node":1,"role":"follower","term":1,"ts_ms":1797432640953}
+{"commit":2,"detail":"Durable state loaded; replayed 0 entries","kind":"startup","node":1,"role":"follower","term":1,"ts_ms":1797432640955}
+test node::tests::replay_only_the_missing_committed_suffix ... ok
+test node::durable::tests::upgrades_legacy_header_preserves_suffix_and_rejects_bad_snapshot ... ok
+test protocol::tests::encoded_result_budget_has_exact_boundary ... ok
+test protocol::tests::decoder_rejects_malformed_frames_without_panics ... ok
+{"commit":1,"detail":"leader in term 1; leader 1","kind":"role","node":1,"role":"leader","term":1,"ts_ms":1797432641844}
+{"commit":1,"detail":"#1 noop applied","kind":"commit","node":1,"role":"leader","term":1,"ts_ms":1797432641846}
+{"commit":2,"detail":"#2 CREATE applied","kind":"commit","node":1,"role":"leader","term":1,"ts_ms":1797432641854}
+{"commit":3,"detail":"#3 INSERT applied","kind":"commit","node":1,"role":"leader","term":1,"ts_ms":1797432641858}
+{"commit":4,"detail":"#4 INSERT applied","kind":"commit","node":1,"role":"leader","term":1,"ts_ms":1797432641862}
+{"commit":5,"detail":"#5 SELECT applied","kind":"commit","node":1,"role":"leader","term":1,"ts_ms":1797432641864}
+{"commit":5,"detail":"Durable Raft snapshot through 5","kind":"snapshot-compacted","node":1,"role":"leader","term":1,"ts_ms":1797432641867}
+{"commit":5,"detail":"State machine and Raft store checkpointed","kind":"checkpoint","node":1,"role":"leader","term":1,"ts_ms":1797432641870}
+{"commit":5,"detail":"Durable state loaded; replayed 0 entries","kind":"startup","node":1,"role":"follower","term":1,"ts_ms":1797432641872}
+test node::tests::real_tcp_fencing_permissions_durable_retry_and_reopen ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+     Running tests/phase2_raft_restart.rs (target/release/build/titan/f57317dabcd21b74/out/phase2_raft_restart-f57317dabcd21b74)
+
+running 1 test
+verified pass=0 before=2 boundary=3 end=5 payload_bytes=156000 deduplicated=1
+verified pass=1 before=2 boundary=3 end=5 payload_bytes=156000 deduplicated=1
+test three_process_snapshot_reinstalls_lagging_engine_before_replaying_tail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+     Running tests/phase2_sql.rs (target/release/build/titan/0615a4c719a84a44/out/phase2_sql-0615a4c719a84a44)
+
+running 4 tests
+test signed_min_literal_remainder_and_exact_aggregate ... ok
+test ordered_index_window_counts_accepted_rows_and_preserves_other_plans ... ok
+test reversed_and_intersecting_bounds_do_not_escape_or_panic ... ok
+test null_windows_group_binding_and_distinct_ordering ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase2_storage.rs (target/release/build/titan/dbd2910196ee5400/out/phase2_storage-dbd2910196ee5400)
+
+running 11 tests
+test read_only_path_excludes_writes_private_data_and_tagged_reads ... ok
+test head_cannot_disappear_in_a_nonempty_commit_epoch ... ok
+test aliased_receipts_cannot_return_an_unrelated_success_on_retry ... ok
+test missing_receipt_stops_recovery_before_replay ... ok
+test retry_bytes_cannot_be_substituted_and_legacy_receipts_recover ... ok
+test equal_index_divergence_and_valid_digest_malformed_body_rejected ... ok
+test immutable_snapshot_isolation_conflict_and_recovery ... ok
+test snapshot_transfers_private_branches_savepoints_and_exact_receipts ... ok
+test legacy_large_image_recovers_and_migrates_on_first_write ... ok
+test torn_snapshot_installation_reopens_at_exactly_one_complete_state ... ok
+test large_image_savepoints_reclaim_blocks_and_validate_contents ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/phase2_storage_profile.rs (target/release/build/titan/80a033f070de52e2/out/phase2_storage_profile-80a033f070de52e2)
+
+running 2 tests
+{"batch":1000,"checkpoint_us":9131,"cold_rss_kib":2780,"ingest_us":1779862,"ingested_rss_kib":169268,"last_logged_profile":{"clone_and_expire_us":5,"durable_store_us":1280,"execute_and_receipt_us":8,"gc_and_metadata_us":34,"image_hash_and_dedup_us":0,"index":166,"logical_image_encode_us":0,"publish_us":3},"last_logged_store":{"fence_write_and_sync_us":583,"index_publish_us":3,"sequence":166,"wal_append_and_sync_us":692,"wal_encode_us":0},"local_p50_ns":4867,"local_p99_ns":23295,"local_read_count":2048,"logged_p50_ns":1080175,"logged_p99_ns":3455521,"logged_read_count":64,"pages_bytes":3428352,"peak_rss_kib":192020,"reopen_us":60468,"rows":100000,"snapshot_bytes":3377438,"snapshot_export_us":9387,"update_profile":{"clone_and_expire_us":13,"durable_store_us":2338,"execute_and_receipt_us":5336,"gc_and_metadata_us":141,"image_hash_and_dedup_us":5211,"index":102,"logical_image_encode_us":8647,"publish_us":4303},"update_store":{"fence_write_and_sync_us":1254,"index_publish_us":31,"sequence":102,"wal_append_and_sync_us":1048,"wal_encode_us":4},"update_us":27661,"update_wal_bytes":58245,"wal_bytes":7229393}
+test hundred_k ... ok
+{"batch":10000,"checkpoint_us":44992,"cold_rss_kib":2576,"ingest_us":15135594,"ingested_rss_kib":423224,"last_logged_profile":{"clone_and_expire_us":8,"durable_store_us":1120,"execute_and_receipt_us":15,"gc_and_metadata_us":50,"image_hash_and_dedup_us":0,"index":166,"logical_image_encode_us":0,"publish_us":4},"last_logged_store":{"fence_write_and_sync_us":157,"index_publish_us":6,"sequence":166,"wal_append_and_sync_us":955,"wal_encode_us":1},"local_p50_ns":5859,"local_p99_ns":39029,"local_read_count":2048,"logged_p50_ns":1231966,"logged_p99_ns":8285342,"logged_read_count":64,"pages_bytes":34750464,"peak_rss_kib":490436,"reopen_us":630917,"rows":1000000,"snapshot_bytes":34305286,"snapshot_export_us":111970,"update_profile":{"clone_and_expire_us":40,"durable_store_us":1617,"execute_and_receipt_us":44570,"gc_and_metadata_us":293,"image_hash_and_dedup_us":51089,"index":102,"logical_image_encode_us":86681,"publish_us":53982},"update_store":{"fence_write_and_sync_us":530,"index_publish_us":47,"sequence":102,"wal_append_and_sync_us":1033,"wal_encode_us":5},"update_us":238293,"update_wal_bytes":101282,"wal_bytes":40148108}
+test million ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.69s
+
+     Running tests/sql.rs (target/release/build/titan/206ac97fa7d5a684/out/sql-206ac97fa7d5a684)
+
+running 10 tests
+test catalog_audit_rejects_bad_rows_and_dangling_uniques ... ok
+test aggregate_left_join_and_having ... ok
+test ctes_and_subqueries ... ok
+test operator_measurements ... ok
+test input_and_resource_boundaries ... ok
+test rollback_violations_and_reopen ... ok
+test three_table_reorder_preserves_logical_columns_and_nulls ... ok
+test parser_fuzz_seeded ... ok
+test randomized_primary_key_model ... ok
+test stable_ordering_external_and_aliases ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/storage.rs (target/release/build/titan/f1e77f13cd0aa5e5/out/storage-f1e77f13cd0aa5e5)
+
+running 9 tests
+
+running 1 test
+test binary_keys_empty_values_range_and_replay ... ok
+test process_exit_without_destructors_preserves_acknowledged_writes ... ok
+test stale_wal_prefix_after_checkpoint_does_not_break_next_restart ... ok
+test interrupted_checkpoint_on_both_sides_of_publication ... ok
+test committed_wal_loss_corrupt_header_payload_footer_or_snapshot_must_fail ... ok
+test multi_page_values_maximum_key_and_concurrent_clock_eviction ... ok
+test torn_unacknowledged_tail_is_not_a_partial_transaction ... ok
+test random_batches_against_independent_ordered_model ... ok
+test check_100k_splits_merges_reclamation_and_order ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running tests/tx_amplification.rs (target/release/build/titan/3dc45d383dd00eb2/out/tx_amplification-3dc45d383dd00eb2)
+
+running 1 test
+100000 rows in 100 batches: 1.504519946s, WAL 7229393 bytes. Single-row update: 24.48153ms, WAL delta 58245 bytes. Checkpoint: 3428352 bytes. Reopen: 75.780153ms.
+test hundred_thousand_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.67s
+
+   Doc-tests titan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

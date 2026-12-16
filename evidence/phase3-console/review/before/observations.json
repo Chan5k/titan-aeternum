@@ -1,0 +1,424 @@
+{
+  "time": "2026-12-16T15:04:19.378Z",
+  "base": "http://127.0.0.1:3092/",
+  "alerts": [],
+  "errors": [],
+  "actions": [
+    {
+      "label": "desktop",
+      "observation": {
+        "viewport": [
+          1440,
+          960
+        ],
+        "route": "",
+        "workspace": "Cluster overview",
+        "rootOverflow": 0,
+        "clippedControls": [],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    },
+    {
+      "label": "topology+resources",
+      "observation": {
+        "route": "http://127.0.0.1:3092/#cluster/node/1",
+        "selected": "1",
+        "resources": "true",
+        "nodes": 5
+      }
+    },
+    {
+      "label": "palette",
+      "observation": {
+        "initiated": {
+          "tag": "INPUT",
+          "aria": "Find a command",
+          "name": ""
+        },
+        "match": [
+          "Go to\nConsensus\nAlt 5"
+        ],
+        "returned": {
+          "tag": "BODY",
+          "aria": null,
+          "name": "TITAN\nLocal cluster\n"
+        }
+      }
+    },
+    {
+      "label": "Alt+5",
+      "observation": {
+        "viewport": [
+          1440,
+          960
+        ],
+        "route": "#consensus",
+        "workspace": "Consensus",
+        "rootOverflow": 0,
+        "clippedControls": [],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    },
+    {
+      "label": "keyboardSize",
+      "observation": {
+        "before": "206",
+        "after": "218"
+      }
+    },
+    {
+      "label": "focus+drawer",
+      "observation": {
+        "drawerFocus": {
+          "tag": "BUTTON",
+          "aria": "Close menu",
+          "name": ""
+        },
+        "ret": {
+          "tag": "BUTTON",
+          "aria": "Navigation",
+          "name": ""
+        }
+      }
+    },
+    {
+      "label": "mobileDrawerAfterRotate",
+      "observation": {
+        "inert": "",
+        "headerInert": ""
+      }
+    },
+    {
+      "label": "mobile 390",
+      "observation": {
+        "viewport": [
+          390,
+          844
+        ],
+        "route": "#cluster",
+        "workspace": "Cluster overview",
+        "rootOverflow": 0,
+        "clippedControls": [],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    },
+    {
+      "label": "mobile 320",
+      "observation": {
+        "viewport": [
+          320,
+          680
+        ],
+        "route": "#cluster",
+        "workspace": "Cluster overview",
+        "rootOverflow": 0,
+        "clippedControls": [],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    },
+    {
+      "label": "mobile SQL",
+      "observation": {
+        "viewport": [
+          320,
+          680
+        ],
+        "route": "#sql",
+        "workspace": "SQL workspace",
+        "rootOverflow": 0,
+        "clippedControls": [],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    },
+    {
+      "label": "small laptop SQL",
+      "observation": {
+        "viewport": [
+          1024,
+          700
+        ],
+        "route": "#sql",
+        "workspace": "SQL workspace",
+        "rootOverflow": 0,
+        "clippedControls": [],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    },
+    {
+      "label": "monaco ctrl+k",
+      "observation": {
+        "before": {
+          "tag": "TEXTAREA",
+          "aria": "SQL editor",
+          "name": ""
+        },
+        "current": {
+          "tag": "INPUT",
+          "aria": "Find a command",
+          "name": ""
+        },
+        "returned": {
+          "tag": "BODY",
+          "aria": null,
+          "name": "TITAN\nLocal cluster\n"
+        },
+        "inEditor": false
+      }
+    },
+    {
+      "label": "all tabs opened",
+      "observation": {
+        "current": {
+          "x": 1277.90625,
+          "y": 45,
+          "width": 140.078125,
+          "height": 37
+        },
+        "parent": {
+          "x": 218,
+          "y": 45,
+          "width": 798,
+          "height": 37
+        },
+        "viewport": [
+          1024,
+          700
+        ],
+        "route": "#replay",
+        "workspace": "Simulation replay",
+        "rootOverflow": 0,
+        "clippedControls": [
+          [
+            "Performance",
+            ""
+          ],
+          [
+            "Close Performance tab",
+            ""
+          ],
+          [
+            "Chaos lab",
+            ""
+          ],
+          [
+            "Close Chaos lab tab",
+            ""
+          ],
+          [
+            "Simulation replay",
+            ""
+          ],
+          [
+            "Close Simulation replay tab",
+            ""
+          ],
+          [
+            "Open workspace",
+            "icon"
+          ]
+        ],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    },
+    {
+      "label": "open table from navigator",
+      "observation": {
+        "tables": [
+          "monolith_demo"
+        ],
+        "route": "#sql/table/monolith_demo",
+        "viewport": [
+          1024,
+          700
+        ],
+        "workspace": "SQL workspace",
+        "rootOverflow": 0,
+        "clippedControls": [
+          [
+            "Performance",
+            ""
+          ],
+          [
+            "Close Performance tab",
+            ""
+          ],
+          [
+            "Chaos lab",
+            ""
+          ],
+          [
+            "Close Chaos lab tab",
+            ""
+          ],
+          [
+            "Simulation replay",
+            ""
+          ],
+          [
+            "Close Simulation replay tab",
+            ""
+          ],
+          [
+            "Open workspace",
+            "icon"
+          ]
+        ],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    },
+    {
+      "label": "medium tablet SQL",
+      "observation": {
+        "viewport": [
+          768,
+          900
+        ],
+        "route": "#sql/table/monolith_demo",
+        "workspace": "SQL workspace",
+        "rootOverflow": 0,
+        "clippedControls": [
+          [
+            "Close Transactions tab",
+            ""
+          ],
+          [
+            "Performance",
+            ""
+          ],
+          [
+            "Close Performance tab",
+            ""
+          ],
+          [
+            "Chaos lab",
+            ""
+          ],
+          [
+            "Close Chaos lab tab",
+            ""
+          ],
+          [
+            "Simulation replay",
+            ""
+          ],
+          [
+            "Close Simulation replay tab",
+            ""
+          ],
+          [
+            "Open workspace",
+            "icon"
+          ]
+        ],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    },
+    {
+      "label": "disconnected behavior",
+      "observation": {
+        "text": "Connection lost. Last snapshot: 17:04:28. Commands paused.",
+        "runDisabled": true
+      }
+    },
+    {
+      "label": "websocket recovered",
+      "observation": {
+        "viewport": [
+          768,
+          900
+        ],
+        "route": "#sql/table/monolith_demo",
+        "workspace": "SQL workspace",
+        "rootOverflow": 0,
+        "clippedControls": [
+          [
+            "Close Transactions tab",
+            ""
+          ],
+          [
+            "Performance",
+            ""
+          ],
+          [
+            "Close Performance tab",
+            ""
+          ],
+          [
+            "Chaos lab",
+            ""
+          ],
+          [
+            "Close Chaos lab tab",
+            ""
+          ],
+          [
+            "Simulation replay",
+            ""
+          ],
+          [
+            "Close Simulation replay tab",
+            ""
+          ],
+          [
+            "Open workspace",
+            "icon"
+          ]
+        ],
+        "clippedParents": [],
+        "unlabeled": [],
+        "status": "Connected"
+      }
+    }
+  ],
+  "requests": [],
+  "browser": "160.0.8195.19",
+  "healthz": {
+    "status": 200,
+    "ok": true
+  },
+  "readyz": {
+    "status": 200,
+    "ready": true,
+    "observed_at": 1797433459640,
+    "online": 5,
+    "configured": 5
+  },
+  "indexSha256": "eb86272391d1065951add320a16c89368464c892b01e10437456143934e2e2c4",
+  "finalURL": "http://127.0.0.1:3092/#sql/table/monolith_demo",
+  "checks": {
+    "readiness": true,
+    "topology": true,
+    "paletteSearch": true,
+    "paletteReturn": false,
+    "shortcut": true,
+    "splitter": true,
+    "mobileFocus": true,
+    "resizeRelease": false,
+    "editorFocus": false,
+    "activeTab": false,
+    "tableOpened": true,
+    "overviewAndSQL": true,
+    "visibleControlNames": true,
+    "offline": true,
+    "recovered": true,
+    "noFailures": true
+  }
+}

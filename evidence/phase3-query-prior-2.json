@@ -1,0 +1,355 @@
+{
+  "backend": "in-process titan::sql::run",
+  "rows": [
+    10000,
+    100000
+  ],
+  "runs": 21,
+  "samples": [
+    {
+      "case": "pk_1",
+      "expected": [
+        [
+          49
+        ]
+      ],
+      "last_plan": [
+        {
+          "actual_rows": 1,
+          "detail": "1 fields",
+          "elapsed_us": 6,
+          "estimated_cost": 33334,
+          "estimated_rows": 33334,
+          "id": 0,
+          "operator": "Project",
+          "parent": null
+        },
+        {
+          "actual_rows": 1,
+          "detail": "WHERE",
+          "elapsed_us": 3,
+          "estimated_cost": 100000,
+          "estimated_rows": 33334,
+          "id": 1,
+          "operator": "Filter",
+          "parent": 0
+        },
+        {
+          "actual_rows": 1,
+          "detail": "INNER",
+          "elapsed_us": 10692,
+          "estimated_cost": 100000,
+          "estimated_rows": 100000,
+          "id": 2,
+          "operator": "Nested Loop Join",
+          "parent": 1
+        },
+        {
+          "actual_rows": 1,
+          "detail": "s | 2 of 3 fields | filter pushed",
+          "elapsed_us": 9,
+          "estimated_cost": 14,
+          "estimated_rows": 1,
+          "id": 3,
+          "operator": "Primary Key Index Scan",
+          "parent": 2
+        },
+        {
+          "actual_rows": 100000,
+          "detail": "b | 2 of 3 fields",
+          "elapsed_us": 11409,
+          "estimated_cost": 100000,
+          "estimated_rows": 100000,
+          "id": 4,
+          "operator": "Sequential Scan",
+          "parent": 2
+        }
+      ],
+      "median_ns": 23834939,
+      "p95_nearest_rank_ns": 24623087,
+      "samples_ns": [
+        21667138,
+        24777272,
+        23946155,
+        24408005,
+        23925544,
+        21796051,
+        22607824,
+        24248167,
+        23834939,
+        22833432,
+        24304230,
+        23875148,
+        24053856,
+        24623087,
+        20844188,
+        19041443,
+        18998629,
+        18839632,
+        20778304,
+        23138337,
+        24427034
+      ],
+      "sql": "SELECT b.amount FROM small s JOIN big b ON b.id=s.ref WHERE s.id=624"
+    },
+    {
+      "case": "unique_1",
+      "expected": [
+        [
+          30
+        ]
+      ],
+      "last_plan": [
+        {
+          "actual_rows": 1,
+          "detail": "1 fields",
+          "elapsed_us": 5,
+          "estimated_cost": 33334,
+          "estimated_rows": 33334,
+          "id": 0,
+          "operator": "Project",
+          "parent": null
+        },
+        {
+          "actual_rows": 1,
+          "detail": "WHERE",
+          "elapsed_us": 2,
+          "estimated_cost": 100000,
+          "estimated_rows": 33334,
+          "id": 1,
+          "operator": "Filter",
+          "parent": 0
+        },
+        {
+          "actual_rows": 1,
+          "detail": "LEFT",
+          "elapsed_us": 10349,
+          "estimated_cost": 100000,
+          "estimated_rows": 100000,
+          "id": 2,
+          "operator": "Nested Loop Join",
+          "parent": 1
+        },
+        {
+          "actual_rows": 1,
+          "detail": "s | 2 of 3 fields | filter pushed",
+          "elapsed_us": 6,
+          "estimated_cost": 14,
+          "estimated_rows": 1,
+          "id": 3,
+          "operator": "Primary Key Index Scan",
+          "parent": 2
+        },
+        {
+          "actual_rows": 100000,
+          "detail": "b | 2 of 3 fields",
+          "elapsed_us": 10663,
+          "estimated_cost": 100000,
+          "estimated_rows": 100000,
+          "id": 4,
+          "operator": "Sequential Scan",
+          "parent": 2
+        }
+      ],
+      "median_ns": 22877217,
+      "p95_nearest_rank_ns": 26274704,
+      "samples_ns": [
+        18382088,
+        19275633,
+        18877569,
+        22424159,
+        24017191,
+        23634979,
+        23251055,
+        22454956,
+        23001022,
+        21750883,
+        22877217,
+        22350459,
+        30742525,
+        23339728,
+        22472321,
+        22246243,
+        24975212,
+        26274704,
+        23324595,
+        22010501,
+        23171517
+      ],
+      "sql": "SELECT b.amount FROM small s LEFT JOIN big b ON b.ticket=s.ref WHERE s.id=624"
+    },
+    {
+      "case": "selective_5",
+      "expected": [
+        [
+          5
+        ]
+      ],
+      "last_plan": [
+        {
+          "actual_rows": 1,
+          "detail": "0 grouping keys",
+          "elapsed_us": 2,
+          "estimated_cost": 33334,
+          "estimated_rows": 1,
+          "id": 0,
+          "operator": "Hash Aggregate",
+          "parent": null
+        },
+        {
+          "actual_rows": 5,
+          "detail": "WHERE",
+          "elapsed_us": 2,
+          "estimated_cost": 100000,
+          "estimated_rows": 33334,
+          "id": 1,
+          "operator": "Filter",
+          "parent": 0
+        },
+        {
+          "actual_rows": 5,
+          "detail": "INNER | build left",
+          "elapsed_us": 5202,
+          "estimated_cost": 206668,
+          "estimated_rows": 100000,
+          "id": 2,
+          "operator": "Hash Join",
+          "parent": 1
+        },
+        {
+          "actual_rows": 5,
+          "detail": "s | 2 of 3 fields | filter pushed",
+          "elapsed_us": 582,
+          "estimated_cost": 10000,
+          "estimated_rows": 3334,
+          "id": 3,
+          "operator": "Sequential Scan",
+          "parent": 2
+        },
+        {
+          "actual_rows": 100000,
+          "detail": "b | 1 of 3 fields",
+          "elapsed_us": 8949,
+          "estimated_cost": 100000,
+          "estimated_rows": 100000,
+          "id": 4,
+          "operator": "Sequential Scan",
+          "parent": 2
+        }
+      ],
+      "median_ns": 16284512,
+      "p95_nearest_rank_ns": 20828804,
+      "samples_ns": [
+        21253940,
+        15858875,
+        15736202,
+        17222134,
+        15649692,
+        19810503,
+        17047182,
+        16090342,
+        16541947,
+        16431653,
+        16553804,
+        17456264,
+        20828804,
+        20380495,
+        16124573,
+        16226225,
+        16284512,
+        16247327,
+        15950393,
+        15563984,
+        16259634
+      ],
+      "sql": "SELECT COUNT(*) FROM small s JOIN big b ON s.ref=b.id WHERE s.flag<5"
+    },
+    {
+      "case": "dense_10000",
+      "expected": [
+        [
+          10000
+        ]
+      ],
+      "last_plan": [
+        {
+          "actual_rows": 1,
+          "detail": "0 grouping keys",
+          "elapsed_us": 242,
+          "estimated_cost": 33334,
+          "estimated_rows": 1,
+          "id": 0,
+          "operator": "Hash Aggregate",
+          "parent": null
+        },
+        {
+          "actual_rows": 10000,
+          "detail": "WHERE",
+          "elapsed_us": 407,
+          "estimated_cost": 100000,
+          "estimated_rows": 33334,
+          "id": 1,
+          "operator": "Filter",
+          "parent": 0
+        },
+        {
+          "actual_rows": 10000,
+          "detail": "INNER | build left",
+          "elapsed_us": 11232,
+          "estimated_cost": 206668,
+          "estimated_rows": 100000,
+          "id": 2,
+          "operator": "Hash Join",
+          "parent": 1
+        },
+        {
+          "actual_rows": 10000,
+          "detail": "s | 2 of 3 fields | filter pushed",
+          "elapsed_us": 1039,
+          "estimated_cost": 10000,
+          "estimated_rows": 3334,
+          "id": 3,
+          "operator": "Sequential Scan",
+          "parent": 2
+        },
+        {
+          "actual_rows": 100000,
+          "detail": "b | 1 of 3 fields",
+          "elapsed_us": 10111,
+          "estimated_cost": 100000,
+          "estimated_rows": 100000,
+          "id": 4,
+          "operator": "Sequential Scan",
+          "parent": 2
+        }
+      ],
+      "median_ns": 24058853,
+      "p95_nearest_rank_ns": 26266173,
+      "samples_ns": [
+        20075819,
+        19974237,
+        21305357,
+        20356098,
+        19887478,
+        22656666,
+        25287520,
+        24058853,
+        24250209,
+        25823552,
+        24657968,
+        23102423,
+        23261992,
+        23083895,
+        25703812,
+        26266173,
+        22115098,
+        26403509,
+        25607377,
+        26039283,
+        25296884
+      ],
+      "sql": "SELECT COUNT(*) FROM small s JOIN big b ON s.ref=b.id WHERE s.flag>=0"
+    }
+  ],
+  "warmups": 2
+}

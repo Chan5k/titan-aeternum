@@ -1,0 +1,25 @@
+{
+  "environment": "Windows Docker Desktop, Ryzen 9 9900X, 24 Docker CPUs, ~30.2 GiB Docker RAM",
+  "durability": "Raft quorum + durable apply; each read goes through replicated SQL",
+  "records": 100000,
+  "table": "ledger_9ecf254a",
+  "seed": 632,
+  "runs": [
+    {
+      "workers": 1,
+      "operations": 128,
+      "seconds": 8.6971,
+      "ops_per_second": 14.7,
+      "p50_ms": 67.086,
+      "p99_ms": 80.825
+    },
+    {
+      "workers": 8,
+      "operations": 128,
+      "seconds": 8.7206,
+      "ops_per_second": 14.7,
+      "p50_ms": 460.215,
+      "p99_ms": 1230.82
+    }
+  ]
+}

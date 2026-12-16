@@ -1,0 +1,1886 @@
+{
+  "started": "2026-12-16T16:11:22.230Z",
+  "url": "http://127.0.0.1:3094/#aeternum",
+  "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+  "reports": {
+    "compaction": {
+      "file": "docs/phase5-compaction.md",
+      "text_sha256": "7958ebdb5f973484ee6698c8909a46eb46bf153da49a06521e3d52ad8c507078",
+      "tab": "Snapshot safety"
+    },
+    "temporal": {
+      "file": "docs/phase5_temporal.md",
+      "text_sha256": "e81e3af41960d1b8f2229de269b22d3615d8b000b3535752f82655c4a46fad38",
+      "tab": "Temporal semantics"
+    },
+    "kernel": {
+      "file": "docs/phase5-kernel.md",
+      "text_sha256": "e922ea6a832c2c8b98c7a5080219fe76676f80617e44162e65b65560e8d50e3a",
+      "tab": "Managed execution"
+    },
+    "protocol": {
+      "file": "docs/phase5_replicated_points.md",
+      "text_sha256": "fb1d6816f92581b8217a6196f7818d54b74339578d67d9696b29b557f25c9047",
+      "tab": "Replicated point drill"
+    },
+    "equivalence": {
+      "file": "docs/phase5-equivalence.md",
+      "text_sha256": "459dc9a0a2de41cf0619f6e65076822b74202c3de046e597129d02c0fd5fc91e",
+      "tab": "Optimizer equivalence"
+    },
+    "durability": {
+      "file": "docs/phase5_failpoints.md",
+      "text_sha256": "8a4747d39f1af1cb2a19c40b15c0108068c7fab4150dd4342aceb66d37494d2b",
+      "tab": "Failure boundaries"
+    },
+    "architecture": {
+      "file": "docs/phase5-architecture.md",
+      "text_sha256": "587781bc0ae57d351324dcb31d0ec5a46f5087e30e83719c4ef42d77f511b67d",
+      "tab": "Architecture audit"
+    }
+  },
+  "commands": [
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "status"
+      },
+      "result": {
+        "revision_limit": 8192,
+        "scope": "single-engine bitemporal records; separate from SQL and Raft",
+        "watermark": 4
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 5,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 4,
+        "entry": null,
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 5,
+        "watermark": 4
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "correct",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_from": 0,
+        "valid_to": 20,
+        "value": "prior é 9ec38862"
+      },
+      "result": {
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "revision": 5,
+        "valid_from": 0,
+        "valid_to": 20
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "correct",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_from": 5,
+        "valid_to": 10,
+        "value": "later ✓ 9ec38862"
+      },
+      "result": {
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "revision": 6,
+        "valid_from": 5,
+        "valid_to": 10
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": -1,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 6,
+        "entry": null,
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": -1,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "as_of": 0
+      },
+      "result": {
+        "as_of": 0,
+        "entry": null,
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "as_of": 5
+      },
+      "result": {
+        "as_of": 5,
+        "entry": {
+          "revision": 5,
+          "valid_from": 0,
+          "valid_to": 20,
+          "value": "prior é 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "as_of": 6
+      },
+      "result": {
+        "as_of": 6,
+        "entry": {
+          "revision": 6,
+          "valid_from": 5,
+          "valid_to": 10,
+          "value": "later ✓ 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 0,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 6,
+        "entry": {
+          "revision": 5,
+          "valid_from": 0,
+          "valid_to": 20,
+          "value": "prior é 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 0,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 4,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 6,
+        "entry": {
+          "revision": 5,
+          "valid_from": 0,
+          "valid_to": 20,
+          "value": "prior é 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 4,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 5,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 6,
+        "entry": {
+          "revision": 6,
+          "valid_from": 5,
+          "valid_to": 10,
+          "value": "later ✓ 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 5,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 9,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 6,
+        "entry": {
+          "revision": 6,
+          "valid_from": 5,
+          "valid_to": 10,
+          "value": "later ✓ 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 9,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 10,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 6,
+        "entry": {
+          "revision": 5,
+          "valid_from": 0,
+          "valid_to": 20,
+          "value": "prior é 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 10,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 20,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 6,
+        "entry": null,
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 20,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 6,
+        "entry": {
+          "revision": 6,
+          "valid_from": 5,
+          "valid_to": 10,
+          "value": "later ✓ 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "as_of": 5
+      },
+      "result": {
+        "as_of": 5,
+        "entry": {
+          "revision": 5,
+          "valid_from": 0,
+          "valid_to": 20,
+          "value": "prior é 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 7,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "history",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862"
+      },
+      "result": {
+        "entries": [
+          {
+            "revision": 5,
+            "valid_from": 0,
+            "valid_to": 20,
+            "value": "prior é 9ec38862"
+          },
+          {
+            "revision": 6,
+            "valid_from": 5,
+            "valid_to": 10,
+            "value": "later ✓ 9ec38862"
+          }
+        ],
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "scenario"
+      },
+      "result": {
+        "checks": [
+          {
+            "as_of": 1,
+            "entry": {
+              "revision": 1,
+              "valid_from": 0,
+              "valid_to": 20,
+              "value": "100"
+            },
+            "valid_at": 7
+          },
+          {
+            "as_of": 2,
+            "entry": {
+              "revision": 2,
+              "valid_from": 5,
+              "valid_to": 10,
+              "value": "125"
+            },
+            "valid_at": 7
+          },
+          {
+            "as_of": 2,
+            "entry": {
+              "revision": 1,
+              "valid_from": 0,
+              "valid_to": 20,
+              "value": "100"
+            },
+            "valid_at": 1
+          },
+          {
+            "as_of": 3,
+            "entry": {
+              "revision": 3,
+              "valid_from": 0,
+              "valid_to": 4,
+              "value": "110"
+            },
+            "valid_at": 1
+          },
+          {
+            "as_of": 3,
+            "entry": {
+              "revision": 1,
+              "valid_from": 0,
+              "valid_to": 20,
+              "value": "100"
+            },
+            "valid_at": 4
+          },
+          {
+            "as_of": 3,
+            "entry": null,
+            "valid_at": 20
+          }
+        ],
+        "reconstruction_matches": true,
+        "record": "contract:silver",
+        "scope": "disposable single-engine bitemporal record test",
+        "verified_after_reopen": true,
+        "watermark": 3
+      }
+    },
+    {
+      "viewport": 1536,
+      "request": {
+        "op": "kernel"
+      },
+      "result": {
+        "expected_foreground_sum": 3680,
+        "report": {
+          "cancelled_jobs": 1,
+          "completed_jobs": 3,
+          "expired_jobs": 1,
+          "foreground_reads": 64,
+          "foreground_sum": 3680,
+          "logical_io_bytes": 2560,
+          "max_turn_gap": 5,
+          "peak_reserved_bytes": 232,
+          "remaining_reserved_bytes": 0,
+          "results_match": true,
+          "scope": "Local cooperative callbacks; scratch reservations, 8-byte logical values, wall time not CPU. Scan/checksum and accounting checked; caller validates foreground values.",
+          "total_work": 320,
+          "trace": [
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 1443,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 360,
+              "work": 2
+            },
+            {
+              "granted": 8,
+              "job_id": 3,
+              "logical_io_bytes": 64,
+              "principal": "interactive",
+              "priority": "interactive",
+              "status": "yielded",
+              "trace_id": 3,
+              "transaction_id": null,
+              "wall_ns": 6202,
+              "work": 8
+            },
+            {
+              "granted": 1,
+              "job_id": 5,
+              "logical_io_bytes": 0,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "expired",
+              "trace_id": 5,
+              "transaction_id": null,
+              "wall_ns": 221,
+              "work": 0
+            },
+            {
+              "granted": 1,
+              "job_id": 4,
+              "logical_io_bytes": 0,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "cancelled",
+              "trace_id": 4,
+              "transaction_id": null,
+              "wall_ns": 60,
+              "work": 0
+            },
+            {
+              "granted": 8,
+              "job_id": 3,
+              "logical_io_bytes": 64,
+              "principal": "interactive",
+              "priority": "interactive",
+              "status": "yielded",
+              "trace_id": 3,
+              "transaction_id": null,
+              "wall_ns": 3437,
+              "work": 8
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 260,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 140,
+              "work": 2
+            },
+            {
+              "granted": 8,
+              "job_id": 3,
+              "logical_io_bytes": 64,
+              "principal": "interactive",
+              "priority": "interactive",
+              "status": "yielded",
+              "trace_id": 3,
+              "transaction_id": null,
+              "wall_ns": 3166,
+              "work": 8
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 210,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 8,
+              "job_id": 3,
+              "logical_io_bytes": 64,
+              "principal": "interactive",
+              "priority": "interactive",
+              "status": "yielded",
+              "trace_id": 3,
+              "transaction_id": null,
+              "wall_ns": 3005,
+              "work": 8
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 200,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 8,
+              "job_id": 3,
+              "logical_io_bytes": 64,
+              "principal": "interactive",
+              "priority": "interactive",
+              "status": "yielded",
+              "trace_id": 3,
+              "transaction_id": null,
+              "wall_ns": 2935,
+              "work": 8
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 200,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 8,
+              "job_id": 3,
+              "logical_io_bytes": 64,
+              "principal": "interactive",
+              "priority": "interactive",
+              "status": "yielded",
+              "trace_id": 3,
+              "transaction_id": null,
+              "wall_ns": 2866,
+              "work": 8
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 8,
+              "job_id": 3,
+              "logical_io_bytes": 64,
+              "principal": "interactive",
+              "priority": "interactive",
+              "status": "yielded",
+              "trace_id": 3,
+              "transaction_id": null,
+              "wall_ns": 2906,
+              "work": 8
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 210,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 8,
+              "job_id": 3,
+              "logical_io_bytes": 64,
+              "principal": "interactive",
+              "priority": "interactive",
+              "status": "complete",
+              "trace_id": 3,
+              "transaction_id": null,
+              "wall_ns": 3026,
+              "work": 8
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 191,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 191,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 190,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 451,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 221,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 140,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 110,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 190,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 190,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 121,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 200,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 121,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 190,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 190,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 190,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 150,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 191,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 190,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 190,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 190,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "yielded",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 4,
+              "job_id": 1,
+              "logical_io_bytes": 32,
+              "principal": "analyst",
+              "priority": "analytical",
+              "status": "complete",
+              "trace_id": 1,
+              "transaction_id": null,
+              "wall_ns": 201,
+              "work": 4
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 131,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 150,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 121,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 131,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 121,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 140,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 121,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 121,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 121,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 150,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 121,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 130,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 121,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "yielded",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 120,
+              "work": 2
+            },
+            {
+              "granted": 2,
+              "job_id": 2,
+              "logical_io_bytes": 16,
+              "principal": "maintenance",
+              "priority": "background",
+              "status": "complete",
+              "trace_id": 2,
+              "transaction_id": null,
+              "wall_ns": 171,
+              "work": 2
+            }
+          ]
+        },
+        "scope": "cooperative scheduling of 64 real historical reads after reopen alongside bounded native background tasks"
+      }
+    },
+    {
+      "viewport": 390,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 5,
+        "as_of": null
+      },
+      "result": {
+        "as_of": 6,
+        "entry": {
+          "revision": 6,
+          "valid_from": 5,
+          "valid_to": 10,
+          "value": "later ✓ 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 5,
+        "watermark": 6
+      }
+    },
+    {
+      "viewport": 390,
+      "request": {
+        "op": "query",
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 5,
+        "as_of": 5
+      },
+      "result": {
+        "as_of": 5,
+        "entry": {
+          "revision": 5,
+          "valid_from": 0,
+          "valid_to": 20,
+          "value": "prior é 9ec38862"
+        },
+        "key": "qa-db89cae1-7085-4b79-b877-505d9ec38862",
+        "valid_at": 5,
+        "watermark": 6
+      }
+    }
+  ],
+  "routes": [
+    "aeternum",
+    "aeternum",
+    "cluster",
+    "sql",
+    "storage",
+    "transactions",
+    "consensus",
+    "performance",
+    "chaos",
+    "replay",
+    "leviathan",
+    "aeternum",
+    "leviathan",
+    "aeternum",
+    "cluster",
+    "aeternum",
+    "aeternum"
+  ],
+  "layouts": {
+    "desktop": {
+      "width": 1536,
+      "height": 1000,
+      "pageOverflow": 0,
+      "contentOverflow": 0,
+      "labOverflow": 0
+    },
+    "history": {
+      "width": 1536,
+      "height": 1000,
+      "pageOverflow": 0,
+      "contentOverflow": 0,
+      "labOverflow": 0
+    },
+    "kernel": {
+      "width": 1536,
+      "height": 1000,
+      "pageOverflow": 0,
+      "contentOverflow": 0,
+      "labOverflow": 0
+    },
+    "tablet": {
+      "width": 820,
+      "height": 1180,
+      "pageOverflow": 0,
+      "contentOverflow": 0,
+      "labOverflow": 0
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "pageOverflow": 0,
+      "contentOverflow": 0,
+      "labOverflow": 0
+    },
+    "mobile-query": {
+      "width": 390,
+      "height": 844,
+      "pageOverflow": 0,
+      "contentOverflow": 0,
+      "labOverflow": 0
+    },
+    "compact": {
+      "width": 320,
+      "height": 720,
+      "pageOverflow": 0,
+      "contentOverflow": 0,
+      "labOverflow": 0
+    },
+    "compact-report": {
+      "width": 320,
+      "height": 720,
+      "pageOverflow": 0,
+      "contentOverflow": 0,
+      "labOverflow": 0
+    }
+  },
+  "errors": [],
+  "passed": true,
+  "browser": "160.0.8195.19",
+  "nativeSHA256": "ce04a9f1cc19c16581112c28a3a63e672efd93d51b4ead5238ff1b558868ed36",
+  "auditFiles": {
+    "src/phase5_temporal.rs": "ecee8db1154e73b0b0bc66feb1cf9d244fe72ca0560426da90824961095899c0",
+    "src/phase5_kernel.rs": "5dacbade0afe80502a8c3c9ae53f78177b6261331c7624a04e675ac5ef1d8aa2",
+    "examples/phase5_research.rs": "c8493113624f43abec96aca893075e059287192a05117ab10f72c09bc0cf877c",
+    "console/aeternum.mjs": "108cd6e1a33d31cf25a9f5c7ad0eb9276955796985fedc7980d2d078ea317d9f",
+    "console/app/aeternum.tsx": "3848027460217c2f47076b5e9e3ba1d780a23bdab63fd1c3955b95812c5e0c66",
+    "console/tests/aeternum.mjs": "068c6f47ba9fb8b3bcb964016c5338fb876930470186229cb8150c79d4bfe3b1"
+  },
+  "equivalence": {
+    "status": "pass",
+    "cases": 6325,
+    "comparisons": 14782,
+    "negative_controls": 10,
+    "scope": "archived bounded comparison against actual TITAN SQL and independent references",
+    "artifact_sha256": "efbc010caf1475451eca5d8bfa8ed5086284d035c486212f41349bf063541ba7"
+  },
+  "independentScheduler": {
+    "oracle": 3680,
+    "workByTraceId": {
+      "1": 128,
+      "2": 128,
+      "3": 64,
+      "4": 0,
+      "5": 0
+    },
+    "total": 320,
+    "bytes": 2560,
+    "gap": 5
+  },
+  "finished": "2026-12-16T16:11:31.544Z"
+}

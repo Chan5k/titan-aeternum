@@ -1,0 +1,64 @@
+# TITAN Aeternum: frozen completion audit
+
+**Verdict: a verified local research release, not completion of the five-phase product specification.** This package is a snapshot of the installed Phase V source based on 179bc09847bc33faa41586215c0e18e74aa02a00, with its working-tree changes and historical evidence. No implementation was added during this audit. The installed SQL executable was c10d5423aff1950358a791bc144461f4195bb79c6acce3f67ca5eac2c9177584. Hashes identify actual captured bytes, not a byte-for-byte rebuild claim. The browser test passed before the freeze; a subsequent read-only probe found no listener on port 3094. No restart performed.
+
+## Reading this archive
+
+- **REQUIREMENTS.csv** is the indexed matrix; read the Phase I detailed matrix (docs/requirements.md), Phase II independent review (docs/phase2-verdict.md), III–V full specifications and phase coverage files alongside it. Rows with only chapter evidence say the individual line is unverified; a working component cannot satisfy an entire chapter. Phase I original challenge prose is not present verbatim; its original 20-step matrix and retained deliverables are the source of truth. Phase II uses the eight explicit priorities and separate acceptance gates. 
+- **LOC.json** counts nonblank physical handwritten implementation lines and includes file-by-file counts; comments are included, tests are separate, and generated/vendor/lockfiles/artifacts are excluded. This is not a measure of semantic completeness or effort.
+- **TEST-RUNS.csv** preserves recorded Rust invocation counts without summing across versions. **THROUGHPUT.csv** records exact published workload statistics and names missing percentiles. **MANIFEST.sha256** covers every archive entry except itself. **REPRODUCE.md** gives offline checks and safe live reproduction boundaries.
+- Current implementation is in src/, console/, sdk/, tools/, examples/ and tests/. Historical Phase I evidence is in history/phase1/; historical copies do not count toward LOC. Evidence folders contain raw recordings, stdout and authored finite checkers, not installed database contents. Reports and measurements are distinguishable by exact paths.
+
+## Tests and failures
+
+| Release | Passing | Failing | Boundary |
+|---|---:|---:|---|
+| I | 59 | 0 | Separate repeat overlapped; original raw log under history/phase1. |
+| II | 94 | 0 | Canonical final release. Earlier candidate: one snapshot convergence test and two lock tests failed. |
+| III | 110 | 0 | Streaming release; separate initial 10M scan failed at the 192 MiB materialization guard, corrected in the separate disk-backed rerun. |
+| IV | 128 | 0 | Main invocation, plus one distinct exact WAL-growth test passed separately (129 total in those two scopes). |
+| V | 151 | 0 | Main recorded integrated release invocation; two scale-named tests filtered. Exact WAL-growth rerun 1/0, exact replicated-point example 4/0, Node broker 5/0, separate native and Playwright passes. No new 10M run. |
+
+Finite checks, worksheets, expected protocol rejections, client compatibility failures, successful reversals of deliberately broken controls, and repeated test invocations are not extra passing Rust test cases. Phase II PostgreSQL directed failures: 7/5,316 before changes, 0/5,316 in the fixed run. See all retained runs, not just successes.
+
+## Throughput and latency
+
+Do not combine deployments, operation types, or storage substrates. End-to-end indexed-read samples at 100k rows and five local replicas:
+
+| Release / workload | Clients / reads | Requests/s | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|---:|---:|
+| I Windows Docker durable SQL | 1 / 128 | 14.3 | 67.946 | not captured | 92.105 |
+| I Windows Docker durable SQL | 8 / 128 | 18.4 | 430.830 | not captured | 745.491 |
+| II Linux/ext4 durable SQL | 8 / 128 | 164.0 | 47.941 | not captured | 56.390 |
+| II Linux/ext4 quorum query | 8 / 128 | 4,170.7 | 1.376 | not captured | 7.193 |
+| III disk-backed WSL durable SQL | 8 / 256 | 17.7 | 448.948 | not captured | 503.918 |
+| III disk-backed WSL quorum query | 8 / 256 | 1,740.4 | 4.270 | not captured | 13.906 |
+
+Sources: history/phase1/evidence/benchmark.json, evidence/phase2-indexed-read-comparison.json, evidence/phase3-blackout/blackout-1797433987460116112.json. The quorum path lacks a durable per-read receipt; boosted throughput is not a durable-write speedup. Some Phase III in-process microbenchmarks retain p95 and full sample arrays, reported separately in THROUGHPUT.csv. No new comparable end-to-end Phase V throughput benchmark was run; UI scenario counters are not throughput.
+
+**Maximum verified persistence:** 10,000,000 rows on one disk-backed WSL native SQL engine in Phase III, snapshot 359,346,176 bytes. Reopen verified COUNT and independently calculated SUM = 860,000,020, plus 2,048 point reads, not full row-by-row content on that scale. Separate Phase IV 10M embedded point store: count and 2,304 distinct values verified in original run, 47.31 s load, 8.99 s checkpoint, 3.58 s reopen, peak 3.72 GiB RSS. The full **five-voter recovery** tests verified 100,000 rows plus 33 acknowledged writes, not ten million replicated. See evidence/phase3-scale-wsl-streaming.txt, evidence/phase4-record-wsl.jsonl and the corresponding recovery traces.
+
+| Rows | Legacy local SQL p50 ms | Legacy SQL WAL bytes | Embedded point p50/p99 ms | Independent repeat p50/p99 ms |
+|---:|---:|---:|---:|---:|
+| 10,000 | 3.329 | 28,336 | 9.985 / 12.970 | 10.014 / 12.939 |
+| 100,000 | 20.461 | 32,248 | 10.027 / 13.052 | 10.017 / 20.135 |
+| 1,000,000 | 219.679 | 75,375 | 10.009 / 12.078 | 10.020 / 18.949 |
+| 10,000,000 | 2,210.197 | 516,887 | 16.987 / 32.259 | 10.009 / 12.587 |
+
+Each embedded overwrite appended 82 B to the WAL (256 updates; conditional scope), not 82 total disk bytes; Linux process write_bytes was 8,272 B/update and is not a physical media counter. Legacy SQL p50s use nine measured writes per size at a different layer/host, no defensible speedup ratio. At 10M median encoding 817.798 ms and hash/dedup 500.729 ms, versus 2.711 ms in the durable store span. Mainline SQL still builds and hashes full logical images. Sources: evidence/phase4_baseline_summary.json and four per-size TXT logs, evidence/phase4-record-wsl.jsonl, evidence/phase4-release-review-repeat.jsonl; implementation in src/tx.rs, src/storage/images.rs, src/phase4_storage.rs and examples/phase4_record_bench.rs.
+
+## Correctness, interoperability, and bounds
+
+- **JIT and generated machine code: absent.** Rust is ahead-of-time compiled, and the planner chooses Rust execution operators (src/sql/query.rs). Neither the executable disassembly nor EXPLAIN is generated SQL machine code. No JIT/IR/SSA, translation-validation evidence, WASM, GPU or generalized vector execution is claimed.
+- **Distributed transactions:** Phase II gateway serialized its operations with one shared POSIX lock around fixed participant/coordinator groups. A recorded nine-process ext4 run had 48 unique transfers (27 cross-group), checked 57 receipts, nine coordinator kills, and independently conserved 1,601,768 cents. A participant was externally observable as partial before the second leg; direct SQL does not have gateway isolation. Phase V's separate native point drill exercised one fixed three-voter group, bounded 256 log slots, 65 ACKed positions, 61 distinct dispositions (57 successful), 8 restarts, 7 SIGKILLs, 4 explicit failpoint exits and all three final replicas. No native general cross-shard SQL, distributed 2PC, geographic clock, safe voter changes or replica rebalancing. Sources: docs/phase2-sharding.md, evidence/phase2-shards-ext4.jsonl, examples/phase5_replicated_points.rs, tools/phase5_replicated_witness.py and the matching delivery trace.
+- **Formal verification:** no theorem/proof that implementation refines a distributed spec. Existing bounded Phase III models observe: read barrier 3,612 states/13,150 edges; log prefix 221/376; ledger 39/48; migration 18/20; quorum algebra 32 availability masks (10 available joint masks). Evidence/phase3-consistency.json and its model/checker; history oracle src/tx/history.rs caps inputs at 32 transactions and may return inconclusive when it exhausts its search budget. Phase V regular and snapshot simulations cover the same seed numbers 0–99,999 in two configurations; historical million-seed snapshot campaign overlaps this range. These are modeled storage, not real filesystem/SQL at every seed. Phase V finite SQL equivalence: 6,325 fixtures, 14,782 TITAN comparisons, 0 observed divergence, 10 deliberate unsound rewrites detected; exact scope in tests/phase5_equivalence.py and evidence/phase5-equivalence.json.
+- **PostgreSQL compatibility:** psql 17.12 basic/COPY; psycopg 3.3.10/libpq 18.7 qualified with DEALLOCATE ALL warning after verified rollback; asyncpg 0.32.0 prepared read; node-postgres 8.23.1 prepared/rollback; JDBC 42.7.7 only UTC verified; SQLx 0.8.6 bounded lookup; Diesel 2.4.1 raw typed sql_query only. Prisma 6.19 raw passes, generated lookup fails (UNAUTHORIZED); SQLAlchemy 2.1.10 fails pg_catalog.version(); Django 6.1.4 rejects reported version. DataGrip/DBeaver/pgAdmin untested. Phase IV: six tables of 128 rows, scoped migration/reconcile, four synthetic app workflows agreed with PostgreSQL 16.2 and after a five-voter TITAN restart. Not real customer migration or CDC. See docs/phase4-compatibility.md and evidence/phase4-pgclients.jsonl.
+- **Temporal vs incrementality:** real local half-open bitemporal point store, bounded 8,192 revisions, 16,384 as-of checks in capacity test, randomized 320 commits / 5,120 probes / 640 reconstructions, 211 torn-prefix cases. As-of valid time and revision work after reopen. Browser 64 historical reads checked by sum 3,680 (not an independent per-read proof). Incremental point mutation is real; general incremental query views/dataflow/durable temporal SQL are not built. Sources: src/phase5_temporal.rs, tests/phase5_temporal*.rs, evidence/phase5-integrated-release-tests.txt and evidence/phase5-native-research.jsonl.
+- **Autonomy:** Raft automatically elects/repairs within a fixed private group; the Windows supervisor starts/checks the local lab; snapshot scheduling backs off on legal oversize. Cooperative sandbox scheduler enforces explicitly metered reservations and cancellation for trusted tasks, not OS/wall-clock quotas or cluster-wide scheduling. No automated diagnosis, remediation, rollout, serverless scaling, capacity forecasting or continuous optimizer. Trace/scenario and finite-model simulations are explicitly labeled. The administrator manually triggers fault drills. The old binary failed a legal >512 MiB manual snapshot; the new candidate deferred, continued and restored an exact 17,000,000-byte payload after SIGKILL on the private one-voter real-cap fixture; the separate five-voter check is not five voters each at that cap. Pins may grow the logs indefinitely. Dedupe for SQL covers only the latest 128 stored tagged receipts. No physical power-cut validation or universal coherent rollback detection.
+
+## Browser proof and agents
+
+The comparable before/after screenshots are evidence/phase3-console/before versus evidence/phase3-console/after for the original redesign, and evidence/phase4-browser-integration/desktop.png (Leviathan before) versus evidence/phase5-browser-review/desktop.png (new workspace) for Phase V. The new workspace did not exist before. The eight Phase V captures and exact verification JSON show existing navigation and native temporal/scheduler flows. The browser report tabs serve archives, not new live benchmarks. Final Chromium audit: 21 commands, seven exact report texts, 106 scheduler rows checked, widths 320–1536 px, no observed network, console or page errors. This is not universal a11y certification.
+
+Historical canonical IDs, responsibilities, recorded status and model disclosures: docs/execution-journal.md, docs/phase2-agents.md, docs/phase3-agents.md, docs/phase4-agents.md. Do not infer a model where no evidence records it. Actual Phase V roster (GPT-6.3 Astra Ultra requested and selected for delegated work; no measured 1.5x multiplier; maximum six simultaneous workers plus root): /root/p5_architecture, independent architecture and exact binary/real-cap replay; /root/p5_failpoints, failpoint verification; /root/p5_kernel, bounded scheduler and integration checks; /root/p5_temporal, versioned temporal store; /root/p5_equivalence, bounded rewrite oracle; /root/p5_replicated_points, native point voter/independent replay; /root/p5_research_ui, MONOLITH integration; /root/p5_research_review, independent final browser. Each completed its assigned scope. Root managed the release, implemented the SQL snapshot gate and integrated the native/browser adapter; root model not independently asserted. Other agents from unrelated projects excluded. There was no additional implementation during the audit.
+

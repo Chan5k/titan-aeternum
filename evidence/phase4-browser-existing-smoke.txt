@@ -1,0 +1,14 @@
+
+> titan-console@0.1.0 browser
+> node tests/smoke.mjs
+
+Verified cluster
+Verified sql
+Verified sql-plan
+Verified storage
+Verified transactions
+Verified consensus
+Verified performance
+Verified chaos
+Verified replay
+Verified mobile

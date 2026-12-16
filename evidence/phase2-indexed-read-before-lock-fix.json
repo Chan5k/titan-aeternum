@@ -1,0 +1,169 @@
+{
+  "runtime": "native Linux, five local subprocesses, not Windows Docker",
+  "table": "ledger_dcd95bc3",
+  "records": 100000,
+  "demo_journal": "demo-dcd95bc3.jsonl",
+  "snapshot_proof": "phase2-snapshot-native-a08e55e0.jsonl",
+  "runs": [
+    {
+      "mode": "replicated",
+      "workers": 1,
+      "operations": 128,
+      "seconds": 0.9604,
+      "leader": 1,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 233,
+          "p50_us": 2561,
+          "p99_us": 10185,
+          "total_ns": 683284453,
+          "window": 233
+        },
+        "journal_persist": {
+          "calls": 467,
+          "p50_us": 1295,
+          "p99_us": 3725,
+          "total_ns": 676079593,
+          "window": 467
+        },
+        "quorum_query_execution": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        },
+        "quorum_round": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        }
+      },
+      "ops_per_second": 133.3,
+      "p50_ms": 6.734,
+      "p99_ms": 12.843
+    },
+    {
+      "mode": "replicated",
+      "workers": 8,
+      "operations": 128,
+      "seconds": 0.7582,
+      "leader": 1,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 361,
+          "p50_us": 2436,
+          "p99_us": 7016,
+          "total_ns": 997730947,
+          "window": 361
+        },
+        "journal_persist": {
+          "calls": 723,
+          "p50_us": 1378,
+          "p99_us": 3843,
+          "total_ns": 1096197036,
+          "window": 723
+        },
+        "quorum_query_execution": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        },
+        "quorum_round": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        }
+      },
+      "ops_per_second": 168.8,
+      "p50_ms": 45.545,
+      "p99_ms": 60.915
+    },
+    {
+      "mode": "quorum",
+      "workers": 1,
+      "operations": 128,
+      "seconds": 0.0469,
+      "leader": 1,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 361,
+          "p50_us": 2436,
+          "p99_us": 7016,
+          "total_ns": 997730947,
+          "window": 361
+        },
+        "journal_persist": {
+          "calls": 723,
+          "p50_us": 1378,
+          "p99_us": 3843,
+          "total_ns": 1096197036,
+          "window": 723
+        },
+        "quorum_query_execution": {
+          "calls": 128,
+          "p50_us": 11,
+          "p99_us": 39,
+          "total_ns": 1808577,
+          "window": 128
+        },
+        "quorum_round": {
+          "calls": 128,
+          "p50_us": 178,
+          "p99_us": 593,
+          "total_ns": 25964930,
+          "window": 128
+        }
+      },
+      "ops_per_second": 2729.4,
+      "p50_ms": 0.329,
+      "p99_ms": 0.785
+    },
+    {
+      "mode": "quorum",
+      "workers": 8,
+      "operations": 128,
+      "seconds": 0.0288,
+      "leader": 1,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 361,
+          "p50_us": 2436,
+          "p99_us": 7016,
+          "total_ns": 997730947,
+          "window": 361
+        },
+        "journal_persist": {
+          "calls": 723,
+          "p50_us": 1378,
+          "p99_us": 3843,
+          "total_ns": 1096197036,
+          "window": 723
+        },
+        "quorum_query_execution": {
+          "calls": 256,
+          "p50_us": 13,
+          "p99_us": 43,
+          "total_ns": 3896015,
+          "window": 256
+        },
+        "quorum_round": {
+          "calls": 193,
+          "p50_us": 203,
+          "p99_us": 593,
+          "total_ns": 43565354,
+          "window": 193
+        }
+      },
+      "ops_per_second": 4447.6,
+      "p50_ms": 1.103,
+      "p99_ms": 6.953
+    }
+  ]
+}

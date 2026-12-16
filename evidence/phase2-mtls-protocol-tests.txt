@@ -1,0 +1,14 @@
+23c81054ab29c219501795756bb7b9c88ecffa04ef5ed108bc744e150ddc5f1a  target/release/build/titan/6fba7fd326f9a37a/out/titan-6fba7fd326f9a37a
+
+running 8 tests
+test protocol::tests::certificate_must_match_role_or_claimed_voter ... ok
+test protocol::tests::credentials_are_not_replicated ... ok
+test protocol::tests::ambiguous_fields_and_empty_ids_never_reach_apply ... ok
+test protocol::tests::writer_authorization_and_query_contract ... ok
+test protocol::tests::separate_privileges_and_fail_closed ... ok
+test protocol::tests::framing ... ok
+test protocol::tests::decoder_rejects_malformed_frames_without_panics ... ok
+test protocol::tests::encoded_result_budget_has_exact_boundary ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.02s
+

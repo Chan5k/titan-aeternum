@@ -1,0 +1,23 @@
+﻿source,environment or path,fixture rows,workers,operations,ops/s,p50 ms,p95 ms,p99 ms,scope
+history/phase1/evidence/benchmark.json,"Windows Docker Desktop, Ryzen 9 9900X, 24 Docker CPUs, ~30.2 GiB Docker RAM",100000,1,128,14.3,67.946,not captured,92.105,Historical five-voter workload
+history/phase1/evidence/benchmark.json,"Windows Docker Desktop, Ryzen 9 9900X, 24 Docker CPUs, ~30.2 GiB Docker RAM",100000,8,128,18.4,430.83,not captured,745.491,Historical five-voter workload
+evidence/benchmark.json,"Windows Docker Desktop, Ryzen 9 9900X, 24 Docker CPUs, ~30.2 GiB Docker RAM",100000,1,128,14.7,67.086,not captured,80.825,Historical five-voter workload
+evidence/benchmark.json,"Windows Docker Desktop, Ryzen 9 9900X, 24 Docker CPUs, ~30.2 GiB Docker RAM",100000,8,128,14.7,460.215,not captured,1230.82,Historical five-voter workload
+evidence/phase2-indexed-read-comparison.json,"native Linux, five local subprocesses, not Windows Docker replicated",100000,1,128,129.1,7.151,not captured,17.806,Historical five-voter workload
+evidence/phase2-indexed-read-comparison.json,"native Linux, five local subprocesses, not Windows Docker replicated",100000,8,128,164.0,47.941,not captured,56.39,Historical five-voter workload
+evidence/phase2-indexed-read-comparison.json,"native Linux, five local subprocesses, not Windows Docker quorum",100000,1,128,2674.7,0.33,not captured,1.246,Historical five-voter workload
+evidence/phase2-indexed-read-comparison.json,"native Linux, five local subprocesses, not Windows Docker quorum",100000,8,128,4170.7,1.376,not captured,7.193,Historical five-voter workload
+evidence/phase2-indexed-read-ext4-candidate.json,"native Linux, five local subprocesses, not Windows Docker replicated",100000,1,128,137.0,6.146,not captured,18.615,Historical five-voter workload
+evidence/phase2-indexed-read-ext4-candidate.json,"native Linux, five local subprocesses, not Windows Docker replicated",100000,8,128,197.4,39.403,not captured,48.035,Historical five-voter workload
+evidence/phase2-indexed-read-ext4-candidate.json,"native Linux, five local subprocesses, not Windows Docker quorum",100000,1,128,2923.9,0.314,not captured,0.819,Historical five-voter workload
+evidence/phase2-indexed-read-ext4-candidate.json,"native Linux, five local subprocesses, not Windows Docker quorum",100000,8,128,4518.9,1.157,not captured,5.858,Historical five-voter workload
+evidence/phase2-indexed-read-before-lock-fix.json,"native Linux, five local subprocesses, not Windows Docker replicated",100000,1,128,133.3,6.734,not captured,12.843,Historical five-voter workload
+evidence/phase2-indexed-read-before-lock-fix.json,"native Linux, five local subprocesses, not Windows Docker replicated",100000,8,128,168.8,45.545,not captured,60.915,Historical five-voter workload
+evidence/phase2-indexed-read-before-lock-fix.json,"native Linux, five local subprocesses, not Windows Docker quorum",100000,1,128,2729.4,0.329,not captured,0.785,Historical five-voter workload
+evidence/phase2-indexed-read-before-lock-fix.json,"native Linux, five local subprocesses, not Windows Docker quorum",100000,8,128,4447.6,1.103,not captured,6.953,Historical five-voter workload
+evidence/phase3-blackout/blackout-1797433987460116112.json,durable SQL,100000,8,256,17.7,448.948,not captured,503.918,WSL disk-backed; final Phase III
+evidence/phase3-blackout/blackout-1797433987460116112.json,quorum query,100000,8,256,1740.4,4.27,not captured,13.906,WSL disk-backed; final Phase III
+evidence/phase3-query-current-2.json,pk_1,"[10000, 100000]",1,21,not measured,0.00721,0.009023,0.010826,"In-process only; p99 derived nearest-rank from raw samples, not service latency"
+evidence/phase3-query-current-2.json,unique_1,"[10000, 100000]",1,21,not measured,0.00713,0.007511,0.007521,"In-process only; p99 derived nearest-rank from raw samples, not service latency"
+evidence/phase3-query-current-2.json,selective_5,"[10000, 100000]",1,21,not measured,0.443182,0.542271,0.563463,"In-process only; p99 derived nearest-rank from raw samples, not service latency"
+evidence/phase3-query-current-2.json,dense_10000,"[10000, 100000]",1,21,not measured,22.790137,26.368145,28.984025,"In-process only; p99 derived nearest-rank from raw samples, not service latency"

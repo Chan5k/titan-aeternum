@@ -1,0 +1,21 @@
+    Blocking waiting for file lock on build directory
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan" test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 6.28s
+     Running unittests src/main.rs (target/release/build/titan/6fba7fd326f9a37a/out/titan-6fba7fd326f9a37a)
+
+running 4 tests
+test node::durable::tests::suffix_recovery_and_directory_identity ... ok
+test node::durable::tests::incoming_snapshot_beyond_tail_does_not_allocate_or_fill_a_log_gap ... ok
+test node::durable::tests::stable_vote_cannot_change_or_disappear_within_one_term ... ok
+test node::durable::tests::upgrades_legacy_header_preserves_suffix_and_rejects_bad_snapshot ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.01s
+

@@ -1,0 +1,66 @@
+{
+  "acknowledged_log_positions": 65,
+  "binary_sha256": "04d624e77cd65dcf4e0c75a42a87c87626172afd3dd385702c168730061a4c93",
+  "committed_positions_including_noops": 76,
+  "distinct_retry_positions": 7,
+  "elections": 8,
+  "events": 1654,
+  "final_voters_verified": 3,
+  "forced_exits": {
+    "after_append": 1,
+    "after_apply": 1,
+    "before_append": 1,
+    "before_apply": 1
+  },
+  "group": 50001,
+  "invocations": 72,
+  "local_stage_wal_bytes_max": 316,
+  "local_stage_wal_bytes_min": 244,
+  "negative_controls": [
+    {
+      "control": "forged_ack",
+      "rejected": "event 74: wrong/missing acknowledgment"
+    },
+    {
+      "control": "unmatched_rpc",
+      "rejected": "event 43: unmatched packet"
+    },
+    {
+      "control": "minority_commit",
+      "rejected": "event 233: no observed durable quorum for commit"
+    },
+    {
+      "control": "wrong_crash_boundary",
+      "rejected": "event 413: wrong crash boundary"
+    },
+    {
+      "control": "wrong_recovery_data",
+      "rejected": "event 305: replay disagrees with durable state"
+    }
+  ],
+  "packets_delivered": 553,
+  "packets_undelivered": 17,
+  "peak_pending_proposals": 6,
+  "sigkills": 7,
+  "trace_sha256": "1ffad2e8b33df70d7e13efc7c13c9c180284dcb4e015f90c3d81604fbc3b468c",
+  "trailing_entries_removed": 1,
+  "unacknowledged_or_rejected": 7,
+  "unique_dispositions": {
+    "conflict": 1,
+    "invalid_transfer": 1,
+    "missing": 1,
+    "ok": 57,
+    "overflow": 1
+  },
+  "unique_durable_requests": 61,
+  "values": {
+    "1": 926,
+    "2": 1074
+  },
+  "verified_restarts": 8,
+  "wal_bytes_per_voter": {
+    "1": 33332,
+    "2": 32419,
+    "3": 37708
+  }
+}

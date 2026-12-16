@@ -1,0 +1,21 @@
+   Compiling titan v0.1.0 (/workspace/scratch/101f58923c87/titan-p3-consistency)
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan" test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 8.64s
+     Running unittests src/main.rs (target/release/build/titan/6fba7fd326f9a37a/out/titan-6fba7fd326f9a37a)
+
+running 4 tests
+test node::phase3_consistency::higher_term_invalidates_active_and_queued_batches_even_with_late_ack ... ok
+test node::phase3_consistency::ack_set_is_fresh_per_batch_and_compaction_preserves_the_fence ... ok
+test node::phase3_consistency::restarted_process_may_reuse_context_but_never_an_old_terms_votes ... ok
+test node::phase3_consistency::timed_out_batch_cannot_supply_votes_to_a_later_read ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+

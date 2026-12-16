@@ -1,0 +1,14 @@
+{
+  "sha256": "05fc49bb61c1350c8ba0c1a7a90f226533a756eb0b362e8605bc0d0b4ff50250",
+  "from": 2,
+  "to": 1,
+  "quorum_read": [
+    [
+      20261216
+    ]
+  ],
+  "elapsed_to_quorum_read_seconds": 0.7058377349985676,
+  "rejoined_seconds": 2.447273445999599,
+  "unchanged_siblings": 4,
+  "only_owned_processes_stopped": true
+}

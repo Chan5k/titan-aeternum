@@ -1,0 +1,36 @@
+{"scope": "single engine only", "target_rows": 10000000, "timeout_s": 330, "address_space_limit_kib": 9000000, "fs": "ext2/ext3", "benchmark_binary_sha256": "7246b83f9e0158c46e945895e2948962b5dc6a5c8df8ce1dcc99eb7f8150b101"}
+
+running 1 test
+test scale ... {"ingest_seconds":1.5490303029999999,"milestone_rows":500000,"peak_rss_kib":234116,"scope":"single engine, no Raft"}
+{"ingest_seconds":4.061591001,"milestone_rows":1000000,"peak_rss_kib":444684,"scope":"single engine, no Raft"}
+{"ingest_seconds":7.592354029,"milestone_rows":1500000,"peak_rss_kib":653904,"scope":"single engine, no Raft"}
+{"ingest_seconds":11.950860976,"milestone_rows":2000000,"peak_rss_kib":867084,"scope":"single engine, no Raft"}
+{"ingest_seconds":17.154071951,"milestone_rows":2500000,"peak_rss_kib":1076388,"scope":"single engine, no Raft"}
+{"ingest_seconds":23.398497331,"milestone_rows":3000000,"peak_rss_kib":1293744,"scope":"single engine, no Raft"}
+{"ingest_seconds":30.469145486,"milestone_rows":3500000,"peak_rss_kib":1502804,"scope":"single engine, no Raft"}
+{"ingest_seconds":38.443017654,"milestone_rows":4000000,"peak_rss_kib":1712024,"scope":"single engine, no Raft"}
+{"ingest_seconds":47.528064931,"milestone_rows":4500000,"peak_rss_kib":1921148,"scope":"single engine, no Raft"}
+{"ingest_seconds":57.602956472,"milestone_rows":5000000,"peak_rss_kib":2130784,"scope":"single engine, no Raft"}
+{"ingest_seconds":68.429763094,"milestone_rows":5500000,"peak_rss_kib":2339884,"scope":"single engine, no Raft"}
+{"ingest_seconds":79.853565139,"milestone_rows":6000000,"peak_rss_kib":2549384,"scope":"single engine, no Raft"}
+{"ingest_seconds":92.816424546,"milestone_rows":6500000,"peak_rss_kib":2758400,"scope":"single engine, no Raft"}
+{"ingest_seconds":106.574811859,"milestone_rows":7000000,"peak_rss_kib":2967564,"scope":"single engine, no Raft"}
+{"ingest_seconds":121.841605691,"milestone_rows":7500000,"peak_rss_kib":3163168,"scope":"single engine, no Raft"}
+{"ingest_seconds":138.338161101,"milestone_rows":8000000,"peak_rss_kib":3373516,"scope":"single engine, no Raft"}
+{"ingest_seconds":156.437206059,"milestone_rows":8500000,"peak_rss_kib":3582688,"scope":"single engine, no Raft"}
+{"ingest_seconds":176.52128985,"milestone_rows":9000000,"peak_rss_kib":3796104,"scope":"single engine, no Raft"}
+{"ingest_seconds":196.997107768,"milestone_rows":9500000,"peak_rss_kib":4005520,"scope":"single engine, no Raft"}
+{"ingest_seconds":216.651952979,"milestone_rows":10000000,"peak_rss_kib":4215804,"scope":"single engine, no Raft"}
+
+thread 'scale' (1323) panicked at tests/phase3_scale.rs:61:103:
+called `Result::unwrap()` on an `Err` value: "scan materialization exceeds 192 MiB"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    scale
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 224.48s
+

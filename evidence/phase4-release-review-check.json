@@ -1,0 +1,79 @@
+{
+  "logical_trace_agreement": true,
+  "gateway_at_run_sha256": "000052bbb31bacd6403bdc91302738676f7ea5b6f78b28c67434ba8466c40318",
+  "local_binary_hashes_checked": [
+    "titan-phase4-linux",
+    "titan-phase4-record-bench-linux",
+    "titan-phase4-migrate-linux"
+  ],
+  "migration_witness": "90f635b1667340984e518b50d2a20b43f2b66c96daa3c44a8eabbad8eb56f7e6",
+  "tenant_ledger_digests_checked": 48,
+  "primary": [
+    {
+      "records": 10000,
+      "unique_post_reopen_value_checks": 2248,
+      "wal_bytes": 20992,
+      "write_bytes": 2117632,
+      "update_median_ms": 9.985392,
+      "update_p99_ms": 12.9695
+    },
+    {
+      "records": 100000,
+      "unique_post_reopen_value_checks": 2297,
+      "wal_bytes": 20992,
+      "write_bytes": 2117632,
+      "update_median_ms": 10.027074,
+      "update_p99_ms": 13.051680000000001
+    },
+    {
+      "records": 1000000,
+      "unique_post_reopen_value_checks": 2303,
+      "wal_bytes": 20992,
+      "write_bytes": 2117632,
+      "update_median_ms": 10.008691,
+      "update_p99_ms": 12.077582
+    },
+    {
+      "records": 10000000,
+      "unique_post_reopen_value_checks": 2304,
+      "wal_bytes": 20992,
+      "write_bytes": 2117632,
+      "update_median_ms": 16.987359,
+      "update_p99_ms": 32.259357
+    }
+  ],
+  "repeat": [
+    {
+      "records": 10000,
+      "unique_post_reopen_value_checks": 2248,
+      "wal_bytes": 20992,
+      "write_bytes": 2117632,
+      "update_median_ms": 10.013903,
+      "update_p99_ms": 12.939007
+    },
+    {
+      "records": 100000,
+      "unique_post_reopen_value_checks": 2297,
+      "wal_bytes": 20992,
+      "write_bytes": 2117632,
+      "update_median_ms": 10.016879999999999,
+      "update_p99_ms": 20.134731
+    },
+    {
+      "records": 1000000,
+      "unique_post_reopen_value_checks": 2303,
+      "wal_bytes": 20992,
+      "write_bytes": 2117632,
+      "update_median_ms": 10.019746999999999,
+      "update_p99_ms": 18.94886
+    },
+    {
+      "records": 10000000,
+      "unique_post_reopen_value_checks": 2304,
+      "wal_bytes": 20992,
+      "write_bytes": 2117632,
+      "update_median_ms": 10.009248,
+      "update_p99_ms": 12.586649
+    }
+  ]
+}

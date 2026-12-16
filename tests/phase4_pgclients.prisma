@@ -1,0 +1,17 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("LAB_DSN")
+}
+
+model Inventory {
+  id BigInt @id
+  label String @unique
+  qty BigInt
+
+  @@map("inventory")
+}

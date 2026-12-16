@@ -1,0 +1,459 @@
+{
+  "checker_sha256": "ebd6d4f85da7f068ba0ca2deb739b2cf7e13ba28f0bf9d1368c7093519f474ed",
+  "ledger": {
+    "counterexamples": {
+      "half-ack": {
+        "actions": [
+          "send-prepare-source",
+          "deliver-prepare-src",
+          "send-prepare-destination",
+          "deliver-prepare-dst",
+          "send-commit",
+          "commit-CAS",
+          "resolve-source",
+          "premature-final-receipt"
+        ],
+        "end": {
+          "decision": "commit",
+          "done": true,
+          "dst": 1,
+          "first": "commit",
+          "recovering": false,
+          "sent": 7,
+          "src": 3
+        },
+        "violated": "final receipt exposes partial or resurrected participant"
+      },
+      "ignore-fence": {
+        "actions": [
+          "send-prepare-source",
+          "coordinator-dies",
+          "recover-abort-CAS",
+          "resolve-source",
+          "resolve-destination",
+          "final-receipt",
+          "deliver-prepare-src"
+        ],
+        "end": {
+          "decision": "abort",
+          "done": true,
+          "dst": 2,
+          "first": "abort",
+          "recovering": true,
+          "sent": 1,
+          "src": 1
+        },
+        "violated": "final receipt exposes partial or resurrected participant"
+      },
+      "overwrite-decision": {
+        "actions": [
+          "send-prepare-source",
+          "deliver-prepare-src",
+          "send-prepare-destination",
+          "deliver-prepare-dst",
+          "send-commit",
+          "coordinator-dies",
+          "recover-abort-CAS",
+          "commit-CAS"
+        ],
+        "end": {
+          "decision": "commit",
+          "done": false,
+          "dst": 1,
+          "first": "abort",
+          "recovering": true,
+          "sent": 7,
+          "src": 1
+        },
+        "violated": "durable decision changed"
+      }
+    },
+    "edges": 48,
+    "progress_states": 33,
+    "states": 39
+  },
+  "log_prefix": {
+    "counterexamples": {
+      "ignore-freshness": {
+        "actions": [
+          "append-x:3",
+          "commit-term1",
+          "begin-term2",
+          "vote-request:1",
+          "elect-2-and-append-y"
+        ],
+        "end": {
+          "committed": "x",
+          "compacted": 0,
+          "delayed": 0,
+          "grants": 3,
+          "logs": [
+            "x",
+            "y",
+            "x"
+          ],
+          "promised": 3
+        },
+        "violated": "elected leader omitted a committed prefix"
+      },
+      "ignore-snapshot-tail": {
+        "actions": [
+          "append-x:3",
+          "commit-term1",
+          "compact-1",
+          "begin-term2",
+          "vote-request:1",
+          "elect-2-and-append-y"
+        ],
+        "end": {
+          "committed": "x",
+          "compacted": 1,
+          "delayed": 0,
+          "grants": 3,
+          "logs": [
+            "x",
+            "y",
+            "x"
+          ],
+          "promised": 3
+        },
+        "violated": "elected leader omitted a committed prefix"
+      },
+      "minority-election": {
+        "actions": [
+          "append-x:3",
+          "commit-term1",
+          "begin-term2",
+          "elect-2-and-append-y"
+        ],
+        "end": {
+          "committed": "x",
+          "compacted": 0,
+          "delayed": 0,
+          "grants": 2,
+          "logs": [
+            "x",
+            "y",
+            "x"
+          ],
+          "promised": 2
+        },
+        "violated": "elected leader omitted a committed prefix"
+      },
+      "rollback-install": {
+        "actions": [
+          "append-x:2",
+          "commit-term1",
+          "compact-1",
+          "stage-snapshot:3",
+          "begin-term2",
+          "vote-request:1",
+          "elect-2-and-append-y",
+          "replicate-term2:3",
+          "commit-term2",
+          "deliver-snapshot:3"
+        ],
+        "end": {
+          "committed": "xy",
+          "compacted": 5,
+          "delayed": 0,
+          "grants": 3,
+          "logs": [
+            "x",
+            "xy",
+            "x"
+          ],
+          "promised": 7
+        },
+        "violated": "lost a quorum of durable committed prefixes"
+      }
+    },
+    "edges": 376,
+    "progress_states": 96,
+    "states": 221
+  },
+  "migration": {
+    "counterexamples": {
+      "skip-epoch": {
+        "actions": [
+          "capture-source",
+          "copy-complete",
+          "gate-verify-and-send",
+          "mover-dies-with-packet",
+          "gate-transfer",
+          "publish"
+        ],
+        "end": {
+          "active": 0,
+          "checked_epoch": 0,
+          "epoch": 1,
+          "expected": 1,
+          "image": 0,
+          "moved": true,
+          "phase": "end"
+        },
+        "violated": "cutover discarded an acknowledged transfer"
+      },
+      "skip-revalidation": {
+        "actions": [
+          "capture-source",
+          "copy-complete",
+          "gate-transfer",
+          "gate-verify-and-send",
+          "publish"
+        ],
+        "end": {
+          "active": 0,
+          "checked_epoch": 1,
+          "epoch": 1,
+          "expected": 1,
+          "image": 0,
+          "moved": true,
+          "phase": "end"
+        },
+        "violated": "cutover discarded an acknowledged transfer"
+      }
+    },
+    "edges": 20,
+    "progress_states": 13,
+    "states": 18
+  },
+  "quorum_algebra": {
+    "available_joint_masks": 10,
+    "disjoint_witnesses": {
+      "either-majority": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "skip-joint": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    "pairs": {
+      "either-majority": {
+        "disjoint": 22,
+        "pairs": 484
+      },
+      "joint-joint": {
+        "disjoint": 0,
+        "pairs": 100
+      },
+      "new-joint": {
+        "disjoint": 0,
+        "pairs": 160
+      },
+      "old-joint": {
+        "disjoint": 0,
+        "pairs": 160
+      },
+      "skip-joint": {
+        "disjoint": 11,
+        "pairs": 256
+      }
+    },
+    "total_availability_masks": 32
+  },
+  "read_barrier": {
+    "counterexamples": {
+      "count-duplicate": {
+        "actions": [
+          "vote-new-term:2",
+          "vote-new-term:3",
+          "vote-new-term:4",
+          "commit-new-value",
+          "apply-fence",
+          "invoke-read",
+          "probe-ack:5",
+          "deliver-fresh:5",
+          "deliver-fresh:5",
+          "serve-old-leader-value"
+        ],
+        "end": {
+          "applied": true,
+          "counted": 2,
+          "counted_rejection": false,
+          "higher": 7,
+          "network": 8,
+          "newer_write": true,
+          "returned": true,
+          "started": 1,
+          "voters": 8
+        },
+        "violated": "returned an old value after a newer write had already committed"
+      },
+      "count-negative": {
+        "actions": [
+          "apply-fence",
+          "invoke-read",
+          "deliver-negative:2",
+          "deliver-negative:3",
+          "serve-old-leader-value"
+        ],
+        "end": {
+          "applied": true,
+          "counted": 2,
+          "counted_rejection": true,
+          "higher": 0,
+          "network": 0,
+          "newer_write": false,
+          "returned": true,
+          "started": 0,
+          "voters": 3
+        },
+        "violated": "quorum certificate includes a rejected probe"
+      },
+      "count-prior-context": {
+        "actions": [
+          "vote-new-term:2",
+          "vote-new-term:3",
+          "vote-new-term:4",
+          "commit-new-value",
+          "apply-fence",
+          "invoke-read",
+          "deliver-prior-context:2",
+          "deliver-prior-context:3",
+          "serve-old-leader-value"
+        ],
+        "end": {
+          "applied": true,
+          "counted": 2,
+          "counted_rejection": false,
+          "higher": 7,
+          "network": 0,
+          "newer_write": true,
+          "returned": true,
+          "started": 1,
+          "voters": 3
+        },
+        "violated": "returned an old value after a newer write had already committed"
+      },
+      "count-prior-term": {
+        "actions": [
+          "vote-new-term:2",
+          "vote-new-term:3",
+          "vote-new-term:4",
+          "commit-new-value",
+          "apply-fence",
+          "invoke-read",
+          "deliver-prior-term:2",
+          "deliver-prior-term:3",
+          "serve-old-leader-value"
+        ],
+        "end": {
+          "applied": true,
+          "counted": 2,
+          "counted_rejection": false,
+          "higher": 7,
+          "network": 0,
+          "newer_write": true,
+          "returned": true,
+          "started": 1,
+          "voters": 3
+        },
+        "violated": "returned an old value after a newer write had already committed"
+      },
+      "skip-apply": {
+        "actions": [
+          "invoke-read",
+          "probe-ack:2",
+          "deliver-fresh:2",
+          "probe-ack:3",
+          "deliver-fresh:3",
+          "serve-old-leader-value"
+        ],
+        "end": {
+          "applied": false,
+          "counted": 2,
+          "counted_rejection": false,
+          "higher": 0,
+          "network": 3,
+          "newer_write": false,
+          "returned": true,
+          "started": 0,
+          "voters": 3
+        },
+        "violated": "returned before applying the captured fence"
+      }
+    },
+    "edges": 13150,
+    "overlap_accepted": 120,
+    "progress_states": 1584,
+    "states": 3612,
+    "takeover_before_invocation": 42
+  },
+  "trace_projection": {
+    "binary": "sha256:dcfc2845472ba94868f9d7aebf250a5032f997d9b91a4cd9fc5e3555b7c11017",
+    "cuts": [
+      {
+        "decision": "abort",
+        "physical": [
+          0,
+          0
+        ],
+        "stage": "intent",
+        "ticket": 1
+      },
+      {
+        "decision": "abort",
+        "physical": [
+          1,
+          0
+        ],
+        "stage": "prepared1",
+        "ticket": 2
+      },
+      {
+        "decision": "abort",
+        "physical": [
+          1,
+          1
+        ],
+        "stage": "prepared2",
+        "ticket": 3
+      },
+      {
+        "decision": "commit",
+        "physical": [
+          1,
+          1
+        ],
+        "stage": "decision",
+        "ticket": 4
+      },
+      {
+        "decision": "commit",
+        "physical": [
+          3,
+          1
+        ],
+        "stage": "applied1",
+        "ticket": 5
+      },
+      {
+        "decision": "commit",
+        "physical": [
+          3,
+          3
+        ],
+        "stage": "applied2",
+        "ticket": 6
+      }
+    ],
+    "receipts_rechecked_per_restart": 6,
+    "sha256": "c56b2764366ca44d1505c9e709b357c5f8657d3812e3fcc156428147ec6419e9",
+    "source": "phase2-shards-ext4.jsonl"
+  }
+}

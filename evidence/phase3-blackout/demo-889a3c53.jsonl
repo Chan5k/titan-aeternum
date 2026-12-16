@@ -1,0 +1,45 @@
+{"event": "leader", "node": 5, "ledger_table": "ledger_889a3c53", "accounts_table": "accounts_889a3c53"}
+{"event": "bulk-load", "records": 1000, "seconds": 0.005, "records_per_second": 193063.3}
+{"event": "indexed-plan", "plan": {"affected": 0, "columns": [], "plan": [{"actual_rows": 1, "detail": "1 fields", "elapsed_us": 0, "estimated_cost": 1, "estimated_rows": 1, "id": 0, "operator": "Project", "parent": null}, {"actual_rows": 1, "detail": "ledger_889a3c53 | 2 of 3 fields | filter pushed", "elapsed_us": 3, "estimated_cost": 10, "estimated_rows": 1, "id": 1, "operator": "Primary Key Index Scan", "parent": 0}], "rows": []}}
+{"event": "balance-before", "total": 200000}
+{"event": "durable-ack", "id": 16, "value": 1112}
+{"event": "durable-ack", "id": 0, "value": 1000}
+{"event": "durable-ack", "id": 17, "value": 1119}
+{"event": "durable-ack", "id": 1, "value": 1007}
+{"event": "leader-failover", "old": 5, "new": 2, "seconds": 0.624}
+{"event": "durable-ack", "id": 18, "value": 1126}
+{"event": "durable-ack", "id": 2, "value": 1014}
+{"event": "durable-ack", "id": 19, "value": 1133}
+{"event": "durable-ack", "id": 3, "value": 1021}
+{"event": "durable-ack", "id": 20, "value": 1140}
+{"event": "durable-ack", "id": 4, "value": 1028}
+{"event": "durable-ack", "id": 21, "value": 1147}
+{"event": "durable-ack", "id": 5, "value": 1035}
+{"event": "durable-ack", "id": 22, "value": 1154}
+{"event": "durable-ack", "id": 6, "value": 1042}
+{"event": "durable-ack", "id": 23, "value": 1161}
+{"event": "durable-ack", "id": 7, "value": 1049}
+{"event": "durable-ack", "id": 24, "value": 1168}
+{"event": "durable-ack", "id": 8, "value": 1056}
+{"event": "durable-ack", "id": 25, "value": 1175}
+{"event": "durable-ack", "id": 9, "value": 1063}
+{"event": "durable-ack", "id": 26, "value": 1182}
+{"event": "durable-ack", "id": 10, "value": 1070}
+{"event": "durable-ack", "id": 27, "value": 1189}
+{"event": "durable-ack", "id": 11, "value": 1077}
+{"event": "durable-ack", "id": 28, "value": 1196}
+{"event": "durable-ack", "id": 12, "value": 1084}
+{"event": "durable-ack", "id": 29, "value": 1203}
+{"event": "durable-ack", "id": 13, "value": 1091}
+{"event": "durable-ack", "id": 30, "value": 1210}
+{"event": "durable-ack", "id": 14, "value": 1098}
+{"event": "durable-ack", "id": 31, "value": 1217}
+{"event": "durable-ack", "id": 15, "value": 1105}
+{"event": "concurrent-write-latency", "count": 32, "p50_ms": 1.6, "p99_ms": 459.45}
+{"event": "durable-ack", "id": 8000001, "value": 31415}
+{"event": "minority-refused", "minority": [2, 1], "majority": [3, 4, 5], "leader": 3, "reason": "TIMEOUT"}
+{"event": "replicas-converged", "data_sha256": "d4be0efa4730141d89ab5526fd9f88ed1edf1aeff40327ccef9433679b5b370e"}
+{"event": "crash-during-transaction", "tx": "crash-889a3c53"}
+{"event": "verified-full-ledger-after-restart", "rows": 1000}
+{"event": "recovery", "replica_indices": {"1": [85, 85], "2": [85, 85], "3": [85, 85], "4": [85, 85], "5": [85, 85]}, "verified_acknowledgements": 33, "seconds": 0.507}
+{"event": "pass", "total_balance": 200000, "elapsed_s": 5.446, "records": 1000}

@@ -1,0 +1,36 @@
+.ae-inline,.ae-note,.ae-experiment{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.ae-heading{padding:1px 3px}
+.ae-heading>svg{color:var(--accent)}
+.ae-heading strong{font-size:13px}
+.ae-tools{align-items:start}
+.ae-experiment{padding:var(--pad);justify-content:space-between}
+.ae-experiment>div{flex:1 1 198px}
+.ae-experiment p{margin-top:3px}
+.ae-experiment .button{min-width:114px}
+.ae-experiment+.ae-experiment,.ae form,.ae-note,.ae-result,.ae-result details{border-top:1px solid var(--line2)}
+.ae-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.ae-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ae-field>span{display:flex;justify-content:space-between;align-items:baseline;color:var(--dim);font-size:11.5px}
+.ae-field small{font:10.5px var(--mono)}
+.ae .ae-field input,.ae-field textarea{width:100%;padding:6px 9px;border-radius:4px;border:1px solid var(--line);background:var(--base);color:var(--fg);font:12px/1.5 var(--mono)}
+.ae-field textarea{resize:vertical;min-height:44px;max-height:28vh}
+.ae-field textarea::placeholder{color:var(--dim)}
+.ae-field [aria-invalid=true]{border-color:var(--bad)}
+.ae-note{padding:8px var(--pad);overflow-wrap:anywhere;background:var(--side)}
+.ae-result>.ae-note:first-child,.ae-result>div>.ae-note:first-child{border-top:0}
+.ae-value{white-space:pre-wrap;overflow-wrap:anywhere}
+.ae td .ae-value{display:block;max-width:38ch;min-width:7ch}
+.ae-result .table-window{max-height:34vh}
+.ae-result summary{cursor:pointer;color:var(--dim);padding:7px var(--pad);font-size:11.5px}
+.ae-result summary:hover{color:var(--light);background:var(--hover)}
+.ae pre{margin:0;padding:10px var(--pad);background:var(--base);font:11.5px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;max-height:52vh;overflow:auto}
+.ae-result pre{max-height:30vh}
+.ae .tabs{row-gap:0}
+.ae .tabs button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
+.ae .tabs button:hover{color:var(--light)}
+@container(max-width:420px){
+ .ae .table-window :is(th,td){font-size:11px;padding-inline:6px}
+ .ae-field>span{font-size:11px}
+ .ae-heading{gap:6px}
+ .ae-tools .ae-inline .fine{flex-basis:100%}
+}

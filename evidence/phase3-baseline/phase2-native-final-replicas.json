@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "commit_index": 544,
+    "applied_index": 544,
+    "snapshot_index": 10,
+    "image_hash": "a2fbe1b7a5a5f46783c364896e9874b734facc73d70e61bda8f0f7a904f3d0af"
+  },
+  {
+    "id": 2,
+    "commit_index": 544,
+    "applied_index": 544,
+    "snapshot_index": 0,
+    "image_hash": "a2fbe1b7a5a5f46783c364896e9874b734facc73d70e61bda8f0f7a904f3d0af"
+  },
+  {
+    "id": 3,
+    "commit_index": 544,
+    "applied_index": 544,
+    "snapshot_index": 0,
+    "image_hash": "a2fbe1b7a5a5f46783c364896e9874b734facc73d70e61bda8f0f7a904f3d0af"
+  },
+  {
+    "id": 4,
+    "commit_index": 544,
+    "applied_index": 544,
+    "snapshot_index": 0,
+    "image_hash": "a2fbe1b7a5a5f46783c364896e9874b734facc73d70e61bda8f0f7a904f3d0af"
+  },
+  {
+    "id": 5,
+    "commit_index": 544,
+    "applied_index": 544,
+    "snapshot_index": 10,
+    "image_hash": "a2fbe1b7a5a5f46783c364896e9874b734facc73d70e61bda8f0f7a904f3d0af"
+  }
+]

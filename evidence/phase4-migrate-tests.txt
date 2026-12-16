@@ -1,0 +1,10 @@
+   Compiling titan v0.1.0 (<isolated-build>)
+    Finished `release` profile [optimized] target(s) in 1.75s
+     Running unittests examples/phase4_migrate.rs (target/release/build/titan/d5482551c26b91f2/out/phase4_migrate-d5482551c26b91f2)
+
+running 2 tests
+test tests::rejects_missing_or_nonkey_schema_before_allocating_destination ... ok
+test tests::migrates_signed_keys_null_fields_and_paged_data_without_overwrite ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

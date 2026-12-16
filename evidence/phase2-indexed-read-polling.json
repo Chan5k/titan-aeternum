@@ -1,0 +1,169 @@
+{
+  "runtime": "native Linux, five local subprocesses, not Windows Docker",
+  "table": "ledger_e2ef45f6",
+  "records": 100000,
+  "demo_journal": "demo-e2ef45f6.jsonl",
+  "snapshot_proof": "phase2-snapshot-native-4d5c86f1.jsonl",
+  "runs": [
+    {
+      "mode": "replicated",
+      "workers": 1,
+      "operations": 128,
+      "seconds": 0.1208,
+      "leader": 1,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 234,
+          "p50_us": 443,
+          "p99_us": 1136,
+          "total_ns": 140324403,
+          "window": 234
+        },
+        "journal_persist": {
+          "calls": 467,
+          "p50_us": 6,
+          "p99_us": 47,
+          "total_ns": 3967844,
+          "window": 467
+        },
+        "quorum_query_execution": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        },
+        "quorum_round": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        }
+      },
+      "ops_per_second": 1059.6,
+      "p50_ms": 0.85,
+      "p99_ms": 2.665
+    },
+    {
+      "mode": "replicated",
+      "workers": 8,
+      "operations": 128,
+      "seconds": 0.0634,
+      "leader": 1,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 362,
+          "p50_us": 352,
+          "p99_us": 1054,
+          "total_ns": 179565139,
+          "window": 362
+        },
+        "journal_persist": {
+          "calls": 678,
+          "p50_us": 5,
+          "p99_us": 63,
+          "total_ns": 5905275,
+          "window": 678
+        },
+        "quorum_query_execution": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        },
+        "quorum_round": {
+          "calls": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "total_ns": 0,
+          "window": 0
+        }
+      },
+      "ops_per_second": 2018.8,
+      "p50_ms": 3.523,
+      "p99_ms": 6.109
+    },
+    {
+      "mode": "quorum",
+      "workers": 1,
+      "operations": 128,
+      "seconds": 0.5118,
+      "leader": 1,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 362,
+          "p50_us": 352,
+          "p99_us": 1054,
+          "total_ns": 179565139,
+          "window": 362
+        },
+        "journal_persist": {
+          "calls": 678,
+          "p50_us": 5,
+          "p99_us": 63,
+          "total_ns": 5905275,
+          "window": 678
+        },
+        "quorum_query_execution": {
+          "calls": 128,
+          "p50_us": 27,
+          "p99_us": 107,
+          "total_ns": 3845580,
+          "window": 128
+        },
+        "quorum_round": {
+          "calls": 128,
+          "p50_us": 249,
+          "p99_us": 805,
+          "total_ns": 35212643,
+          "window": 128
+        }
+      },
+      "ops_per_second": 250.1,
+      "p50_ms": 3.735,
+      "p99_ms": 5.209
+    },
+    {
+      "mode": "quorum",
+      "workers": 8,
+      "operations": 128,
+      "seconds": 0.0641,
+      "leader": 1,
+      "leader_rolling_timing_after_run": {
+        "engine_apply": {
+          "calls": 362,
+          "p50_us": 352,
+          "p99_us": 1054,
+          "total_ns": 179565139,
+          "window": 362
+        },
+        "journal_persist": {
+          "calls": 678,
+          "p50_us": 5,
+          "p99_us": 63,
+          "total_ns": 5905275,
+          "window": 678
+        },
+        "quorum_query_execution": {
+          "calls": 256,
+          "p50_us": 22,
+          "p99_us": 79,
+          "total_ns": 5514743,
+          "window": 256
+        },
+        "quorum_round": {
+          "calls": 144,
+          "p50_us": 247,
+          "p99_us": 805,
+          "total_ns": 39216598,
+          "window": 144
+        }
+      },
+      "ops_per_second": 1997.2,
+      "p50_ms": 3.922,
+      "p99_ms": 5.351
+    }
+  ]
+}

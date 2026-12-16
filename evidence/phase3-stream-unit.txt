@@ -1,0 +1,8 @@
+test_digest (__main__.Contract.test_digest) ... ok
+test_strict_keys (__main__.Contract.test_strict_keys) ... ok
+test_windows (__main__.Contract.test_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

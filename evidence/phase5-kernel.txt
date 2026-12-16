@@ -1,0 +1,64 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+5dacbade0afe80502a8c3c9ae53f78177b6261331c7624a04e675ac5ef1d8aa2  src/phase5_kernel.rs
+f8aa32359d84c45f95bbb00485d8fc58db82daf0102fec6fd111bad545e12d36  tests/phase5-kernel.rs
+   Compiling titan v0.1.0 (/workspace/scratch/101f58923c87/titan-p5-kernel)
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 1.79s
+     Running tests/phase5-kernel.rs (target/debug/build/titan/c7d19fdbe1b8d65e/out/phase5_kernel-c7d19fdbe1b8d65e)
+
+running 9 tests
+test demo_rejects_bad_counts_bad_reads_and_arithmetic_overflow ... ok
+test independent_reservation_model_matches_20k_mixed_decisions ... ok
+test queued_and_in_callback_cancellation_and_deadline_exhaustion ... ok
+test real_record_store_snapshot_reads_are_stepped_during_sibling_work ... ok
+test rejects_bad_limits_context_and_overflow_before_reserving ... ok
+test rejects_each_individual_cap_without_drift_and_backs_off_bulk ... ok
+test reservation_returns_on_yield_and_every_terminal_path ... ok
+test short_reads_finish_inside_shared_workload_with_exact_principal_order ... ok
+test sustained_noise_cannot_starve_other_owners_or_siblings ... ok
+
+successes:
+
+---- independent_reservation_model_matches_20k_mixed_decisions stdout ----
+accounting: decisions=20000 accepted=4524 refused=2990 cancelled=2102
+
+---- real_record_store_snapshot_reads_are_stepped_during_sibling_work stdout ----
+record_store: reads=256 sum=423040 total_work=512 max_turn_gap=5 wall_ns=311341
+
+---- reservation_returns_on_yield_and_every_terminal_path stdout ----
+
+thread 'reservation_returns_on_yield_and_every_terminal_path' (713) panicked at tests/phase5-kernel.rs:229:29:
+intentional unwind
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- sustained_noise_cannot_starve_other_owners_or_siblings stdout ----
+starvation: noise=4089 quiet=4088 cold=512 maximum_intervening=15 checksum=5785088
+
+
+successes:
+    demo_rejects_bad_counts_bad_reads_and_arithmetic_overflow
+    independent_reservation_model_matches_20k_mixed_decisions
+    queued_and_in_callback_cancellation_and_deadline_exhaustion
+    real_record_store_snapshot_reads_are_stepped_during_sibling_work
+    rejects_bad_limits_context_and_overflow_before_reserving
+    rejects_each_individual_cap_without_drift_and_backs_off_bulk
+    reservation_returns_on_yield_and_every_terminal_path
+    short_reads_finish_inside_shared_workload_with_exact_principal_order
+    sustained_noise_cannot_starve_other_owners_or_siblings
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+

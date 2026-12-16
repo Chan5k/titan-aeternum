@@ -1,0 +1,31 @@
+{
+  "scope": "Read-only existing Phase IV console routes: readiness executes SELECT 1 using quorum; overview returns retained evidence and point helper presence, not a new job or paper result.",
+  "endpoints": [
+    "http://127.0.0.1:3093/readyz",
+    "http://127.0.0.1:3093/leviathan-api/overview"
+  ],
+  "readiness": {
+    "ready": true,
+    "observed_at": 1797437011182,
+    "online": 5,
+    "configured": 5
+  },
+  "overview": {
+    "ok": true,
+    "record_available": true,
+    "job_ids": [
+      "benchmark",
+      "migration",
+      "qualification"
+    ],
+    "report_ids": [
+      "storage",
+      "compatibility",
+      "migration",
+      "tenants",
+      "qualification"
+    ],
+    "prior_migrated_rows": 1025,
+    "prior_qualification": 5
+  }
+}

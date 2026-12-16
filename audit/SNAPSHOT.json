@@ -1,0 +1,8 @@
+{
+  "base_git_commit": "179bc09847bc33faa41586215c0e18e74aa02a00",
+  "method": "Working-tree byte snapshot of tracked and allowed untracked project files; no .git history or deployment binary.",
+  "requirements_rows": 3234,
+  "source_files": 623,
+  "phase1_retained_files": 26,
+  "phase5_specification_sha256": "0a668bedcf7a9a05998f86d6ce1e2c4c71f70411ab8817d135463388a142fd5f"
+}

@@ -1,0 +1,12 @@
+test_commit_racing_recovery_abort_may_go_either_way (__main__.BoundedChecks.test_commit_racing_recovery_abort_may_go_either_way) ... ok
+test_duplicates_in_input_are_ambiguous (__main__.BoundedChecks.test_duplicates_in_input_are_ambiguous) ... ok
+test_false_prefixes (__main__.BoundedChecks.test_false_prefixes) ... ok
+test_joint_intersection_requires_both_majorities (__main__.BoundedChecks.test_joint_intersection_requires_both_majorities) ... ok
+test_positive_projection (__main__.BoundedChecks.test_positive_projection) ... ok
+test_progress_checker_rejects_deadlock_and_avoidable_cycle (__main__.BoundedChecks.test_progress_checker_rejects_deadlock_and_avoidable_cycle) ... ok
+test_shortest_counterexamples_replay (__main__.BoundedChecks.test_shortest_counterexamples_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.347s
+
+OK

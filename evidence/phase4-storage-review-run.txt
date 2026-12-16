@@ -1,0 +1,65 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Python 3.12.16
+5fa7006dcd626ae82b4d8be17eeec08387aa5dafe53249e24e77251d9c58e1b8  src/phase4_storage.rs
+94bb6351e59c312c2e637c307bd65e5e8a13f5cd26559bea0b14b17ba109bdbb  src/storage.rs
+7366bcc675ee4cef09b4842499a0852fab3b1ce0b06ea38f022b398af441dda4  src/storage/images.rs
+2ed53cd76fd44dd900c1e653adc374db65108bd1060ce8366d7581bc5cf2dea7  src/storage/index.rs
+a45a39b06467a273911ddcd3a9bac1682aa4375f0550514e825d69941d8decc4  src/storage/pages.rs
+c762262d7a2347a5fbff9973ff527e812a4750661c759b5551a97bb583b1d49a  src/storage/wal.rs
+00b4c69c1ea6f2d86fb40cc4dedf271abf6b2a62e803baca19d96ab2975efb74  tests/phase4_storage_audit.rs
+460cf8f43a0a912903f1d48c9483e5ee9dcd95343dcf6fabb72c4024c2d76bd5  tests/phase4_storage_audit_replay.py
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/phase4_storage_audit.rs (target/debug/build/titan/dae97777110380ec/out/phase4_storage_audit-dae97777110380ec)
+
+running 10 tests
+test all_two_client_api_schedules ... exhaustive API schedules=140 observed_conflicts=136
+ok
+test every_wal_prefix_and_corruption ... LIMIT: coherent stale image accepted at 2; external ACK watermark=3 detects rollback
+frame=104 bytes: all shorter prefixes rejected for acknowledged frame and safely retried for unacknowledged frame; one bit flipped separately in every frame byte
+ok
+test failed_checkpoint_fences_until_recovery ... ok
+test kill_after_acknowledgment ... writer killed after ACK seq=3; pending invisible; reopen + four reads 427.298µs (single observation)
+ok
+test legal_limits_and_rejected_operations_are_atomic ... ok
+test negative_controls_and_aba ... trace witness: 1407 bytes sha256=fc57a8ee39ddc217037f279331de5c1d80b8a0467aaa1a312c7e58c0b5d67555
+wrong reference LatestRead detected at step 6 slot 0 Get(0): reference Read(Some([])) vs observed Read(None)
+wrong reference IgnoreReads detected at step 14 slot 0 Commit: reference Epoch(4) vs observed Conflict
+wrong reference IgnoreBlindWrites detected at step 12 slot 2 Commit: reference Epoch(4) vs observed Conflict
+wrong reference IgnoreDeletes detected at step 12 slot 2 Commit: reference Epoch(4) vs observed Conflict
+wrong reference LoseReopen detected at step 26 slot 0 Begin: reference Epoch(3) vs observed Epoch(4)
+wrong reference Duplicate detected at step 5 slot 1 Commit: reference Epoch(3) vs observed Epoch(2)
+wrong reference LoseOwnWrites detected at step 4 slot 1 Get(0): reference Read(None) vs observed Read(Some([]))
+ok
+test pinned_history_budget_and_retirement ... ok
+test randomized_multiversion_history ... 8 seeds operations=17174 staged_put_delete=4235 observed_conflicts=686
+trace model: 855136 bytes sha256=cecad643588f7fe05951b459639098bc0d1c7406963a176f7266c81dd7c81f61
+ok
+test synchronized_ring_transfers ... ring 48 waves x 4 clients: 96 commits, 96 conflicts; 96 bad histories rejected
+trace ring: 23048 bytes sha256=095fb5e5220835176387969d5ac71b13bea57fbc6ac645f80de502d9515136bd
+ok
+test write_limits_produce_real_io_errors ... wal file limit: no ACK, WAL bytes=512, recovered new state=false
+fence file limit: no ACK, WAL bytes=104, recovered new state=true
+ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+
+map replay: {'read_only': 1461, 'reads': 4730, 'commits': 886, 'conflicts': 686, 'checkpoints': 121, 'reopens': 32, 'events': 17174}
+ring replay: 48 waves verified
+detected altered observation: step 1 in slot 0: {'Get': 0}: expected {'Read': None}, observed {'Read': []}
+detected altered observation: wave 47

@@ -1,0 +1,1 @@
+Native Linux verification: 9 visible CPUs, approximately 9.7 GiB RAM and an ext4 workspace backed by /dev/vdb (approximately 20 GiB). No Docker inside this runner. Loopback-only test processes. Every named database is synthetic. Baseline Windows Docker and native Linux measurements are not an apples-to-apples hardware comparison.

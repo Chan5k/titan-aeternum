@@ -1,0 +1,2 @@
+   Compiling titan v0.1.0 (<isolated-build>)
+    Finished `release` profile [optimized] target(s) in 13.50s

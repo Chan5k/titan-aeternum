@@ -1,0 +1,65 @@
+TITAN Phase IV embedded point API: isolated Linux release test. Test dirs use TMPDIR.
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+5fa7006dcd626ae82b4d8be17eeec08387aa5dafe53249e24e77251d9c58e1b8  src/phase4_storage.rs
+bea479c1c4b2447e37aef0355e2baf8f00c065dc856b4168fbc3c2946c1dce63  tests/phase4_storage.rs
+94bb6351e59c312c2e637c307bd65e5e8a13f5cd26559bea0b14b17ba109bdbb  src/storage.rs
+2ed53cd76fd44dd900c1e653adc374db65108bd1060ce8366d7581bc5cf2dea7  src/storage/index.rs
+a45a39b06467a273911ddcd3a9bac1682aa4375f0550514e825d69941d8decc4  src/storage/pages.rs
+c762262d7a2347a5fbff9973ff527e812a4750661c759b5551a97bb583b1d49a  src/storage/wal.rs
+a8d1e6c8276993716fa552a63c0e2f4a0b2130f4c35e820df1ebb7f57a6b27a3  Cargo.lock
+rustfmt --edition 2021 --check src/phase4_storage.rs tests/phase4_storage.rs
+cargo test --release --locked --test phase4_storage --test phase2_storage -- --test-threads=1 --nocapture
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+   Compiling titan v0.1.0 (/workspace/scratch/101f58923c87/titan-p4-records)
+    Finished `release` profile [optimized] target(s) in 2.73s
+     Running tests/phase2_storage.rs (target/release/build/titan/dbd2910196ee5400/out/phase2_storage-dbd2910196ee5400)
+
+running 11 tests
+test aliased_receipts_cannot_return_an_unrelated_success_on_retry ... ok
+test equal_index_divergence_and_valid_digest_malformed_body_rejected ... ok
+test head_cannot_disappear_in_a_nonempty_commit_epoch ... ok
+test immutable_snapshot_isolation_conflict_and_recovery ... ok
+test large_image_savepoints_reclaim_blocks_and_validate_contents ... ok
+test legacy_large_image_recovers_and_migrates_on_first_write ... ok
+test missing_receipt_stops_recovery_before_replay ... ok
+test read_only_path_excludes_writes_private_data_and_tagged_reads ... ok
+test retry_bytes_cannot_be_substituted_and_legacy_receipts_recover ... ok
+test snapshot_transfers_private_branches_savepoints_and_exact_receipts ... ok
+test torn_snapshot_installation_reopens_at_exactly_one_complete_state ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/phase4_storage.rs (target/release/build/titan/4cc88a113cea138a/out/phase4_storage-4cc88a113cea138a)
+
+running 9 tests
+test aba_and_blind_delete_conflict_before_unpinning_last_reader ... ok
+test acknowledged_batch_survives_exit_without_destructors ... 
+running 1 test
+ok
+test concurrent_disjoint_writes_commit_but_write_skew_aborts ... ok
+test history_pressure_rejects_all_writes_before_wal_and_preserves_reader ... ok
+test maximum_key_and_spanning_value_survive_recovery ... ok
+test physical_wal_growth_for_one_row_does_not_scale_with_database_size ... physical WAL growth only: rows=10000 key_bytes=8 value_bytes=8 wal_delta=82
+physical WAL growth only: rows=100000 key_bytes=8 value_bytes=8 wal_delta=82
+ok
+test raw_store_does_not_get_silently_adopted ... ok
+test rejected_budget_overflow_does_not_replace_unrelated_staged_changes ... ok
+test save_first_predecessor_per_active_interval_even_across_checkpoint ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+

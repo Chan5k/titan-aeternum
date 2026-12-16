@@ -1,0 +1,1304 @@
+# TITAN PHASE V — PROJECT AETERNUM
+
+## Verified database operating systems, autonomous infrastructure and advanced computer science research
+
+# 0. SUPREME OBJECTIVE
+
+Transform TITAN into an advanced database operating system: a unified computational infrastructure platform capable of managing persistent state, distributed execution, temporal information, transactional computation, resource scheduling and autonomous optimization.
+
+All previous requirements from TITAN, OMEGA, MONOLITH and LEVIATHAN remain in force.
+
+You are not permitted to achieve apparent sophistication through superficial implementations.
+
+Your objective is to advance the actual architectural capabilities of TITAN.
+
+Operate as a research-oriented engineering organization.
+
+Use the strongest genuinely available reasoning models and up to twelve concurrent specialized subagents, with additional independent verification waves.
+
+Every significant claim must be supported by executable evidence.
+
+Preserve a functioning system throughout development.
+
+---
+
+# 1. ARCHITECTURAL DEBT ELIMINATION
+
+Before introducing new research features, perform another complete independent architecture audit.
+
+Identify:
+
+- Global locks.
+- Unbounded memory growth.
+- Full-database serialization.
+- Hidden sequential execution paths.
+- Excessive copying.
+- Redundant persistence.
+- Incorrect durability assumptions.
+- Unnecessary consensus operations.
+- Cross-shard transaction bottlenecks.
+- Lock-ordering defects.
+- Inefficient network round trips.
+- Unsafe recovery boundaries.
+- Unnecessary frontend-backend coupling.
+
+Build a dependency graph of architectural bottlenecks.
+
+Assign engineering priority based on measured impact, correctness risk and dependency relationships.
+
+Do not implement experimental features on top of unresolved fundamental correctness defects.
+
+Where an architectural replacement is necessary, introduce a migration strategy and preserve independently verified functionality.
+
+---
+
+# 2. TITAN KERNEL — DATABASE OPERATING SYSTEM
+
+Develop a genuine database kernel that manages shared computational resources across all database subsystems.
+
+Implement:
+
+- Cooperative task scheduling.
+- Priority-based execution.
+- Work-stealing schedulers.
+- Resource reservations.
+- Admission control.
+- CPU accounting.
+- Memory accounting.
+- I/O accounting.
+- Query execution budgets.
+- Task cancellation.
+- Deadline-aware scheduling.
+- Tenant-level fairness.
+- Background maintenance scheduling.
+- Resource-pressure monitoring.
+
+Treat every SQL query, stream operator, graph traversal, transaction and background maintenance operation as a managed computational workload.
+
+Implement explicit execution contexts containing:
+
+- Security identity.
+- Transaction identity.
+- Memory budget.
+- CPU budget.
+- I/O budget.
+- Deadline.
+- Cancellation state.
+- Distributed tracing context.
+
+Prevent expensive workloads from monopolizing the entire database process.
+
+Demonstrate interactive transactional workloads remaining responsive while large analytical queries and background maintenance consume available resources.
+
+Measure scheduling fairness and starvation behavior.
+
+---
+
+# 3. DISAGGREGATED STORAGE ARCHITECTURE
+
+Develop an experimental architecture separating durable storage from compute execution.
+
+Support independently scalable:
+
+- SQL compute workers.
+- Transaction coordinators.
+- Metadata services.
+- Storage nodes.
+- Analytical workers.
+- Stream-processing workers.
+
+Implement:
+
+- Versioned storage objects.
+- Page-level remote retrieval.
+- Persistent storage manifests.
+- Storage ownership fencing.
+- Local read caches.
+- Distributed cache coherence where required.
+- Storage prefetching.
+- Read-through caching.
+- Snapshot-aware storage access.
+- Durable metadata publication.
+- Compute-worker recovery.
+- Storage-worker recovery.
+
+Investigate object-storage-compatible cold storage.
+
+Where practical, support an isolated local S3-compatible service as a storage tier.
+
+Existing object storage software may store TITAN-generated objects, but must not replace TITAN's transaction, indexing or database execution systems.
+
+Measure the latency and throughput implications of separating compute and storage.
+
+Do not conceal network overhead.
+
+---
+
+# 4. ADVANCED DURABLE MEMORY MANAGEMENT
+
+Investigate high-performance memory management appropriate for modern database engines.
+
+Implement or experimentally evaluate:
+
+- Arena allocation.
+- Slab allocation.
+- Object pooling.
+- Memory-mapped storage.
+- Huge-page support where available.
+- Cache-aware data structures.
+- Memory-pressure-aware execution.
+- Epoch-based reclamation.
+- Hazard pointers where justified.
+- Lock-free queues.
+- Optimized concurrent hash tables.
+- Adaptive radix trees.
+
+Use safe Rust wherever possible.
+
+Every unsafe Rust block must have:
+
+- A documented safety contract.
+- Clearly established ownership assumptions.
+- Independent code review.
+- Appropriate correctness testing.
+
+Use Miri, sanitizers and systematic concurrency testing where supported.
+
+Do not introduce unsafe memory operations merely to claim performance improvements.
+
+---
+
+# 5. ADVANCED STORAGE STRUCTURE RESEARCH
+
+Implement independently benchmarkable storage structures.
+
+Investigate:
+
+- Concurrent B+ trees.
+- B-link trees.
+- Adaptive radix trees.
+- Log-structured merge trees.
+- Bloom filters.
+- Quotient filters where justified.
+- Learned indexes.
+- Compressed indexes.
+- Bitmap indexes.
+- Inverted indexes.
+- Spatial indexes.
+
+Do not require every experimental structure to become part of the production execution path.
+
+Create a controlled experimental storage laboratory.
+
+Benchmark each structure across:
+
+- Sequential workloads.
+- Random workloads.
+- Read-heavy workloads.
+- Write-heavy workloads.
+- Mixed workloads.
+- High-contention workloads.
+- Different key distributions.
+- Different dataset sizes.
+
+Measure:
+
+- Read amplification.
+- Write amplification.
+- Space amplification.
+- Cache efficiency.
+- Tail latency.
+- Memory overhead.
+- Recovery behavior.
+
+Develop workload-aware storage recommendations based on actual measurements.
+
+---
+
+# 6. TEMPORAL AND BITEMPORAL DATABASE ENGINE
+
+Implement genuine historical database querying.
+
+Support both:
+
+- System transaction time.
+- Business-valid time.
+
+Implement:
+
+- Historical row versions.
+- AS OF queries.
+- Historical joins.
+- Validity intervals.
+- Historical aggregations.
+- Temporal constraints.
+- Bitemporal tables.
+- Temporal indexes.
+- Configurable retention policies.
+- Historical schema interpretation.
+
+Allow users to reconstruct the exact database state visible at a previous committed version.
+
+Distinguish transaction-time history from application-defined historical validity.
+
+Develop temporal queries capable of answering:
+
+- What information was known at a particular historical time?
+- What was believed to be true then?
+- When was that information corrected?
+- What would a historical application query have returned?
+
+Integrate historical querying with existing MVCC, replication and backup systems.
+
+Test historical consistency during concurrent transactions and schema changes.
+
+---
+
+# 7. INCREMENTAL COMPUTATION ENGINE
+
+Develop a genuine incremental computation framework inspired by differential dataflow and incremental view maintenance.
+
+Instead of recomputing complete query results after every modification, process relevant changes.
+
+Implement:
+
+- Signed data differences.
+- Incremental relational operators.
+- Incremental joins.
+- Incremental aggregation.
+- Incremental filtering.
+- Incremental materialized views.
+- Stateful dataflow operators.
+- Timestamped changes.
+- Dependency tracking.
+- Incremental recursive computations.
+- Checkpointed operator state.
+- Recovery of interrupted computations.
+
+Demonstrate:
+
+- A continuously maintained financial report.
+- Real-time inventory aggregation.
+- Incrementally updated graph statistics.
+- Live customer segmentation.
+- Continuously maintained analytical results.
+
+Compare incremental execution against complete recomputation.
+
+Verify that incremental outputs exactly match independently recomputed reference results.
+
+Handle inserts, updates, deletes, transaction rollbacks and concurrent state changes.
+
+---
+
+# 8. UNIVERSAL DISTRIBUTED DATAFLOW ENGINE
+
+Unify SQL, stream processing, graph computation, vector retrieval and analytical execution through a common distributed dataflow representation.
+
+Develop:
+
+- Typed dataflow graphs.
+- Source operators.
+- Sink operators.
+- Transformation operators.
+- Exchange operators.
+- Stateful operators.
+- Recursive operators.
+- Window operators.
+- Distributed barriers.
+- Backpressure propagation.
+- Fault-aware execution scheduling.
+
+Implement a runtime capable of executing compatible workloads across multiple workers.
+
+Provide:
+
+- Operator-level parallelism.
+- Pipeline-level parallelism.
+- Distributed task scheduling.
+- Adaptive partitioning.
+- Resource-aware execution.
+- Checkpointed operator state.
+- Safe task retries.
+- Deterministic execution where required.
+
+Ensure stateful task retries cannot silently duplicate observable effects.
+
+Develop a visual dataflow inspector showing actual execution dependencies and resource usage.
+
+---
+
+# 9. RESEARCH-GRADE QUERY OPTIMIZER
+
+Advance TITAN's optimizer beyond traditional heuristic query planning.
+
+Develop:
+
+- Cascades-style optimization.
+- Memoized equivalent expressions.
+- Transformation rules.
+- Physical implementation rules.
+- Property enforcement.
+- Cost-based search.
+- Interesting-order tracking.
+- Distribution-property tracking.
+- Multi-objective optimization.
+- Runtime feedback.
+
+Investigate equality saturation and e-graphs for suitable expression transformations.
+
+Create a query optimization framework capable of comparing multiple semantically equivalent execution plans.
+
+Account for:
+
+- CPU cost.
+- Memory cost.
+- Disk cost.
+- Network cost.
+- Compilation cost.
+- Estimated contention.
+- Available execution parallelism.
+- Tail-latency risk.
+
+Develop bounded optimizer search budgets.
+
+Prevent planning time from growing uncontrollably for complex queries.
+
+Benchmark optimization quality against actual execution measurements.
+
+---
+
+# 10. MATHEMATICALLY VALIDATED QUERY TRANSFORMATIONS
+
+Create a verification system for query optimizer transformations.
+
+Use appropriate symbolic execution, SMT solvers or bounded equivalence checking.
+
+Investigate equivalence of:
+
+- Predicate transformations.
+- Join reorderings.
+- Projection elimination.
+- Aggregation transformations.
+- Constant folding.
+- Expression simplification.
+- NULL-aware transformations.
+- Subquery rewrites.
+- Predicate pushdown.
+
+Generate counterexamples when a proposed transformation changes query semantics.
+
+Explicitly account for:
+
+- SQL three-valued logic.
+- NULL behavior.
+- Duplicate rows.
+- Numeric overflow.
+- Floating-point behavior.
+- Empty relations.
+- Outer joins.
+- Error-producing expressions.
+
+Integrate verified transformation rules into the optimizer.
+
+Do not claim universal equivalence when verification only covers bounded cases or restricted expression classes.
+
+---
+
+# 11. COMPILER TRANSLATION VALIDATION
+
+Create an independent validation layer for TITAN's native query compiler.
+
+Verify that generated machine code preserves the semantics of its source intermediate representation.
+
+Implement:
+
+- Typed IR validation.
+- Control-flow verification.
+- SSA consistency checking.
+- ABI validation.
+- Memory-access validation.
+- Differential execution.
+- Randomized expression generation.
+- Optimization-pass validation.
+- Compiled-code regression testing.
+
+Investigate symbolic validation of supported compiler transformations.
+
+Compare:
+
+- Reference interpreter.
+- Optimized interpreter.
+- Vectorized engine.
+- Native JIT execution.
+- GPU execution where supported.
+
+Require equivalent results for supported semantics.
+
+Detect platform-specific numerical differences and report them explicitly.
+
+Never allow optimization to silently change query behavior.
+
+---
+
+# 12. VERIFIED DISTRIBUTED PROTOCOL KERNEL
+
+Isolate the most critical distributed state machines into independently verifiable modules.
+
+Develop formal specifications for:
+
+- Consensus.
+- Transaction coordination.
+- Snapshot installation.
+- Membership changes.
+- Shard migration.
+- Metadata ownership.
+- Transaction recovery.
+- Replica fencing.
+- Timestamp ordering.
+
+Investigate formal refinement relationships between abstract models and executable implementation states.
+
+Where feasible, build trace-conformance checkers that validate implementation transitions against formal specifications.
+
+Introduce explicit transition preconditions and postconditions.
+
+Generate state-machine diagrams directly from documented transition definitions.
+
+Use theorem-proving or deductive-verification tools where practical.
+
+Clearly distinguish:
+
+- Proven properties.
+- Bounded verification.
+- Trace conformance.
+- Empirical evidence.
+- Unsupported assumptions.
+
+A mathematical model that does not correspond meaningfully to the implementation is not sufficient.
+
+---
+
+# 13. DURABLE LINEARIZABILITY AND CRASH CONSISTENCY
+
+Extend verification beyond ordinary in-memory linearizability.
+
+Investigate durable linearizability under explicitly defined persistence and failure models.
+
+Record externally observable histories containing:
+
+- Invocation events.
+- Completion events.
+- Transaction identities.
+- Acknowledgments.
+- Persistence events where observable.
+- Crash boundaries.
+- Recovery boundaries.
+- Post-recovery observations.
+
+Verify that recovered state is consistent with the system's documented durability contract.
+
+Handle operations with ambiguous client outcomes.
+
+Do not incorrectly assume that every timed-out transaction failed.
+
+Test:
+
+- Crash before persistence.
+- Crash after persistence.
+- Crash before acknowledgment.
+- Crash after acknowledgment.
+- Repeated recovery.
+- Duplicate requests.
+- Stale retries.
+- Interrupted distributed commits.
+
+Build a verifier that independently determines whether observed histories admit valid durable executions within its documented bounds.
+
+---
+
+# 14. SYSTEMATIC FAILURE-BOUNDARY EXPLORATION
+
+Replace reliance on purely random failures with systematic exploration.
+
+Instrument critical persistence and distributed protocol boundaries.
+
+Identify points including:
+
+- Before WAL append.
+- After WAL append.
+- Before synchronization.
+- After synchronization.
+- Before consensus acknowledgment.
+- After consensus acknowledgment.
+- Before transaction publication.
+- After transaction publication.
+- Before metadata ownership transfer.
+- During snapshot installation.
+- During index updates.
+- During schema transitions.
+
+Create a failpoint framework.
+
+Systematically terminate isolated test processes at these boundaries.
+
+Restart and verify all applicable invariants.
+
+Explore combinations of failures across multiple nodes.
+
+Develop automated minimization of failing execution histories.
+
+Track which protocol transitions and persistence boundaries have actually been tested.
+
+---
+
+# 15. DISTRIBUTED TIME AND EXTERNAL CONSISTENCY
+
+Develop an explicit distributed-time architecture.
+
+Investigate:
+
+- Logical clocks.
+- Lamport clocks.
+- Vector clocks.
+- Hybrid logical clocks.
+- Timestamp uncertainty.
+- Clock drift.
+- Clock synchronization limitations.
+
+Distinguish:
+
+- Causal consistency.
+- Snapshot isolation.
+- Serializability.
+- Strict serializability.
+- External consistency.
+- Linearizability.
+
+Implement only guarantees that can be supported by the selected architecture and failure assumptions.
+
+Do not claim external consistency merely because hybrid logical clocks are present.
+
+Where necessary, implement appropriate commit ordering, uncertainty handling, fencing or coordination.
+
+Test clock jumps, drift, restarts and inconsistent timestamps.
+
+---
+
+# 16. EXTREME TRANSACTIONAL CONSTRAINT ENGINEERING
+
+Develop distributed enforcement of database constraints.
+
+Support:
+
+- Primary keys.
+- Unique constraints.
+- Foreign keys.
+- Check constraints.
+- Composite constraints.
+- Deferred constraints where supported.
+- Cross-shard uniqueness.
+- Cross-shard referential integrity.
+
+Ensure constraint enforcement remains correct during:
+
+- Concurrent transactions.
+- Shard migration.
+- Replica failover.
+- Schema changes.
+- Transaction retries.
+- Recovery.
+
+Build randomized constraint workloads.
+
+Compare final states and operation outcomes against independent reference systems.
+
+Do not implement constraints as post-commit validation that permits invalid committed states.
+
+---
+
+# 17. DATABASE FEDERATION
+
+Implement an explicitly configured federated query layer.
+
+Allow TITAN to query authorized external data sources such as:
+
+- PostgreSQL.
+- CSV files.
+- JSON files.
+- Parquet files.
+- Arrow datasets.
+- Object-storage datasets.
+- Other TITAN clusters.
+
+Develop:
+
+- External schema discovery.
+- Predicate pushdown.
+- Projection pushdown.
+- Capability negotiation.
+- Federated execution planning.
+- Data-type conversion.
+- Distributed result streaming.
+- External source cancellation.
+- Credential isolation.
+
+Clearly distinguish external data access from native TITAN query execution.
+
+Never use federation to conceal missing native database features.
+
+Document consistency limitations when combining independent external systems.
+
+---
+
+# 18. ADVANCED DATA PROVENANCE
+
+Develop a queryable data-lineage and provenance subsystem.
+
+Track:
+
+- Data origin.
+- Source relations.
+- Transformation operations.
+- Materialized-view dependencies.
+- Streaming dependencies.
+- Query execution lineage.
+- Schema evolution.
+- Historical state transitions.
+
+Allow operators to investigate how an analytical result was produced.
+
+Support impact analysis answering:
+
+- Which applications depend on this table?
+- Which views depend on this column?
+- Which transformations produced this record?
+- Which downstream results will change after a schema modification?
+
+Avoid recording sensitive values unnecessarily.
+
+Enforce access controls over provenance information.
+
+---
+
+# 19. AUTONOMOUS FAILURE DIAGNOSIS
+
+Build a genuine automated root-cause analysis subsystem.
+
+Collect actual:
+
+- Distributed traces.
+- Structured logs.
+- Consensus events.
+- Query execution statistics.
+- Resource metrics.
+- Storage events.
+- Network conditions.
+- Transaction histories.
+
+Construct causal dependency graphs.
+
+Correlate operational failures with relevant preceding events.
+
+Develop:
+
+- Incident classification.
+- Bottleneck identification.
+- Anomaly detection.
+- Change-point detection.
+- Dependency-aware incident grouping.
+- Historical incident comparison.
+- Evidence-backed remediation suggestions.
+
+Do not produce fabricated explanations.
+
+Every diagnosis must reference actual observations and distinguish correlation from established causation.
+
+Evaluate diagnostic accuracy against controlled fault-injection experiments.
+
+---
+
+# 20. COUNTERFACTUAL INFRASTRUCTURE SIMULATION
+
+Develop an experimental digital twin of the TITAN infrastructure.
+
+Use recorded workload distributions and measured subsystem behavior to simulate alternative infrastructure configurations.
+
+Investigate:
+
+- Increasing cache capacity.
+- Changing shard placement.
+- Adding compute workers.
+- Changing replication factors.
+- Altering query scheduling.
+- Introducing additional indexes.
+- Changing storage tiers.
+- Modifying compaction policies.
+
+Calibrate models against actual experiments.
+
+Report prediction errors and uncertainty.
+
+Never present predicted performance as measured performance.
+
+Use the system to evaluate operational decisions before applying them.
+
+---
+
+# 21. CONTINUOUS AUTONOMOUS OPTIMIZATION
+
+Extend the autonomous control plane with bounded experimentation.
+
+Implement a closed-loop system:
+
+1. Observe actual workload behavior.
+2. Identify measurable performance problems.
+3. Generate candidate improvements.
+4. Predict resource and correctness implications.
+5. Evaluate candidates in isolated environments.
+6. Compare against a baseline.
+7. Deploy changes under explicit policies.
+8. Measure real outcomes.
+9. Roll back harmful changes.
+10. Record the decision history.
+
+Allow optimization of:
+
+- Query plans.
+- Index selection.
+- Cache allocation.
+- Shard placement.
+- Execution parallelism.
+- Compaction scheduling.
+- Statistics collection.
+- Resource budgets.
+
+Never allow the system to modify its own trusted correctness tests to improve apparent success rates.
+
+Do not allow uncontrolled autonomous modification of production source code.
+
+---
+
+# 22. LIVE DATABASE ENGINE UPGRADES
+
+Develop a genuine version-compatible upgrade architecture.
+
+Support:
+
+- Versioned network protocols.
+- Versioned storage formats.
+- Feature negotiation.
+- Mixed-version clusters.
+- Backward-compatible metadata.
+- Feature activation barriers.
+- Incremental format migration.
+- Rolling software upgrades.
+- Controlled rollback where possible.
+
+Demonstrate upgrading a functioning database cluster while client workloads remain active.
+
+Verify:
+
+- Transaction continuity.
+- Schema consistency.
+- Replication compatibility.
+- Correct feature negotiation.
+- Recovery after interrupted upgrades.
+
+Explicitly document irreversible migrations.
+
+Never pretend that rollback is possible after an incompatible persistent format transition unless the recovery mechanism has been implemented and verified.
+
+---
+
+# 23. EXTREME HARDWARE-AWARE EXECUTION
+
+Optimize TITAN for actual available hardware.
+
+Investigate:
+
+- CPU topology.
+- NUMA architecture where applicable.
+- SIMD instruction sets.
+- Cache hierarchies.
+- Branch prediction.
+- Memory bandwidth.
+- Storage queue depth.
+- Asynchronous I/O.
+- Batched network processing.
+- Kernel networking overhead.
+- GPU compute capabilities.
+
+Develop hardware-aware execution policies.
+
+Use profiling and hardware performance counters where supported.
+
+Investigate advanced networking such as RDMA or kernel-bypass techniques only if appropriate hardware and drivers are genuinely available.
+
+Do not emulate unavailable hardware features and describe them as actual acceleration.
+
+Implement portable fallback paths.
+
+---
+
+# 24. DATABASE ENGINE SCIENTIFIC BENCHMARKING
+
+Develop a statistically disciplined benchmark framework.
+
+Require:
+
+- Repeated trials.
+- Warm-up periods.
+- Fixed workload definitions.
+- Reproducible datasets.
+- Explicit random seeds.
+- Comparable durability configurations.
+- Comparable isolation guarantees.
+- Resource monitoring.
+- Confidence intervals where appropriate.
+- Raw measurement retention.
+
+Account for coordinated omission in latency measurement.
+
+Measure open-loop and closed-loop workloads separately.
+
+Include:
+
+- Uniform access distributions.
+- Zipfian distributions.
+- Bursty traffic.
+- Hotspot workloads.
+- Read-only workloads.
+- Write-only workloads.
+- Mixed workloads.
+- Analytical workloads.
+- Cross-shard workloads.
+- Mixed transactional and analytical workloads.
+
+Attempt hardware-dependent research targets:
+
+- One million indexed reads per second under a clearly defined suitable workload.
+- One hundred thousand durable replicated writes per second.
+- One hundred thousand concurrent logical client sessions.
+- One billion stored records where capacity permits.
+- Sub-100-microsecond in-process indexed reads under suitable cache conditions.
+- Sustained 72-hour mixed-workload testing.
+
+Treat these as research aspirations.
+
+Never misrepresent microbenchmarks as distributed database throughput.
+
+Never claim that hardware-limited targets were achieved without actual measurements.
+
+---
+
+# 25. TITAN LANGUAGE — TRANSACTIONAL COMPUTATION
+
+Investigate a purpose-built typed language for executing transactional business logic inside TITAN.
+
+Develop an experimental language supporting:
+
+- Typed variables.
+- Expressions.
+- Conditional execution.
+- Bounded iteration.
+- Database queries.
+- Transactional mutations.
+- Structured errors.
+- Deterministic execution.
+- User-defined functions.
+- Explicit transaction boundaries.
+
+Compile the language into TITAN's existing intermediate representation or a restricted WebAssembly target.
+
+Enforce:
+
+- Static type validation.
+- Resource budgets.
+- Authorization.
+- Determinism where required.
+- Sandboxed execution.
+- Cancellation.
+
+Demonstrate a complete financial transfer, inventory reservation or order-processing operation implemented as transactional business logic.
+
+Verify that retries cannot incorrectly duplicate committed effects.
+
+Do not permit unrestricted arbitrary host-code execution.
+
+---
+
+# 26. TRANSACTIONAL APPLICATION RUNTIME
+
+Investigate executing application-level workflows directly against the database kernel.
+
+Implement an experimental runtime for:
+
+- Durable workflows.
+- Transactional state machines.
+- Scheduled database operations.
+- Persistent workflow checkpoints.
+- Retry policies.
+- Idempotency.
+- Compensation operations.
+- Event-driven execution.
+
+Support the transactional outbox pattern.
+
+Clearly distinguish internal atomic effects from externally delivered effects.
+
+Do not claim exactly-once execution of arbitrary external actions.
+
+Demonstrate recoverable multi-step business workflows surviving database and worker failures.
+
+---
+
+# 27. DATABASE RESEARCH LABORATORY
+
+Create an isolated research environment for comparing experimental implementations.
+
+Allow engineering operators to select:
+
+- Storage structures.
+- Concurrency-control algorithms.
+- Query planners.
+- Execution backends.
+- Scheduling strategies.
+- Cache replacement policies.
+- Compaction policies.
+- Replication settings.
+
+Run identical workloads against multiple configurations.
+
+Collect actual comparative evidence.
+
+Produce:
+
+- Performance comparisons.
+- Correctness comparisons.
+- Resource comparisons.
+- Failure-recovery comparisons.
+- Architectural trade-off explanations.
+
+Prevent experimental configurations from silently replacing verified production defaults.
+
+---
+
+# 28. TITAN MONOLITH — RESEARCH WORKSTATION
+
+Extend the professional interface without degrading the existing design system.
+
+Maintain all previous prohibitions against generic AI-generated design.
+
+Develop specialized engineering workspaces for:
+
+- Distributed dataflow execution.
+- Temporal database exploration.
+- Historical state reconstruction.
+- Query equivalence verification.
+- Compiler translation validation.
+- Hardware performance analysis.
+- Concurrency visualization.
+- Distributed clock inspection.
+- Failure-boundary exploration.
+- Data provenance.
+- Autonomous incident diagnosis.
+- Infrastructure digital-twin experiments.
+- Storage structure benchmarking.
+- Transactional workflow development.
+- Database research experiments.
+
+Design each workspace specifically for its purpose.
+
+The visual standard remains a mature, commercial-quality engineering IDE.
+
+Use compact desktop layouts, professional typography, restrained colors, resizable panels, excellent data tables and keyboard-driven navigation.
+
+No generic dashboard card grids.
+
+No fake metrics.
+
+No decorative futuristic effects.
+
+No visually attractive controls without working implementations.
+
+Require independent screenshot-based design reviews.
+
+---
+
+# 29. INTEGRATED ENGINEERING DEBUGGER
+
+Build a unified debugger allowing engineers to investigate database operations across subsystem boundaries.
+
+Given an actual query or transaction identifier, expose:
+
+- Original query.
+- Logical execution plan.
+- Physical execution plan.
+- Generated intermediate representation.
+- Native compilation state.
+- Execution operators.
+- Storage page accesses.
+- Index traversals.
+- Transaction visibility decisions.
+- Lock or conflict events.
+- Distributed messages.
+- Consensus replication.
+- Persistence operations.
+- Final committed state.
+
+Construct a synchronized timeline.
+
+Allow operators to inspect the available events associated with a transaction from initial request to durable completion.
+
+Protect sensitive data through appropriate permissions and redaction.
+
+Measure debugging instrumentation overhead.
+
+Provide configurable tracing levels.
+
+---
+
+# 30. INDEPENDENT RED TEAM ENGINEERING
+
+Create multiple waves of fresh verification agents.
+
+Assign them to challenge:
+
+- Storage correctness.
+- Distributed guarantees.
+- Temporal semantics.
+- Optimizer equivalence.
+- JIT correctness.
+- Dataflow recovery.
+- Tenant isolation.
+- Resource scheduling.
+- Upgrade safety.
+- Autonomous optimization.
+- Benchmark validity.
+- Frontend truthfulness.
+
+Their role is to invalidate unsupported claims.
+
+Require actionable counterexamples.
+
+Reward discovering meaningful defects rather than producing positive review reports.
+
+Every important defect must be tracked, reproduced and addressed where feasible.
+
+Never silently dismiss failing verification results.
+
+---
+
+# 31. FINAL BOSS — OPERATION SINGULARITY
+
+Construct the most demanding integrated TITAN demonstration yet.
+
+Create isolated infrastructure containing:
+
+- Multiple simulated geographic regions.
+- Multiple tenants.
+- Multiple consensus groups.
+- Distributed storage nodes.
+- Independent compute workers.
+- Stream-processing workers.
+- Historical databases.
+- Multiple application workloads.
+
+Execute simultaneously:
+
+- Distributed financial transactions.
+- Transactional business workflows.
+- Real-time analytical reports.
+- Historical queries.
+- Incrementally maintained views.
+- Graph computations.
+- Vector searches.
+- Federated queries.
+- Native compiled SQL execution.
+- Distributed constraint enforcement.
+- Background compaction.
+- Automated tuning.
+- Online schema changes.
+
+During the experiment:
+
+1. Terminate designated consensus leaders.
+2. Terminate compute workers.
+3. Partition simulated regions.
+4. Interrupt distributed commits.
+5. Introduce controlled storage faults.
+6. Inject clock drift.
+7. Create extreme transaction contention.
+8. Exhaust an individual tenant's quota.
+9. Perform shard migration.
+10. Introduce stale routing information.
+11. Interrupt incremental view maintenance.
+12. Interrupt an online software upgrade.
+13. Restore failed infrastructure.
+14. Restart all relevant components.
+15. Recover an isolated historical database copy.
+16. Replay independently recorded operation histories.
+17. Verify all applicable invariants.
+
+Allow TITAN's autonomous diagnosis system to identify the injected incidents.
+
+Compare its diagnoses against the actual fault-injection ground truth.
+
+Allow the autonomous control plane to recommend appropriate remediation actions within explicit safety policies.
+
+Demonstrate the entire system through the professional MONOLITH interface.
+
+Unsupported features must be visibly identified.
+
+Do not fake any part of the demonstration.
+
+---
+
+# 32. EXTERNAL APPLICATION QUALIFICATION
+
+Create realistic independent applications using TITAN.
+
+Include:
+
+- Financial ledger.
+- E-commerce application.
+- Subscription management platform.
+- Real-time analytics service.
+- Workflow orchestration service.
+
+Where authorized, create an isolated compatibility test using a copy of an existing application such as Bastion.
+
+Never modify or migrate a production database without explicit authorization.
+
+Verify actual application behavior, not merely successful database connections.
+
+Run identical integration tests against reference database configurations and TITAN.
+
+Document compatibility differences.
+
+---
+
+# 33. PUBLICATION-QUALITY ENGINEERING REPORT
+
+Produce a comprehensive technical report comparable in structure to a database systems research publication.
+
+Include:
+
+- Problem definition.
+- Architectural design.
+- Related approaches.
+- Algorithm descriptions.
+- Correctness arguments.
+- Failure assumptions.
+- Experimental methodology.
+- Benchmark results.
+- Statistical analysis.
+- Identified limitations.
+- Threats to validity.
+- Reproducibility instructions.
+- Raw evidence references.
+
+Distinguish original contributions from established algorithms and auxiliary libraries.
+
+Do not invent academic citations.
+
+Do not claim research novelty without sufficient investigation.
+
+---
+
+# 34. PERSISTENT ENGINEERING KNOWLEDGE
+
+Maintain an engineering knowledge repository containing:
+
+- Architecture decisions.
+- Protocol invariants.
+- Formal specifications.
+- Performance baselines.
+- Known failure cases.
+- Regression tests.
+- Compatibility matrices.
+- Migration procedures.
+- Operational playbooks.
+- UI design standards.
+- Agent assignments.
+- Unfinished requirements.
+
+Ensure subsequent engineering sessions can resume without reconstructing the entire architecture from scratch.
+
+Prioritize durable repository documentation over information existing only inside conversation history.
+
+---
+
+# 35. EXECUTION PRIORITY
+
+Execute in dependency order:
+
+Stage A: Independently verify the existing architecture and correct foundational defects.
+
+Stage B: Complete incremental storage, native distributed transactions and compatibility infrastructure.
+
+Stage C: Develop the managed database kernel and disaggregated execution architecture.
+
+Stage D: Introduce temporal databases, incremental computation and universal dataflow.
+
+Stage E: Develop optimizer validation and distributed protocol verification.
+
+Stage F: Implement advanced autonomous diagnosis and controlled optimization.
+
+Stage G: Extend the professional research workstation.
+
+Stage H: Execute integrated application qualification and independent adversarial verification.
+
+Do not bypass a failed foundational correctness gate simply to make progress on more visually impressive features.
+
+If available resources are insufficient, complete the deepest coherent engineering stage possible.
+
+Explicitly document all remaining stages.
+
+---
+
+# 36. FINAL MANDATE
+
+You are not building another database dashboard.
+
+You are not generating an enormous repository merely to demonstrate that code generation is possible.
+
+You are attempting to construct a deeply integrated, scientifically evaluated, independently verified database operating system.
+
+Your work will be judged by:
+
+- Actual implementation depth.
+- Architectural coherence.
+- Correctness.
+- Reproducibility.
+- Real performance.
+- Operational resilience.
+- Interoperability.
+- Security.
+- Research quality.
+- Professional product craftsmanship.
+
+Use every genuinely available engineering capability.
+
+Never fabricate completion.
+
+Never hide architectural defects.
+
+Never sacrifice correctness to achieve artificial performance targets.
+
+Never confuse a proposed feature with a working feature.
+
+Discover the limits of the existing system.
+
+Challenge those limits.
+
+Build deeper infrastructure.
+
+Verify stronger guarantees.
+
+Measure real outcomes.
+
+Produce the strongest genuinely functional result achievable within the available environment.
+
+**INITIATE TITAN PHASE V: AETERNUM.**

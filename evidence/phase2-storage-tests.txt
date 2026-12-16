@@ -1,0 +1,54 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 27.49s
+     Running tests/phase2_storage.rs (target/release/build/titan/dbd2910196ee5400/out/phase2_storage-dbd2910196ee5400)
+
+running 11 tests
+test aliased_receipts_cannot_return_an_unrelated_success_on_retry ... ok
+test equal_index_divergence_and_valid_digest_malformed_body_rejected ... ok
+test immutable_snapshot_isolation_conflict_and_recovery ... ok
+test head_cannot_disappear_in_a_nonempty_commit_epoch ... ok
+test legacy_large_image_recovers_and_migrates_on_first_write ... ok
+test missing_receipt_stops_recovery_before_replay ... ok
+test read_only_path_excludes_writes_private_data_and_tagged_reads ... ok
+test large_image_savepoints_reclaim_blocks_and_validate_contents ... ok
+test retry_bytes_cannot_be_substituted_and_legacy_receipts_recover ... ok
+test snapshot_transfers_private_branches_savepoints_and_exact_receipts ... ok
+test torn_snapshot_installation_reopens_at_exactly_one_complete_state ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/phase2_storage_profile.rs (target/release/build/titan/80a033f070de52e2/out/phase2_storage_profile-80a033f070de52e2)
+
+running 2 tests
+test hundred_k ... ignored, manual: 100k rows and actual fsync
+test million ... ignored, manual: 1 million rows and actual fsync
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/storage.rs (target/release/build/titan/f1e77f13cd0aa5e5/out/storage-f1e77f13cd0aa5e5)
+
+running 9 tests
+test binary_keys_empty_values_range_and_replay ... ok
+test committed_wal_loss_corrupt_header_payload_footer_or_snapshot_must_fail ... ok
+test interrupted_checkpoint_on_both_sides_of_publication ... ok
+test multi_page_values_maximum_key_and_concurrent_clock_eviction ... ok
+
+running 1 test
+test process_exit_without_destructors_preserves_acknowledged_writes ... ok
+test random_batches_against_independent_ordered_model ... ok
+test stale_wal_prefix_after_checkpoint_does_not_break_next_restart ... ok
+test torn_unacknowledged_tail_is_not_a_partial_transaction ... ok
+test check_100k_splits_merges_reclamation_and_order ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+

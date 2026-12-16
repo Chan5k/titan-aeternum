@@ -1,0 +1,5 @@
+baseline: 5316 verified records, 7 mismatches, corpus e7de3678c5b28bf400ee09c0ef721b6075fac6697ed8dc4d01d5b053bf785108
+Native adapter SHA256: 29ecea34a408f538ebb150c6ca71303677095bb48a4bae90c046662c98a27b09
+fixed: 5316 verified records, 0 mismatches, corpus e7de3678c5b28bf400ee09c0ef721b6075fac6697ed8dc4d01d5b053bf785108
+Additional native SQL replay: 5316 responses matched the recorded PostgreSQL oracle.
+Identical baseline and fixed SQL corpus and PostgreSQL replies

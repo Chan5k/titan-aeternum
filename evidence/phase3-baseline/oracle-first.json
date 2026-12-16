@@ -1,0 +1,27 @@
+{
+  "oracle": "16.2",
+  "statement_count": 7820,
+  "previous": 5316,
+  "pg_matches_recorded": true,
+  "sparse_seed": 27182818,
+  "additional_selects": 2500,
+  "operators": {
+    "Sequential Scan": 571,
+    "Project": 2217,
+    "Unique Index Probe": 1371,
+    "Index Range Scan": 2500,
+    "Sort": 2217,
+    "Index Nested Loop Join": 2500,
+    "Filter": 1929,
+    "Limit": 1613,
+    "Primary Key Index Probe": 1265,
+    "Hash Aggregate": 283
+  },
+  "mismatch_count": 0,
+  "mismatches_old": 0,
+  "first_mismatches": [],
+  "adapter_sha256": "c0f8eab37f4c85cf0f56d64b194ef53b78e52c53c27b4b822000e87879afa7be",
+  "query_source_sha256": "239802f9b01efa182306c3984f6375e3248e8b3b2bf449454116395018e42f00",
+  "fixture_sha256": "8914a5d39fa08d035c30ad9a6a2f5dd5672d6665f8a13a275b99101469e33516",
+  "harness_sha256": "7d86bc40e5536556d9c55f4d0936889d4f4b01fa8654ee4d3d3e5139c5a5a597"
+}

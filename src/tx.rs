@@ -15,11 +15,13 @@ use std::path::Path;
 use std::sync::Arc;
 
 pub mod history;
+pub mod retry_window;
 #[cfg(test)]
 mod tests;
 
 const META: &[u8] = b"tx/state/1";
-const RETRIES: usize = 128;
+const GUARDED_META: &[u8] = b"tx/state/2";
+const RETRIES: usize = retry_window::RECEIPT_CAPACITY;
 const HISTORY: usize = 64;
 const MAX_ACTIVE: usize = 128;
 const MAX_SAVEPOINTS: usize = 32;
@@ -38,6 +40,9 @@ fn encode(v: &impl Serialize) -> io::Result<Vec<u8>> {
 }
 fn decode<T: DeserializeOwned>(v: &[u8]) -> io::Result<T> {
     serde_json::from_slice(v).map_err(|e| bad(e.to_string()))
+}
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 fn image_key(index: u64) -> Vec<u8> {
     format!("tx/image/{index}").into_bytes()
@@ -65,6 +70,8 @@ struct Session {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Receipt {
     id: String,
+    #[serde(default, skip_serializing_if = "is_false")]
+    guarded: bool,
     index: u64,
     hash: [u8; 32],
     // Old stores had no result digest. Validate their bytes and accept
@@ -83,6 +90,8 @@ struct Event {
 
 #[derive(Default, Clone, Debug, Serialize, Deserialize)]
 struct State {
+    #[serde(default, skip_serializing_if = "is_false")]
+    guarded_format: bool,
     applied: u64,
     head: u64,
     version: u64,
@@ -167,14 +176,22 @@ impl State {
                     && s.points.len() <= MAX_SAVEPOINTS
                     && s.points.iter().all(|(_, v)| *v <= self.applied)
             })
+            && self.receipts.iter().all(|r| {
+                valid_id(&r.id)
+                    && r.index <= self.applied
+                    && r.index > 0
+                    && (!r.guarded
+                        || self.guarded_format
+                            && r.result_hash.is_some()
+                            && retry_window::parse_internal(&r.id)
+                                .ok()
+                                .flatten()
+                                .is_some_and(|tag| tag.admit_new(r.index).is_ok()))
+            })
             && self
                 .receipts
                 .iter()
-                .all(|r| valid_id(&r.id) && r.index <= self.applied && r.index > 0)
-            && self
-                .receipts
-                .iter()
-                .map(|r| &r.id)
+                .map(|r| (r.guarded, &r.id))
                 .collect::<BTreeSet<_>>()
                 .len()
                 == self.receipts.len();
@@ -371,6 +388,7 @@ pub fn is_control(text: &str) -> bool {
 }
 
 const SNAP_MAGIC: &[u8; 8] = b"TITNSM01";
+const GUARDED_SNAP_MAGIC: &[u8; 8] = b"TITNSM02";
 const SNAP_LIMIT: usize = 1 << 30;
 
 fn reserve_to(out: &mut Vec<u8>, total: usize) -> io::Result<()> {
@@ -520,9 +538,23 @@ pub struct Engine {
 impl Engine {
     pub fn open(dir: impl AsRef<Path>) -> io::Result<Self> {
         let store = Store::open(dir)?;
-        let state: State = match store.try_get(META)? {
-            Some(data) => decode(&data)?,
-            None => {
+        let state: State = match (store.try_get(META)?, store.try_get(GUARDED_META)?) {
+            (Some(_), Some(_)) => return Err(bad("conflicting transaction metadata versions")),
+            (Some(data), None) => {
+                let state: State = decode(&data)?;
+                if state.guarded_format {
+                    return Err(bad("guarded receipt metadata stored with legacy key"));
+                }
+                state
+            }
+            (None, Some(data)) => {
+                let state: State = decode(&data)?;
+                if !state.guarded_format || encode(&state)? != data {
+                    return Err(bad("non-canonical guarded receipt metadata"));
+                }
+                state
+            }
+            (None, None) => {
                 if !store.prefix(b"tx/")?.is_empty() {
                     return Err(bad("transaction state missing or unsupported format"));
                 }
@@ -633,7 +665,11 @@ impl Engine {
         }
         let mut out = Vec::new();
         reserve_to(&mut out, minimum)?;
-        out.extend_from_slice(SNAP_MAGIC);
+        out.extend_from_slice(if self.state.guarded_format {
+            GUARDED_SNAP_MAGIC
+        } else {
+            SNAP_MAGIC
+        });
         out.extend_from_slice(&(meta.len() as u64).to_le_bytes());
         out.extend_from_slice(&meta);
         for v in versions.into_iter().filter(|v| *v != 0) {
@@ -676,9 +712,15 @@ impl Engine {
         }
         if data.len() < SNAP_MAGIC.len() + 32
             || data.len() > SNAP_LIMIT
-            || !data.starts_with(SNAP_MAGIC)
+            || (!data.starts_with(SNAP_MAGIC) && !data.starts_with(GUARDED_SNAP_MAGIC))
         {
             return Err(bad("unsupported transaction snapshot"));
+        }
+        let guarded_snapshot = data.starts_with(GUARDED_SNAP_MAGIC);
+        if self.state.guarded_format && !guarded_snapshot {
+            return Err(bad(
+                "cannot replace guarded receipt state with a legacy snapshot",
+            ));
         }
         let (body, digest) = data.split_at(data.len() - 32);
         if Sha256::digest(body)[..] != *digest {
@@ -695,7 +737,10 @@ impl Engine {
         let meta = take_part(&mut cursor)?;
         let state: State = decode(meta)?;
         state.check()?;
-        if state.applied != index || encode(&state)? != meta {
+        if state.applied != index
+            || state.guarded_format != guarded_snapshot
+            || encode(&state)? != meta
+        {
             return Err(bad("snapshot metadata or index mismatch"));
         }
         let mut images = Images::new();
@@ -743,7 +788,7 @@ impl Engine {
             }
         }
         blocks.reclaim(&self.blocks, &state.reachable(), &mut batch);
-        batch.push((META.to_vec(), Some(meta.to_vec())));
+        self.write_meta(&state, meta.to_vec(), &mut batch);
         self.store.apply(&batch)?;
         self.blocks = blocks;
         self.last_apply = None;
@@ -792,6 +837,20 @@ impl Engine {
         })
     }
 
+    // Publish the format marker in the same atomic batch as the first guarded
+    // result and its effects. Old readers see no v1 metadata and fail closed.
+    fn write_meta(&self, state: &State, data: Vec<u8>, batch: &mut Batch) {
+        if state.guarded_format && !self.state.guarded_format {
+            batch.push((META.to_vec(), None));
+        }
+        let key = if state.guarded_format {
+            GUARDED_META
+        } else {
+            META
+        };
+        batch.push((key.to_vec(), Some(data)));
+    }
+
     fn cached(&self, receipt: &Receipt, command: &Value) -> io::Result<Outcome> {
         let hash: [u8; 32] = Sha256::digest(encode(command)?).into();
         if hash != receipt.hash {
@@ -803,12 +862,40 @@ impl Engine {
     /// The outer error is fatal: stop serving, reopen storage and reconcile with
     /// the committed log. The inner error is a durable logical rejection.
     pub fn apply(&mut self, index: u64, command: &Value) -> io::Result<Outcome> {
+        let guarded = command.get("guarded_request").and_then(Value::as_bool) == Some(true);
         let id = optional_id(command, "request_id");
-        let previous = id
-            .as_ref()
-            .ok()
-            .and_then(|id| *id)
-            .and_then(|id| self.state.receipts.iter().find(|r| r.id == id));
+        let window = if guarded {
+            (|| -> Result<Option<retry_window::RetryWindow<'_>>, String> {
+                let raw = id
+                    .as_ref()
+                    .map_err(Clone::clone)?
+                    .ok_or("REQUEST_ID_MALFORMED: missing guarded ID")?;
+                if command.get("type").and_then(Value::as_str) != Some("sql")
+                    || command.get("tx").is_some()
+                    || command.get("timeout_entries").is_some()
+                    || command
+                        .get("sql")
+                        .and_then(Value::as_str)
+                        .is_none_or(|sql| is_control(sql) || sql::is_read(sql))
+                {
+                    return Err(
+                        "REQUEST_ID_MALFORMED: expected a standalone mutating SQL statement".into(),
+                    );
+                }
+                retry_window::parse_internal(raw)
+                    .map_err(|e| e.to_string())?
+                    .map(Some)
+                    .ok_or_else(|| retry_window::GuardError::Malformed.to_string())
+            })()
+        } else {
+            Ok(None)
+        };
+        let previous = id.as_ref().ok().and_then(|id| *id).and_then(|id| {
+            self.state
+                .receipts
+                .iter()
+                .find(|r| r.guarded == guarded && r.id == id)
+        });
         if index <= self.state.applied {
             return match previous {
                 Some(r) if r.index <= index => self.cached(r, command),
@@ -829,14 +916,25 @@ impl Engine {
         state.applied = index;
         state.expire();
         let prepared = Instant::now();
-        let result = match (previous, id) {
-            (_, Err(message)) => Err(message),
-            (Some(receipt), _) => {
+        let admission = window.and_then(|w| {
+            if previous.is_none() {
+                if let Some(window) = w {
+                    window.admit_new(index).map_err(|e| e.to_string())?;
+                }
+            }
+            Ok(())
+        });
+        let result = match (previous, id, admission) {
+            (_, Err(message), _) | (_, _, Err(message)) => Err(message),
+            (Some(receipt), _, _) => {
                 let answer = self.cached(receipt, command)?;
                 state.deduplicated += 1;
                 answer
             }
-            (None, id) => {
+            (None, id, Ok(())) => {
+                if guarded {
+                    state.guarded_format = true;
+                }
                 let answer = state.execute(command, &mut images);
                 if let Ok(Some(id)) = id {
                     let hash = Sha256::digest(encode(command)?).into();
@@ -879,6 +977,7 @@ impl Engine {
                     let bytes = encode(&durable)?;
                     state.receipts.push_back(Receipt {
                         id: id.to_owned(),
+                        guarded,
                         index,
                         hash,
                         result_hash: Some(Sha256::digest(&bytes).into()),
@@ -918,7 +1017,7 @@ impl Engine {
         {
             blocks.reclaim(&self.blocks, &live, &mut batch);
         }
-        batch.push((META.to_vec(), Some(encode(&state)?)));
+        self.write_meta(&state, encode(&state)?, &mut batch);
         let serialized = Instant::now();
         self.store.apply(&batch)?;
         let persisted = Instant::now();

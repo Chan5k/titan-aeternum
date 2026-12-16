@@ -1,0 +1,103 @@
+edf711db1aab202e09f7744b2c222660757643b7a128ef4970fd3afdc616b161  tests/core_guarded_receipts.rs
+8c19d7bf02f06ba687c14663490e6e566b1aab24cb7a257369e6ccc66fe344bc  tools/titan_client.py
+7845fb5528661316dcf1632be9f82cee64f9dacda80a97d6cde4c8fc41699156  tests/test_core_guarded_client.py
+fcabd631baaaeafa78ef12a863a0567ea3579f806cc5b37fff0836207eee7c93  examples/phase4_record_console.rs
+73a6f876f9a9c4e93c03fe2524b1dd45a467529b80c5bc9cdb908fc6c99e50d7  tools/core_qualify.sh
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+   Compiling titan v0.1.0 (<workspace>/core-durable-receipts)
+    Finished `release` profile [optimized] target(s) in 1.88s
+     Running tests/core_guarded_receipts.rs (../titan-p5-integrated/target/release/build/titan/4394b722a17c2b86/out/core_guarded_receipts-4394b722a17c2b86)
+
+running 6 tests
+test unmarked_r1_literal_is_not_treated_as_a_guarded_deadline ... ok
+test guarded_receipt_replays_identical_result_and_rejects_changed_payload_after_wal_reopen ... ok
+test guarded_upgrade_reads_the_exact_legacy_snapshot ... ok
+test first_guarded_admission_checks_both_inclusive_deadline_and_maximum_horizon ... ok
+test retained_guarded_receipt_survives_transfer_and_recipient_reopen ... ok
+test evicted_guarded_receipt_stays_expired_after_snapshot_and_reopen ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+   Compiling titan v0.1.0 (<workspace>/core-durable-receipts)
+    Finished `release` profile [optimized] target(s) in 2.61s
+     Running unittests examples/phase2_pg_sql.rs (../titan-p5-integrated/target/release/build/titan/738791c044192afc/out/phase2_pg_sql-738791c044192afc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/phase3_query_bench.rs (../titan-p5-integrated/target/release/build/titan/5b12cf729e19538d/out/phase3_query_bench-5b12cf729e19538d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/phase4_migrate.rs (../titan-p5-integrated/target/release/build/titan/d5482551c26b91f2/out/phase4_migrate-d5482551c26b91f2)
+
+running 2 tests
+test tests::rejects_missing_or_nonkey_schema_before_allocating_destination ... ok
+test tests::migrates_signed_keys_null_fields_and_paged_data_without_overwrite ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests examples/phase4_record_bench.rs (../titan-p5-integrated/target/release/build/titan/ded1c08ec8591c95/out/phase4_record_bench-ded1c08ec8591c95)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/phase4_record_console.rs (../titan-p5-integrated/target/release/build/titan/05bf7bf46e1658d1/out/phase4_record_console-05bf7bf46e1658d1)
+
+running 3 tests
+test tests::exact_object_only ... ok
+test tests::frame_and_utf8_boundaries ... ok
+test tests::full_store_checkpoints_and_only_accepts_overwrites ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests examples/phase5_replicated_points.rs (../titan-p5-integrated/target/release/build/titan/95aa93e0d50a0582/out/phase5_replicated_points-95aa93e0d50a0582)
+
+running 4 tests
+test tests::invalid_command_does_not_consume_a_log_slot ... ok
+test tests::same_fence_atomic_overlay_and_dedup_survive_reopen ... ok
+test tests::refuses_wrong_identity_missing_files_and_orphan_records ... ok
+test tests::operation_bounds_fit_one_atomic_publish_batch ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests examples/phase5_research.rs (../titan-p5-integrated/target/release/build/titan/8a751b42f9afcf80/out/phase5_research-8a751b42f9afcf80)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/raft_sim.rs (../titan-p5-integrated/target/release/build/titan/2cd18e86ae00a2d5/out/raft_sim-2cd18e86ae00a2d5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_cli_rejects_mixed_ids_and_uses_guarded_on_the_wire (test_core_guarded_client.GuardedSqlClient.test_cli_rejects_mixed_ids_and_uses_guarded_on_the_wire) ... ok
+test_exact_packet_survives_lost_reply_redirect_and_leader_change (test_core_guarded_client.GuardedSqlClient.test_exact_packet_survives_lost_reply_redirect_and_leader_change) ... ok
+test_expiry_is_terminal_at_pinned_voter (test_core_guarded_client.GuardedSqlClient.test_expiry_is_terminal_at_pinned_voter) ... ok
+test_expiry_is_terminal_even_after_an_ambiguous_attempt (test_core_guarded_client.GuardedSqlClient.test_expiry_is_terminal_even_after_an_ambiguous_attempt) ... ok
+test_legacy_requests_keep_existing_wire_and_timeout (test_core_guarded_client.GuardedSqlClient.test_legacy_requests_keep_existing_wire_and_timeout) ... ok
+test_mint_is_explicit_and_uses_absolute_index (test_core_guarded_client.GuardedSqlClient.test_mint_is_explicit_and_uses_absolute_index) ... ok
+test_pinned_server_ambiguity_preserves_token_and_reply_without_retry (test_core_guarded_client.GuardedSqlClient.test_pinned_server_ambiguity_preserves_token_and_reply_without_retry) ... ok
+test_pinned_voter_unknown_can_be_retried_verbatim_by_caller (test_core_guarded_client.GuardedSqlClient.test_pinned_voter_unknown_can_be_retried_verbatim_by_caller) ... ok
+test_retry_budget_exhaustion_preserves_original_id (test_core_guarded_client.GuardedSqlClient.test_retry_budget_exhaustion_preserves_original_id) ... ok
+test_validation_never_sends_or_mints (test_core_guarded_client.GuardedSqlClient.test_validation_never_sends_or_mints) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK
+exit_status=0

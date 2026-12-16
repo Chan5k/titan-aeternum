@@ -1,0 +1,387 @@
+base_git_commit=5827401de968e31806b339ac9ad3e83ad729ea4b
+Linux x86_64
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+f43e35b72fd2684f50b2cca0c1a3f73adb54a14c632f52f626337dc0582aa2e6  Cargo.lock
+b73282100aeef2648cab0fb2e9b2f4d0784b010b0512012a10e92589e3a6eb19  console/package-lock.json
+a6a3543890fb2190f893df9020c32247a0a53500584dae50a38e0ccc3b80a0d0  src/tx.rs
+20f7498f0afd6590be4950a2e5c81254a8c4ab3a9feca7de0a5bbb759b046b76  src/node.rs
+3afb9dd1d3c178ad66a76cb122d19f45c6703496b3c128fad370c1b81a1fde7f  src/protocol.rs
+31e7377c173cd262085141237b665de5ff48e41a813fc4e61719dd774c0faab0  src/tx/retry_window.rs
+cef2f98c331d7fcb4fd95c5fa71a37b85df71235e63b98b0adb34ce060050f19  tests/core_guarded_receipts.rs
+faf6e741f6eb9127f75d3a2ed5a75ce03ee261e6ff398a0221b8e133ac343430  tools/titan_client.py
+a262416dc770c74148c9686804e2a1f277c3c0069b95f2911742c368c824273d  tests/test_core_guarded_client.py
+   Compiling titan v0.1.0 (<workspace>/core-durable-receipts)
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 7.49s
+973ddd5a52bea1e013f712e13bdb28b4f5b671444ca30262bbb2ddd1c1f9c6eb  <workspace>/core-durable-receipts/../titan-p5-integrated/target/release/titan
+   Compiling titan v0.1.0 (<workspace>/core-durable-receipts)
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+warning: `titan` (bin "titan" test) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 37.89s
+     Running unittests src/lib.rs (../titan-p5-integrated/target/release/build/titan/4218ea4fe97fb712/out/titan-4218ea4fe97fb712)
+
+running 48 tests
+test raft::simulation::register::tests::overlapping_operations_and_a_visible_incomplete_write_are_allowed ... ok
+test raft::simulation::register::tests::rejects_future_reads_stale_reads_and_reappearing_values ... ok
+test raft::tests::compacted_log_is_absolute_and_reboots_with_correct_election_tail ... ok
+test raft::tests::delayed_heartbeat_cannot_commit_a_divergent_suffix_or_shorten_the_log ... ok
+test raft::tests::duplicate_votes_cannot_elect_and_minority_cannot_commit ... ok
+test raft::tests::install_snapshot_retains_only_a_matching_tail_and_binds_term_and_digest ... ok
+test raft::tests::old_term_quorum_is_not_a_commit_and_out_of_order_rejections_do_not_rewind_match ... ok
+test raft::tests::forward_probe_after_follower_compacts_a_known_match_seed_3394 ... ok
+test raft::tests::log_batch_limits_include_large_command_catchup ... ok
+test raft::simulation::register::tests::cluster_checker_agrees_with_a_sequential_spec_on_small_histories ... ok
+test raft::simulation::tests::minimizer_keeps_only_the_causal_fault_families ... ok
+test raft::tests::read_index_needs_current_term_commit_recognized_leader_and_fresh_round ... ok
+test raft::tests::reboot_of_lagging_replica_recovers_across_bounded_batches ... ok
+test raft::tests::rejects_stale_history_and_preserves_a_single_vote_across_reboot ... ok
+test raft::tests::refuses_invalid_durable_state_and_junk_packets ... ok
+test raft::tests::raft_wire_mutation_corpus ... ok
+test sql::permissions::tests::delegated_table_scope_includes_nested_access ... ok
+test raft::tests::replay_is_deterministic_and_exercises_failures ... ok
+test raft::tests::single_voter_elects_and_commits_without_waiting_for_network ... ok
+test raft::tests::compacted_schedule_smoke ... ok
+test tx::retry_window::tests::inclusive_window_does_not_wrap ... ok
+test tx::retry_window::tests::maximum_receipt_pressure_retains_until_first_expired_apply ... ok
+test tx::retry_window::tests::public_and_internal_parse_canonical_ids_and_legacy_is_not_reserved ... ok
+test tx::retry_window::tests::reserved_malformed_tags_cannot_fall_back_to_legacy ... ok
+test tx::retry_window::tests::scope_keeps_deadline_but_is_not_accepted_as_client_nonce ... ok
+test raft::tests::raft_schedule_smoke ... ok
+test storage::wal::tests::dropping_fence_releases_lock_despite_shared_description ... ok
+test raft::tests::snapshot_retry_duplicate_corruption_reboot_and_no_rollback ... ok
+test tx::tests::history_oracle_distinguishes_strict_order_budget_abort_and_ranges ... ok
+test sql::sort::tests::spill_roundtrip_stable_and_checksummed ... ok
+test tx::tests::deterministic_expiry_and_lease_reclamation ... ok
+test tx::tests::idempotent_receipts_are_scoped_to_payload_and_survive_restart ... ok
+test tx::tests::dirty_nonrepeatable_and_phantom_reads ... ok
+test tx::tests::recovery_rejects_a_checksummed_image_with_a_bad_primary_mapping ... ok
+test tx::tests::phase5_snapshot_budget_preserves_canonical_bytes_and_keeps_writers_live ... ok
+test tx::tests::lost_update_conflict_is_durable_and_retry_resnapshots ... ok
+test tx::tests::concurrent_writers_same_snapshot_exactly_one_publishes ... ok
+test tx::tests::replica_digest_excludes_private_changes_and_local_timings ... ok
+test tx::tests::seeded_five_client_sql_histories_match_independent_serial_oracle ... ok
+test tx::tests::statement_and_transaction_atomicity ... ok
+test tx::tests::savepoints_recover_through_checkpoints_and_statement_failures ... ok
+test tx::tests::write_skew_disjoint_keys_and_serial_history ... ok
+test tx::tests::replay_after_crash_before_commit_fence ... ok
+test tx::tests::tag_eviction_reclaims_receipts ... ok
+test storage::phase5_failpoints::kill_matrix ... ok
+test raft::tests::raft_ten_thousand ... ok
+test raft::tests::raft_hundred_thousand ... ok
+test raft::tests::raft_snapshot_hundred_thousand ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.52s
+
+     Running unittests src/main.rs (../titan-p5-integrated/target/release/build/titan/6fba7fd326f9a37a/out/titan-6fba7fd326f9a37a)
+
+running 21 tests
+test node::durable::tests::stable_vote_cannot_change_or_disappear_within_one_term ... ok
+test node::durable::tests::suffix_recovery_and_directory_identity ... ok
+test node::durable::tests::incoming_snapshot_beyond_tail_does_not_allocate_or_fill_a_log_gap ... ok
+test protocol::tests::ambiguous_fields_and_empty_ids_never_reach_apply ... ok
+test protocol::tests::certificate_must_match_role_or_claimed_voter ... ok
+test protocol::tests::credentials_are_not_replicated ... ok
+test node::phase3_consistency::timed_out_batch_cannot_supply_votes_to_a_later_read ... ok
+test node::phase3_consistency::higher_term_invalidates_active_and_queued_batches_even_with_late_ack ... ok
+test protocol::tests::framing ... ok
+test protocol::tests::guarded_ids_are_explicit_and_never_accepted_as_transaction_handles ... ok
+test protocol::tests::separate_privileges_and_fail_closed ... ok
+test protocol::tests::writer_authorization_and_query_contract ... ok
+test tests::listeners_and_membership_are_explicit ... ok
+test node::phase3_consistency::ack_set_is_fresh_per_batch_and_compaction_preserves_the_fence ... ok
+test node::phase3_consistency::restarted_process_may_reuse_context_but_never_an_old_terms_votes ... ok
+test node::phase3_consistency::phase5_oversized_snapshot_defers_without_losing_the_committed_log ... ok
+test node::durable::tests::upgrades_legacy_header_preserves_suffix_and_rejects_bad_snapshot ... ok
+test node::tests::replay_only_the_missing_committed_suffix ... ok
+test protocol::tests::encoded_result_budget_has_exact_boundary ... ok
+test protocol::tests::decoder_rejects_malformed_frames_without_panics ... ok
+test node::tests::real_tcp_fencing_permissions_durable_retry_and_reopen ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/core_guarded_receipts.rs (../titan-p5-integrated/target/release/build/titan/4394b722a17c2b86/out/core_guarded_receipts-4394b722a17c2b86)
+
+running 5 tests
+test unmarked_r1_literal_is_not_treated_as_a_guarded_deadline ... ok
+test guarded_receipt_replays_identical_result_and_rejects_changed_payload_after_wal_reopen ... ok
+test guarded_upgrade_reads_the_exact_legacy_snapshot ... ok
+test first_guarded_admission_checks_both_inclusive_deadline_and_maximum_horizon ... ok
+test evicted_guarded_receipt_stays_expired_after_snapshot_and_reopen ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/phase2_raft_restart.rs (../titan-p5-integrated/target/release/build/titan/f57317dabcd21b74/out/phase2_raft_restart-f57317dabcd21b74)
+
+running 1 test
+test three_process_snapshot_reinstalls_lagging_engine_before_replaying_tail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+     Running tests/phase2_sql.rs (../titan-p5-integrated/target/release/build/titan/0615a4c719a84a44/out/phase2_sql-0615a4c719a84a44)
+
+running 4 tests
+test null_windows_group_binding_and_distinct_ordering ... ok
+test ordered_index_window_counts_accepted_rows_and_preserves_other_plans ... ok
+test reversed_and_intersecting_bounds_do_not_escape_or_panic ... ok
+test signed_min_literal_remainder_and_exact_aggregate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase2_storage.rs (../titan-p5-integrated/target/release/build/titan/dbd2910196ee5400/out/phase2_storage-dbd2910196ee5400)
+
+running 11 tests
+test head_cannot_disappear_in_a_nonempty_commit_epoch ... ok
+test read_only_path_excludes_writes_private_data_and_tagged_reads ... ok
+test aliased_receipts_cannot_return_an_unrelated_success_on_retry ... ok
+test missing_receipt_stops_recovery_before_replay ... ok
+test retry_bytes_cannot_be_substituted_and_legacy_receipts_recover ... ok
+test equal_index_divergence_and_valid_digest_malformed_body_rejected ... ok
+test legacy_large_image_recovers_and_migrates_on_first_write ... ok
+test immutable_snapshot_isolation_conflict_and_recovery ... ok
+test snapshot_transfers_private_branches_savepoints_and_exact_receipts ... ok
+test large_image_savepoints_reclaim_blocks_and_validate_contents ... ok
+test torn_snapshot_installation_reopens_at_exactly_one_complete_state ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/phase2_storage_profile.rs (../titan-p5-integrated/target/release/build/titan/80a033f070de52e2/out/phase2_storage_profile-80a033f070de52e2)
+
+running 2 tests
+test hundred_k ... ok
+test million ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.43s
+
+     Running tests/phase3_query.rs (../titan-p5-integrated/target/release/build/titan/cca8ed8abcaebe53/out/phase3_query-cca8ed8abcaebe53)
+
+running 7 tests
+test nulls_misses_repeats_and_post_join_where_are_not_lost ... ok
+test keyed_joins_preserve_stable_hash_probe_order_limits_and_aliases ... ok
+test nonidentical_index_encodings_fall_back_without_changing_comparison_semantics ... ok
+test runtime_row_bounds_do_not_reorder_later_join_through_derived_relation ... ok
+test reorder_multiway_keeps_original_slots_and_uses_both_indexes ... ok
+test measured_cardinality_changes_algorithm_in_both_directions ... ok
+test generated_transcripts_match_independent_nested_loop_oracle ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase3_scale.rs (../titan-p5-integrated/target/release/build/titan/e4ae9e73cc6b1d72/out/phase3_scale-e4ae9e73cc6b1d72)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/phase3_streaming_aggregate.rs (../titan-p5-integrated/target/release/build/titan/4815e66de9d3cd3d/out/phase3_streaming_aggregate-4815e66de9d3cd3d)
+
+running 5 tests
+test empty_null_zero_aliases_and_snapshot_isolation ... ok
+test guards_preserve_relational_operators ... ok
+test exact_integer_cancellation_and_explain_never_evaluates_overflow ... ok
+test compare_fused_with_general_path_and_independent_totals ... ok
+test real_scan_cap_is_still_enforced_and_streaming_bypasses_materialization ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/phase4_baseline.rs (../titan-p5-integrated/target/release/build/titan/2af49a6c4ce1eb51/out/phase4_baseline-2af49a6c4ce1eb51)
+
+running 1 test
+test phase4_baseline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/phase4_baseline_durability.rs (../titan-p5-integrated/target/release/build/titan/98e11a7de6abff7d/out/phase4_baseline_durability-98e11a7de6abff7d)
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+test phase4_baseline_acknowledged_sql_survives_kill ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/phase4_storage.rs (../titan-p5-integrated/target/release/build/titan/4cc88a113cea138a/out/phase4_storage-4cc88a113cea138a)
+
+running 8 tests
+
+running 1 test
+test rejected_budget_overflow_does_not_replace_unrelated_staged_changes ... ok
+test raw_store_does_not_get_silently_adopted ... ok
+test aba_and_blind_delete_conflict_before_unpinning_last_reader ... ok
+test concurrent_disjoint_writes_commit_but_write_skew_aborts ... ok
+test maximum_key_and_spanning_value_survive_recovery ... ok
+test acknowledged_batch_survives_exit_without_destructors ... ok
+test save_first_predecessor_per_active_interval_even_across_checkpoint ... ok
+test history_pressure_rejects_all_writes_before_wal_and_preserves_reader ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.18s
+
+     Running tests/phase4_storage_audit.rs (../titan-p5-integrated/target/release/build/titan/0267bf017d6dea48/out/phase4_storage_audit-0267bf017d6dea48)
+
+running 10 tests
+test failed_checkpoint_fences_until_recovery ... ok
+test negative_controls_and_aba ... ok
+test kill_after_acknowledgment ... ok
+test legal_limits_and_rejected_operations_are_atomic ... ok
+test write_limits_produce_real_io_errors ... ok
+test synchronized_ring_transfers ... ok
+test pinned_history_budget_and_retirement ... ok
+test every_wal_prefix_and_corruption ... ok
+test all_two_client_api_schedules ... ok
+test randomized_multiversion_history ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+
+     Running tests/phase5-kernel.rs (../titan-p5-integrated/target/release/build/titan/2d08038fe0df19b9/out/phase5_kernel-2d08038fe0df19b9)
+
+running 9 tests
+test rejects_bad_limits_context_and_overflow_before_reserving ... ok
+test rejects_each_individual_cap_without_drift_and_backs_off_bulk ... ok
+test reservation_returns_on_yield_and_every_terminal_path ... ok
+test sustained_noise_cannot_starve_other_owners_or_siblings ... ok
+test demo_rejects_bad_counts_bad_reads_and_arithmetic_overflow ... ok
+test short_reads_finish_inside_shared_workload_with_exact_principal_order ... ok
+test independent_reservation_model_matches_20k_mixed_decisions ... ok
+test real_record_store_snapshot_reads_are_stepped_during_sibling_work ... ok
+test queued_and_in_callback_cancellation_and_deadline_exhaustion ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/phase5_temporal.rs (../titan-p5-integrated/target/release/build/titan/821c80cba2eac6ef/out/phase5_temporal-821c80cba2eac6ef)
+
+running 8 tests
+test compare_and_append_race_allows_exactly_one_writer_per_watermark ... ok
+test retroactive_corrections_preserve_residual_intervals_and_old_beliefs ... ok
+test invalid_operations_leave_no_durable_trace_and_do_not_advance_the_head ... ok
+test foreign_point_data_and_out_of_band_writes_fail_closed ... ok
+test concurrent_blind_writes_reads_and_checkpoints_keep_an_exact_prefix ... ok
+test committed_history_survives_checkpoint_and_unacknowledged_torn_suffix ... ok
+test key_saturation_rejects_without_discarding_history ... ok
+test randomized_index_and_projection_agree_with_dense_business_calendar ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/phase5_temporal_capacity.rs (../titan-p5-integrated/target/release/build/titan/d7b2201d22d6854c/out/phase5_temporal_capacity-d7b2201d22d6854c)
+
+running 1 test
+test global_capacity_preserves_every_revision_across_full_reopen ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.01s
+
+     Running tests/sql.rs (../titan-p5-integrated/target/release/build/titan/206ac97fa7d5a684/out/sql-206ac97fa7d5a684)
+
+running 10 tests
+test aggregate_left_join_and_having ... ok
+test catalog_audit_rejects_bad_rows_and_dangling_uniques ... ok
+test ctes_and_subqueries ... ok
+test operator_measurements ... ok
+test input_and_resource_boundaries ... ok
+test rollback_violations_and_reopen ... ok
+test three_table_reorder_preserves_logical_columns_and_nulls ... ok
+test randomized_primary_key_model ... ok
+test parser_fuzz_seeded ... ok
+test stable_ordering_external_and_aliases ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/storage.rs (../titan-p5-integrated/target/release/build/titan/f1e77f13cd0aa5e5/out/storage-f1e77f13cd0aa5e5)
+
+running 9 tests
+
+running 1 test
+test binary_keys_empty_values_range_and_replay ... ok
+test process_exit_without_destructors_preserves_acknowledged_writes ... ok
+test stale_wal_prefix_after_checkpoint_does_not_break_next_restart ... ok
+test interrupted_checkpoint_on_both_sides_of_publication ... ok
+test committed_wal_loss_corrupt_header_payload_footer_or_snapshot_must_fail ... ok
+test multi_page_values_maximum_key_and_concurrent_clock_eviction ... ok
+test torn_unacknowledged_tail_is_not_a_partial_transaction ... ok
+test random_batches_against_independent_ordered_model ... ok
+test check_100k_splits_merges_reclamation_and_order ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/tx_amplification.rs (../titan-p5-integrated/target/release/build/titan/3dc45d383dd00eb2/out/tx_amplification-3dc45d383dd00eb2)
+
+running 1 test
+test hundred_thousand_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.72s
+
+   Doc-tests titan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running tests/phase4_storage.rs (../titan-p5-integrated/target/release/build/titan/4cc88a113cea138a/out/phase4_storage-4cc88a113cea138a)
+
+running 1 test
+test physical_wal_growth_for_one_row_does_not_scale_with_database_size ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.53s
+
+   Compiling titan v0.1.0 (<workspace>/core-durable-receipts)
+    Finished `release` profile [optimized] target(s) in 1.97s
+     Running unittests examples/phase5_replicated_points.rs (../titan-p5-integrated/target/release/build/titan/95aa93e0d50a0582/out/phase5_replicated_points-95aa93e0d50a0582)
+
+running 4 tests
+test tests::invalid_command_does_not_consume_a_log_slot ... ok
+test tests::same_fence_atomic_overlay_and_dedup_survive_reopen ... ok
+test tests::refuses_wrong_identity_missing_files_and_orphan_records ... ok
+test tests::operation_bounds_fit_one_atomic_publish_batch ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+test_cli_rejects_mixed_ids_and_uses_guarded_on_the_wire (test_core_guarded_client.GuardedSqlClient.test_cli_rejects_mixed_ids_and_uses_guarded_on_the_wire) ... ok
+test_exact_packet_survives_lost_reply_redirect_and_leader_change (test_core_guarded_client.GuardedSqlClient.test_exact_packet_survives_lost_reply_redirect_and_leader_change) ... ok
+test_expiry_is_terminal_at_pinned_voter (test_core_guarded_client.GuardedSqlClient.test_expiry_is_terminal_at_pinned_voter) ... ok
+test_expiry_is_terminal_even_after_an_ambiguous_attempt (test_core_guarded_client.GuardedSqlClient.test_expiry_is_terminal_even_after_an_ambiguous_attempt) ... ok
+test_legacy_requests_keep_existing_wire_and_timeout (test_core_guarded_client.GuardedSqlClient.test_legacy_requests_keep_existing_wire_and_timeout) ... ok
+test_mint_is_explicit_and_uses_absolute_index (test_core_guarded_client.GuardedSqlClient.test_mint_is_explicit_and_uses_absolute_index) ... ok
+test_pinned_voter_unknown_can_be_retried_verbatim_by_caller (test_core_guarded_client.GuardedSqlClient.test_pinned_voter_unknown_can_be_retried_verbatim_by_caller) ... ok
+test_retry_budget_exhaustion_preserves_original_id (test_core_guarded_client.GuardedSqlClient.test_retry_budget_exhaustion_preserves_original_id) ... ok
+test_validation_never_sends_or_mints (test_core_guarded_client.GuardedSqlClient.test_validation_never_sends_or_mints) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.003s
+
+OK
+exit_status=0

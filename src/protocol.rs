@@ -11,6 +11,7 @@ use std::io;
 use subtle::ConstantTimeEq;
 use titan::raft::Rpc;
 use titan::sql::permissions::{allows, Tables};
+use titan::tx::retry_window;
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt};
 
 pub const INPUT_LIMIT: usize = 2 * 1024 * 1024;
@@ -176,6 +177,7 @@ enum Request {
         #[serde(alias = "session")]
         tx: Option<String>,
         request_id: Option<String>,
+        guarded_request_id: Option<String>,
         timeout_entries: Option<u64>,
     },
     Status {},
@@ -272,6 +274,7 @@ pub fn decode_authenticated(bytes: &[u8], credentials: &Credentials, identity:Id
             params,
             tx,
             request_id,
+            guarded_request_id,
             timeout_entries,
         } => {
             if sql.trim().is_empty()
@@ -283,6 +286,12 @@ pub fn decode_authenticated(bytes: &[u8], credentials: &Credentials, identity:Id
                     "BAD_REQUEST",
                     "Expected nonempty SQL, scalar parameters and short transaction/request IDs",
                 ));
+            }
+            if guarded_request_id.is_some()
+                && (request_id.is_some() || tx.is_some() || timeout_entries.is_some()
+                    || titan::tx::is_control(&sql) || titan::sql::is_read(&sql))
+            {
+                return Err(error("BAD_REQUEST", "guarded_request_id is standalone mutating SQL only and cannot be combined with request_id, a session or lease"));
             }
             if !credentials.permits(role, &sql, false, tx.is_some()) {
                 return Err(denied());
@@ -299,6 +308,23 @@ pub fn decode_authenticated(bytes: &[u8], credentials: &Credentials, identity:Id
             }
             if let Some(id) = request_id {
                 query["request_id"] = Value::String(credentials.scoped(role,id).ok_or_else(bad)?);
+            }
+            if let Some(id) = guarded_request_id {
+                // Stable authorization scope for the existing shared role model.
+                // Credentials and grants are deliberately absent: rotating them
+                // within a role must not create a new logical request identity.
+                let scope = match role {
+                    Principal::Admin => "admin",
+                    Principal::Reader => "reader",
+                    Principal::Writer => "writer",
+                    Principal::Peer => return Err(denied()),
+                };
+                let hash = Sha256::digest(serde_json::to_vec(&("titan-guarded-sql/v1",scope,&id)).map_err(|_| bad())?);
+                let tagged = retry_window::scope_public(&id,&format!("{hash:x}"))
+                    .map_err(|e| error(e.code(),e.message()))?
+                    .ok_or_else(|| error("REQUEST_ID_MALFORMED","Expected r1.<index>.<32 lowercase hex>"))?;
+                query["guarded_request"] = Value::Bool(true);
+                query["request_id"] = Value::String(tagged);
             }
             if serde_json::to_vec(&query).map_err(|_| bad())?.len() > SQL_LIMIT {
                 return Err(error("FRAME_LIMIT", "SQL command exceeds 1 MiB"));
@@ -384,6 +410,29 @@ mod tests {
     }
     fn parse(value: Value) -> Result<Command, Value> {
         decode(&serde_json::to_vec(&value).unwrap(), &creds())
+    }
+
+    #[test]
+    fn guarded_ids_are_explicit_and_never_accepted_as_transaction_handles() {
+        let id = "r1.120.00112233445566778899aabbccddeeff";
+        let sql = "UPDATE t SET id=2 WHERE id=1";
+        let Command::Sql(payload) = parse(json!({"type":"sql","token":KEY,"sql":sql,"guarded_request_id":id})).unwrap_or_else(|e| panic!("{e}"))
+        else { panic!("guarded SQL must use replicated SQL"); };
+        assert_eq!(payload["guarded_request"], true);
+        let scoped = payload["request_id"].as_str().unwrap();
+        assert_ne!(scoped, id);
+        assert!(scoped.starts_with("r1.120."));
+        assert!(retry_window::parse_public(scoped).is_err());
+        assert!(retry_window::parse_internal(scoped).unwrap().is_some());
+        assert!(parse(json!({"type":"sql","token":KEY,"sql":sql,"guarded_request_id":id,"request_id":"legacy"})).is_err());
+        assert!(parse(json!({"type":"sql","token":KEY,"sql":sql,"guarded_request_id":id,"tx":"ordinary-tx"})).is_err());
+        assert!(parse(json!({"type":"sql","token":KEY,"sql":"SELECT 1","guarded_request_id":id})).is_err());
+        assert!(parse(json!({"type":"sql","token":KEY,"sql":"BEGIN","guarded_request_id":id})).is_err());
+        assert!(parse(json!({"type":"sql","token":KEY,"sql":sql,"guarded_request_id":scoped})).is_err());
+        let Command::Sql(legacy) = parse(json!({"type":"sql","token":KEY,"sql":sql,"request_id":id})).unwrap_or_else(|e| panic!("{e}"))
+        else { panic!("legacy must still execute separately"); };
+        assert_eq!(legacy["request_id"], id);
+        assert!(legacy.get("guarded_request").is_none());
     }
 
     #[test]

@@ -216,7 +216,7 @@ mod tests {
             (48, 1025, false),
             (1, 0, true),
         ] {
-            let frame = json!({"op":"put","key":"È™".repeat(k),"value":"ðŸ’¾".repeat(v)}).to_string();
+            let frame = json!({"op":"put","key":"\u{0219}".repeat(k),"value":"\u{1f4be}".repeat(v)}).to_string();
             assert_eq!(parse(frame.as_bytes()).is_ok(), ok);
         }
     }

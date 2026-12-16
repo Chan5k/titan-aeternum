@@ -554,7 +554,22 @@ impl Node {
                     match result {
                         Ok(data) => json!({"ok":true,"index":index,"term":term,"result":data}),
                         Err(msg) => {
-                            json!({"ok":false,"code":"SQL_ERROR","error":msg,"index":index,"term":term})
+                            let code = if entry.command["guarded_request"] == true {
+                                if msg.starts_with("REQUEST_EXPIRED:") {
+                                    "REQUEST_EXPIRED"
+                                } else if msg.starts_with("REQUEST_ID_WINDOW_TOO_FAR:") {
+                                    "REQUEST_ID_WINDOW_TOO_FAR"
+                                } else if msg
+                                    .starts_with("request_id reused with a different command")
+                                {
+                                    "REQUEST_ID_CONFLICT"
+                                } else {
+                                    "SQL_ERROR"
+                                }
+                            } else {
+                                "SQL_ERROR"
+                            };
+                            json!({"ok":false,"code":code,"error":msg,"index":index,"term":term})
                         }
                     }
                 };
@@ -611,7 +626,7 @@ impl Node {
                 self.metrics.timed_out += 1;
                 let _ = waiter.reply.send(json!({
                     "ok":false, "code":"TIMEOUT","index":index,"term":waiter.term, "leader_id":self.raft.leader_id,
-                    "error":"Commit unconfirmed. Outcome unknown; retry with exactly the same request_id and SQL."
+                    "error":"Commit unconfirmed. For guarded SQL, retry the exact same token and body; if expired, reconcile first. Legacy receipt retention is bounded; do not assume a late retry is safe."
                 }));
             }
         }

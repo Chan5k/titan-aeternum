@@ -1,0 +1,15 @@
+test_cli_rejects_mixed_ids_and_uses_guarded_on_the_wire (test_core_guarded_client.GuardedSqlClient.test_cli_rejects_mixed_ids_and_uses_guarded_on_the_wire) ... ok
+test_exact_packet_survives_lost_reply_redirect_and_leader_change (test_core_guarded_client.GuardedSqlClient.test_exact_packet_survives_lost_reply_redirect_and_leader_change) ... ok
+test_expiry_is_terminal_at_pinned_voter (test_core_guarded_client.GuardedSqlClient.test_expiry_is_terminal_at_pinned_voter) ... ok
+test_expiry_is_terminal_even_after_an_ambiguous_attempt (test_core_guarded_client.GuardedSqlClient.test_expiry_is_terminal_even_after_an_ambiguous_attempt) ... ok
+test_legacy_requests_keep_existing_wire_and_timeout (test_core_guarded_client.GuardedSqlClient.test_legacy_requests_keep_existing_wire_and_timeout) ... ok
+test_mint_is_explicit_and_uses_absolute_index (test_core_guarded_client.GuardedSqlClient.test_mint_is_explicit_and_uses_absolute_index) ... ok
+test_pinned_server_ambiguity_preserves_token_and_reply_without_retry (test_core_guarded_client.GuardedSqlClient.test_pinned_server_ambiguity_preserves_token_and_reply_without_retry) ... ok
+test_pinned_voter_unknown_can_be_retried_verbatim_by_caller (test_core_guarded_client.GuardedSqlClient.test_pinned_voter_unknown_can_be_retried_verbatim_by_caller) ... ok
+test_retry_budget_exhaustion_preserves_original_id (test_core_guarded_client.GuardedSqlClient.test_retry_budget_exhaustion_preserves_original_id) ... ok
+test_validation_never_sends_or_mints (test_core_guarded_client.GuardedSqlClient.test_validation_never_sends_or_mints) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK

@@ -254,17 +254,32 @@ impl Store {
         self.scan(start, Some(end))
     }
 
-    pub fn prefix(&self, prefix: &[u8]) -> io::Result<Vec<Record>> {
+    fn prefix_end(prefix: &[u8]) -> Option<Vec<u8>> {
         let mut end = prefix.to_vec();
         while end.last() == Some(&u8::MAX) {
             end.pop();
         }
-        if let Some(b) = end.last_mut() {
-            *b += 1;
-            self.scan(prefix, Some(&end))
-        } else {
-            self.scan(prefix, None)
-        }
+        *end.last_mut()? += 1;
+        Some(end)
+    }
+
+    pub fn prefix(&self, prefix: &[u8]) -> io::Result<Vec<Record>> {
+        self.scan(prefix, Self::prefix_end(prefix).as_deref())
+    }
+
+    /// Enumerate a bounded set of physical keys without loading values
+    /// (including overflow chains) just to stage their deletion.
+    pub(crate) fn prefix_keys(&self, prefix: &[u8], limit: usize) -> io::Result<Vec<Vec<u8>>> {
+        self.healthy()?;
+        let mut keys = Vec::new();
+        self.index.visit(prefix, Self::prefix_end(prefix).as_deref(), |key, _| {
+            if keys.len() >= limit {
+                return Err(invalid("key inventory exceeds limit"));
+            }
+            keys.push(key.to_vec());
+            Ok(())
+        })?;
+        Ok(keys)
     }
 
     /// Atomically persist an ordered batch. Deletes use None; Some(empty) is

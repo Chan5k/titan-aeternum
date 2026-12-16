@@ -1,0 +1,1 @@
+{"cases": 113, "limit": "archived observations; not a new native execution or a power-loss test", "operations": ["update", "insert", "delete", "install", "migrate", "activate", "materialize"], "raw_sha256": "f2ca333856fc4e3518d48601f710d7d612f9a20d7cf7f32a34a64fab73022524", "snapshot_groups": 14}

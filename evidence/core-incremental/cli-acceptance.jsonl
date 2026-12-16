@@ -1,0 +1,20 @@
+{"check": "binaries", "legacy_sha256": "973ddd5a52bea1e013f712e13bdb28b4f5b671444ca30262bbb2ddd1c1f9c6eb", "sha256": "68ba45aea68b4ea5b911667379510174f01b424d4d205d9987aa84edac763db6"}
+{"check": "pr1_native", "data_sha256": "7df33b91c0bf6dd720e384f0d12794bdc977296fca3e14ef257658c055ff9124", "deduplicated": 0, "rows": [[1, 5]], "version": 4, "writes": 3}
+{"check": "offline_upgrade", "exit_code": 0, "matched_stderr": null}
+{"check": "repeat_upgrade", "exit_code": 0, "matched_stderr": null}
+{"check": "pr1_refuses_migrated_anchor", "exit_code": 1, "matched_stderr": "transaction state missing or unsupported format"}
+{"check": "active_node_lock", "exit_code": 1, "matched_stderr": "Cannot lock node directory"}
+{"check": "retained_pr1_receipt", "data_sha256": "7df33b91c0bf6dd720e384f0d12794bdc977296fca3e14ef257658c055ff9124", "deduplicated": 1, "original_index": 4, "retry_index": 6, "rows": [[1, 5]], "version": 4, "writes": 3}
+{"applied_index": 7, "check": "reader_cannot_update", "code": "UNAUTHORIZED"}
+{"check": "admin_point_commit", "data_sha256": "835baf7d15c012e15f7ededf61417b3c053f2706333180dd3d9adc7c2b12935e", "deduplicated": 1, "logical_image_bytes": 0, "payload_bytes": 56, "rows": [[1, 12]], "version": 8, "writes": 4}
+{"check": "writer_point_commit", "data_sha256": "45e3a3e5b4b704bb7702cf41e735513979544ceb2ca794d98ca3db0de554fbd6", "deduplicated": 1, "logical_image_bytes": 0, "payload_bytes": 56, "rows": [[1, 19]], "version": 9, "writes": 5}
+{"applied_index": 9, "check": "reader_cannot_replay_writer_receipt", "code": "UNAUTHORIZED"}
+{"check": "pr1_refuses_active_row_overlay", "exit_code": 1, "matched_stderr": "transaction state missing or unsupported format"}
+{"applied_index": 10, "check": "rotated_credential_rejected", "code": "UNAUTHORIZED"}
+{"check": "writer_rotation", "data_sha256": "45e3a3e5b4b704bb7702cf41e735513979544ceb2ca794d98ca3db0de554fbd6", "deduplicated": 2, "original_index": 9, "retry_index": 11, "rows": [[1, 19]], "version": 9, "writes": 5}
+{"check": "admin_restart", "data_sha256": "45e3a3e5b4b704bb7702cf41e735513979544ceb2ca794d98ca3db0de554fbd6", "deduplicated": 3, "original_index": 8, "retry_index": 12, "rows": [[1, 19]], "version": 9, "writes": 5}
+{"applied_index": 13, "check": "revoked_writer_cannot_replay", "code": "UNAUTHORIZED"}
+{"applied_index": 13, "check": "revoked_writer_cannot_mutate", "code": "UNAUTHORIZED"}
+{"applied_index": 13, "check": "revoked_writer_cannot_read", "code": "UNAUTHORIZED"}
+{"check": "restored_grant_replay", "data_sha256": "45e3a3e5b4b704bb7702cf41e735513979544ceb2ca794d98ca3db0de554fbd6", "deduplicated": 4, "original_index": 9, "retry_index": 15, "rows": [[1, 19]], "version": 9, "writes": 5}
+{"check": "cli_acceptance_passed", "transport": "loopback_native_json", "voters": 1}

@@ -131,22 +131,30 @@ struct Node {
     _lock: fs::File,
 }
 
+pub(crate) fn lock_data_dir(path: &std::path::Path) -> io::Result<fs::File> {
+    let lock = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(path.join("node.lock"))?;
+    lock.try_lock()
+        .map_err(|e| io::Error::other(format!("Cannot lock node directory: {e}")))?;
+    Ok(lock)
+}
+
 impl Node {
     fn open(cfg: &Config, network: Arc<Network>) -> io::Result<Self> {
         fs::create_dir_all(&cfg.data)?;
-        let lock = fs::OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .read(true)
-            .write(true)
-            .open(cfg.data.join("node.lock"))?;
-        lock.try_lock()
-            .map_err(|e| io::Error::other(format!("Cannot lock node directory: {e}")))?;
+        let lock = lock_data_dir(&cfg.data)?;
         let voters = cfg.peers.keys().copied().collect::<Vec<_>>();
         let quorum = voters.len() / 2 + 1;
         let (journal, stable) = Journal::open(&cfg.data.join("raft"), cfg.id, &voters)?;
         let raft = Raft::try_new(cfg.id, voters, stable, rand::random()).map_err(crate::invalid)?;
-        let engine = Engine::open(cfg.data.join("engine"))?;
+        let mut engine = Engine::open(cfg.data.join("engine"))?;
+        if std::env::var("TITAN_INCREMENTAL_SQL").as_deref() == Ok("1") {
+            engine.enable_incremental();
+        }
         if engine.applied_index() > raft.stable.commit_index {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,

@@ -12,9 +12,11 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::io;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 pub mod history;
+mod incremental;
+use incremental::Overlay;
 pub mod retry_window;
 #[cfg(test)]
 mod tests;
@@ -38,6 +40,24 @@ fn bad(msg: impl Into<String>) -> io::Error {
 fn encode(v: &impl Serialize) -> io::Result<Vec<u8>> {
     serde_json::to_vec(v).map_err(|e| bad(e.to_string()))
 }
+fn canonical_digest(db: &Database) -> io::Result<[u8; 32]> {
+    struct Sink(Sha256);
+    impl io::Write for Sink {
+        fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+            self.0.update(data);
+            Ok(data.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut writer = io::BufWriter::with_capacity(64 * 1024, Sink(Sha256::new()));
+    serde_json::to_writer(&mut writer, db).map_err(|e| bad(e.to_string()))?;
+    let sink = writer.into_inner().map_err(|e| e.into_error())?;
+    Ok(sink.0.finalize().into())
+}
+
 fn decode<T: DeserializeOwned>(v: &[u8]) -> io::Result<T> {
     serde_json::from_slice(v).map_err(|e| bad(e.to_string()))
 }
@@ -516,6 +536,10 @@ struct ApplyProfile {
     clone_and_expire_us: u64,
     execute_and_receipt_us: u64,
     logical_image_encode_us: u64,
+    logical_image_bytes: usize,
+    incremental: bool,
+    incremental_payload_bytes: usize,
+    incremental_reanchored: bool,
     image_hash_and_dedup_us: u64,
     gc_and_metadata_us: u64,
     durable_store_us: u64,
@@ -533,34 +557,15 @@ pub struct Engine {
     // Observability only; no digest affects SQL or Raft decisions.
     image_hashes: BTreeMap<u64, [u8; 32]>,
     image_sizes: BTreeMap<u64, usize>,
+    overlay: Option<Overlay>,
+    incremental_enabled: bool,
+    status_digest: OnceLock<[u8; 32]>,
 }
 
 impl Engine {
     pub fn open(dir: impl AsRef<Path>) -> io::Result<Self> {
         let store = Store::open(dir)?;
-        let state: State = match (store.try_get(META)?, store.try_get(GUARDED_META)?) {
-            (Some(_), Some(_)) => return Err(bad("conflicting transaction metadata versions")),
-            (Some(data), None) => {
-                let state: State = decode(&data)?;
-                if state.guarded_format {
-                    return Err(bad("guarded receipt metadata stored with legacy key"));
-                }
-                state
-            }
-            (None, Some(data)) => {
-                let state: State = decode(&data)?;
-                if !state.guarded_format || encode(&state)? != data {
-                    return Err(bad("non-canonical guarded receipt metadata"));
-                }
-                state
-            }
-            (None, None) => {
-                if !store.prefix(b"tx/")?.is_empty() {
-                    return Err(bad("transaction state missing or unsupported format"));
-                }
-                State::default()
-            }
-        };
+        let (state, overlay) = incremental::read_meta(&store)?;
         state.check()?;
         for r in &state.receipts {
             let _ = validate_receipt(r, &required(&store, &result_key(r.index))?)?;
@@ -568,7 +573,9 @@ impl Engine {
         let mut images = Images::new();
         let mut blocks = Blocks::default();
         for index in state.reachable() {
-            let db = if index == 0 {
+            let db = if let Some(overlay) = &overlay {
+                overlay.load(&store, &mut blocks)?
+            } else if index == 0 {
                 Database::default()
             } else {
                 decode(&blocks.load(&store, index, required(&store, &image_key(index))?)?)?
@@ -592,8 +599,17 @@ impl Engine {
             last_apply: None,
             image_hashes,
             image_sizes,
+            incremental_enabled: overlay.is_some(),
+            overlay,
+            status_digest: OnceLock::new(),
         })
     }
+    /// Enable the experimental physical row projection on this local voter.
+    /// This changes no replicated decisions or logical snapshot bytes.
+    pub fn enable_incremental(&mut self) {
+        self.incremental_enabled = true;
+    }
+
     /// Evaluate only a verified autocommit read on this visible image. The
     /// caller must establish leadership with a fresh quorum AND apply the
     /// resulting read barrier before invoking this, in the same actor turn.
@@ -602,6 +618,9 @@ impl Engine {
         if command.get("type").is_some_and(|t| t != "sql")
             || optional_id(command, "tx")?.is_some()
             || optional_id(command, "request_id")?.is_some()
+            || ["guarded_request", "guarded_request_id", "session", "timeout_entries"]
+                .iter()
+                .any(|key| command.get(key).is_some())
         {
             return Err("only untagged autocommit queries can use a read barrier".into());
         }
@@ -777,7 +796,14 @@ impl Engine {
         if !cursor.is_empty() {
             return Err(bad("trailing bytes in transaction snapshot"));
         }
-        for &version in self.images.keys() {
+        if let Some(overlay) = &self.overlay {
+            overlay.clear(&self.store, &mut batch)?;
+        }
+        let old_physical: Vec<u64> = match &self.overlay {
+            Some(o) => vec![o.anchor],
+            None => self.images.keys().copied().collect(),
+        };
+        for version in old_physical {
             if version != 0 && !images.contains_key(&version) {
                 batch.push((image_key(version), None));
             }
@@ -788,10 +814,19 @@ impl Engine {
             }
         }
         blocks.reclaim(&self.blocks, &state.reachable(), &mut batch);
-        self.write_meta(&state, meta.to_vec(), &mut batch);
+        let next_overlay = if self.overlay.is_some() && state.head != 0 && state.active.is_empty() {
+            let overlay = Overlay::new(state.head, image_hashes[&state.head]);
+            overlay.write_meta(&state, &mut batch)?;
+            Some(overlay)
+        } else {
+            self.write_meta(&state, meta.to_vec(), &mut batch);
+            None
+        };
         self.store.apply(&batch)?;
         self.blocks = blocks;
         self.last_apply = None;
+        self.overlay = next_overlay;
+        self.status_digest = OnceLock::new();
         self.images = images;
         self.image_hashes = image_hashes;
         self.image_sizes = image_sizes;
@@ -826,8 +861,24 @@ impl Engine {
                 })
             })
             .collect::<Vec<_>>();
+        let hash = match self.image_hashes.get(&s.head).copied() {
+            Some(hash) => Ok(hash),
+            None => match self.status_digest.get() {
+                Some(hash) => Ok(*hash),
+                None => canonical_digest(self.images[&s.head].as_ref()).map(|hash| {
+                    let _ = self.status_digest.set(hash);
+                    hash
+                }),
+            },
+        };
+        let (hash, hash_error) = match hash {
+            Ok(hash) => (Some(hash.iter().map(|b| format!("{b:02x}")).collect::<String>()), None),
+            Err(error) => (None, Some(error.to_string())),
+        };
         json!({
-            "data_sha256":self.image_hashes[&s.head].iter().map(|b|format!("{b:02x}")).collect::<String>(),
+            "data_sha256":hash,"data_hash_error":hash_error,
+            "incremental_sql":self.incremental_enabled,
+            "incremental_overlay":self.overlay.as_ref().map(|o| json!({"anchor":o.anchor,"rows":o.rows,"indexes":o.indexes,"payload_bytes":o.payload_bytes})),
             "applied_index":s.applied,"version":s.version,"versions":self.images.len(),
             "committed":s.committed,"aborted":s.aborted,"expired":s.expired,"conflicts":s.conflicts,
             "reads":s.reads,"writes":s.writes,"deduplicated":s.deduplicated,
@@ -849,6 +900,43 @@ impl Engine {
             META
         };
         batch.push((key.to_vec(), Some(data)));
+    }
+
+    fn plan_incremental(
+        &self,
+        state: &State,
+        command: &Value,
+    ) -> Option<Result<(Value, Option<sql::PointWrite>), String>> {
+        if !self.incremental_enabled
+            || self.state.head == 0
+            || !self.state.active.is_empty()
+            || !state.active.is_empty()
+            || command.get("type").and_then(Value::as_str) != Some("sql")
+            || optional_id(command, "tx").ok()?.is_some()
+        {
+            return None;
+        }
+        let text = command.get("sql").and_then(Value::as_str)?;
+        // SQL statements resembling transaction controls must still use the
+        // engine's original control parser, including its error handling.
+        if !matches!(parse_control(text), Ok(None)) {
+            return None;
+        }
+        let params = match command.get("params") {
+            None | Some(Value::Null) => &[][..],
+            Some(Value::Array(v)) => v.as_slice(),
+            _ => return None,
+        };
+        if self.overlay.as_ref().is_some_and(Overlay::should_reanchor) {
+            return None;
+        }
+        let planned = self.images[&self.state.head].plan_point(text, params)?;
+        if let Ok((_, Some(write))) = &planned {
+            if !Overlay::supports(write) {
+                return None;
+            }
+        }
+        Some(planned)
     }
 
     fn cached(&self, receipt: &Receipt, command: &Value) -> io::Result<Outcome> {
@@ -924,6 +1012,7 @@ impl Engine {
             }
             Ok(())
         });
+        let mut point = None;
         let result = match (previous, id, admission) {
             (_, Err(message), _) | (_, _, Err(message)) => Err(message),
             (Some(receipt), _, _) => {
@@ -935,7 +1024,23 @@ impl Engine {
                 if guarded {
                     state.guarded_format = true;
                 }
-                let answer = state.execute(command, &mut images);
+                let answer = match self.plan_incremental(&state, command) {
+                    Some(Ok((result, write))) => {
+                        state.writes += 1;
+                        state.head = index;
+                        state.version = index;
+                        state.committed += 1;
+                        state.event("autocommit", "commit");
+                        point = Some(write);
+                        Ok(result)
+                    }
+                    Some(Err(error)) => {
+                        state.aborted += 1;
+                        state.event("autocommit", "error");
+                        Err(error)
+                    }
+                    None => state.execute(command, &mut images),
+                };
                 if let Ok(Some(id)) = id {
                     let hash = Sha256::digest(encode(command)?).into();
                     if state.receipts.len() >= RETRIES {
@@ -987,45 +1092,121 @@ impl Engine {
                 answer
             }
         };
-        // At most one immutable image is generated by a log entry. BEGIN,
-        // SAVEPOINT and COMMIT transfer references, never copying table data.
         let executed = Instant::now();
         let mut encoded = executed;
+        let mut logical_image_bytes = 0;
+        let mut incremental_payload_bytes = 0;
+        let mut incremental_reanchored = false;
+        let is_incremental = point.is_some();
+        let old_head = self.state.head;
         let mut image_hashes = self.image_hashes.clone();
         let mut image_sizes = self.image_sizes.clone();
         let mut blocks = self.blocks.clone();
-        if let Some(db) = images.get(&index) {
-            let data = encode(db)?;
-            encoded = Instant::now();
-            let digest = Sha256::digest(&data).into();
-            image_hashes.insert(index, digest);
-            image_sizes.insert(index, data.len());
-            let data = blocks.stage(index, data, digest, &mut batch)?;
-            batch.push((image_key(index), Some(data)));
+        let mut overlay = self.overlay.clone();
+        let live = state.reachable();
+
+        if let Some(write) = &point {
+            // Validate and stage against the old visible image. No row, index
+            // or logical-version change is published in memory before fsync.
+            let db = self.images[&old_head].as_ref();
+            let size = image_sizes[&old_head];
+            let next_size = match write {
+                Some(write) => db.point_image_size(size, write).map_err(bad)?,
+                None => size,
+            };
+            if next_size > SNAP_LIMIT {
+                return Err(bad("transaction image exceeds storage limit"));
+            }
+            image_sizes.insert(index, next_size);
+            if let Some(digest) = image_hashes.get(&old_head).copied().filter(|_| write.is_none()) {
+                image_hashes.insert(index, digest);
+            }
+            let target = overlay.get_or_insert_with(|| Overlay::new(old_head, self.image_hashes[&old_head]));
+            incremental_payload_bytes = target.stage(&self.store, db, write.as_ref(), &mut batch)?;
+        } else {
+            // A successful BEGIN pins the current logical image; a non-point
+            // write creates another. Re-anchor atomically before either is
+            // made visible. No-op controls, replays or errors keep V3 intact.
+            let materialize = overlay.is_some() && (state.head != old_head || !state.active.is_empty());
+            let mut store_images = Vec::new();
+            if images.contains_key(&index) {
+                store_images.push(index);
+            }
+            let old_physical = match &overlay {
+                Some(current) if materialize => {
+                    incremental_reanchored = true;
+                    current.clear(&self.store, &mut batch)?;
+                    if live.contains(&old_head) && current.anchor != old_head {
+                        store_images.push(old_head);
+                    }
+                    let anchor = current.anchor;
+                    overlay = None;
+                    vec![anchor]
+                }
+                Some(_) => vec![],
+                None => self.images.keys().copied().collect(),
+            };
+            for version in store_images {
+                let data = encode(images[&version].as_ref())?;
+                logical_image_bytes += data.len();
+                encoded = Instant::now();
+                let digest = Sha256::digest(&data).into();
+                image_hashes.insert(version, digest);
+                image_sizes.insert(version, data.len());
+                let data = blocks.stage(version, data, digest, &mut batch)?;
+                batch.push((image_key(version), Some(data)));
+            }
+            if overlay.is_none() {
+                let mut reclaim = materialize;
+                for version in old_physical {
+                    if !live.contains(&version) && version != 0 {
+                        reclaim = true;
+                        batch.push((image_key(version), None));
+                    }
+                }
+                if reclaim {
+                    blocks.reclaim(&self.blocks, &live, &mut batch);
+                }
+                if materialize && state.head != 0 && state.active.is_empty() {
+                    let digest = image_hashes.get(&state.head).copied()
+                        .ok_or_else(|| bad("missing materialized anchor digest"))?;
+                    overlay = Some(Overlay::new(state.head, digest));
+                }
+            }
         }
         let staged = Instant::now();
-        let live = state.reachable();
-        images.retain(|version, _| {
-            let keep = live.contains(version);
-            if !keep && *version != 0 {
-                batch.push((image_key(*version), None));
-            }
-            keep
-        });
-        if live.len() != self.images.len()
-            || !self.images.keys().all(|version| live.contains(version))
-        {
-            blocks.reclaim(&self.blocks, &live, &mut batch);
+        if let Some(overlay) = &overlay {
+            overlay.write_meta(&state, &mut batch)?;
+        } else {
+            self.write_meta(&state, encode(&state)?, &mut batch);
         }
-        self.write_meta(&state, encode(&state)?, &mut batch);
         let serialized = Instant::now();
         self.store.apply(&batch)?;
         let persisted = Instant::now();
+        if let Some(write) = point {
+            // The point branch is allowed only with no remaining user snapshot
+            // pins; no Arc is exposed to clients. Drop the self-owned shadow
+            // reference so applying a point never clones the table or its rows.
+            let mut db = images.remove(&old_head).ok_or_else(|| bad("missing point source"))?;
+            self.images.clear();
+            if let Some(write) = write {
+                Arc::get_mut(&mut db)
+                    .ok_or_else(|| bad("incremental database image unexpectedly shared"))?
+                    .apply_point(&write)
+                    .map_err(bad)?;
+            }
+            images.insert(index, db);
+        }
+        images.retain(|version, _| live.contains(version));
         image_hashes.retain(|version, _| live.contains(version));
         image_sizes.retain(|version, _| live.contains(version));
         self.image_hashes = image_hashes;
         self.image_sizes = image_sizes;
         self.blocks = blocks;
+        self.overlay = overlay;
+        if state.head != old_head {
+            self.status_digest = OnceLock::new();
+        }
         self.images = images;
         self.state = state;
         self.last_apply = Some(ApplyProfile {
@@ -1033,6 +1214,10 @@ impl Engine {
             clone_and_expire_us: prepared.duration_since(start).as_micros() as u64,
             execute_and_receipt_us: executed.duration_since(prepared).as_micros() as u64,
             logical_image_encode_us: encoded.duration_since(executed).as_micros() as u64,
+            logical_image_bytes,
+            incremental: is_incremental,
+            incremental_payload_bytes,
+            incremental_reanchored,
             image_hash_and_dedup_us: staged.duration_since(encoded).as_micros() as u64,
             gc_and_metadata_us: serialized.duration_since(staged).as_micros() as u64,
             durable_store_us: persisted.duration_since(serialized).as_micros() as u64,

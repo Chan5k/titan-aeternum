@@ -1,0 +1,233 @@
+{
+  "sha256": "fbd3acae5ddbbdf9b2700ff6e01eeb4e200576513ba53161d922b97221194f7c",
+  "trials": [
+    {
+      "voters": 1,
+      "pipeline": false,
+      "operations": 96,
+      "clients": 8,
+      "tps": 659.25,
+      "latency": {
+        "n": 96,
+        "max_ns": 13530769,
+        "p50_ns": 11770887,
+        "p95_ns": 12885814,
+        "p99_ns": 13530769,
+        "p99_9_ns": 13530769
+      },
+      "resource_window_ns": 146998535,
+      "leader_cpu_one_core_pct": 13.6,
+      "peak_rss_KiB_per_voter": [
+        5564
+      ],
+      "observed_sync_calls_from_store_deltas": 384,
+      "replication_bytes_per_s": 0,
+      "lag_after_clients": {},
+      "dispatch_depth_mean": {},
+      "term_changes": 0,
+      "storage_and_wire_deltas": {
+        "engine_sequence": 96,
+        "raft_sequence": 96,
+        "replication_tx": 0,
+        "errors": 0
+      },
+      "follower_restart_to_observed_catchup_ns": null
+    },
+    {
+      "voters": 1,
+      "pipeline": true,
+      "operations": 96,
+      "clients": 8,
+      "tps": 574.02,
+      "latency": {
+        "n": 96,
+        "max_ns": 20025739,
+        "p50_ns": 13152520,
+        "p95_ns": 18051533,
+        "p99_ns": 20025739,
+        "p99_9_ns": 20025739
+      },
+      "resource_window_ns": 168388169,
+      "leader_cpu_one_core_pct": 17.8,
+      "peak_rss_KiB_per_voter": [
+        5524
+      ],
+      "observed_sync_calls_from_store_deltas": 384,
+      "replication_bytes_per_s": 0,
+      "lag_after_clients": {},
+      "dispatch_depth_mean": {},
+      "term_changes": 0,
+      "storage_and_wire_deltas": {
+        "engine_sequence": 96,
+        "raft_sequence": 96,
+        "replication_tx": 0,
+        "errors": 0
+      },
+      "follower_restart_to_observed_catchup_ns": null
+    },
+    {
+      "voters": 3,
+      "pipeline": false,
+      "operations": 96,
+      "clients": 8,
+      "tps": 283.91,
+      "latency": {
+        "n": 96,
+        "max_ns": 32198890,
+        "p50_ns": 27668168,
+        "p95_ns": 31079316,
+        "p99_ns": 32198890,
+        "p99_9_ns": 32198890
+      },
+      "resource_window_ns": 340516390,
+      "leader_cpu_one_core_pct": 29.4,
+      "peak_rss_KiB_per_voter": [
+        5676,
+        5440,
+        5456
+      ],
+      "observed_sync_calls_from_store_deltas": 1728,
+      "replication_bytes_per_s": 1656932,
+      "lag_after_clients": {
+        "2": 0,
+        "3": 0
+      },
+      "dispatch_depth_mean": {},
+      "term_changes": 0,
+      "storage_and_wire_deltas": {
+        "engine_sequence": 288,
+        "raft_sequence": 576,
+        "replication_tx": 583038,
+        "errors": 0
+      },
+      "follower_restart_to_observed_catchup_ns": 68152661
+    },
+    {
+      "voters": 3,
+      "pipeline": true,
+      "operations": 96,
+      "clients": 8,
+      "tps": 325.51,
+      "latency": {
+        "n": 96,
+        "max_ns": 35704405,
+        "p50_ns": 23826665,
+        "p95_ns": 32443941,
+        "p99_ns": 35704405,
+        "p99_9_ns": 35704405
+      },
+      "resource_window_ns": 296064765,
+      "leader_cpu_one_core_pct": 16.9,
+      "peak_rss_KiB_per_voter": [
+        5644,
+        5380,
+        5460
+      ],
+      "observed_sync_calls_from_store_deltas": 1298,
+      "replication_bytes_per_s": 317965,
+      "lag_after_clients": {
+        "2": 0,
+        "3": 0
+      },
+      "dispatch_depth_mean": {
+        "2": 3.898,
+        "3": 3.899
+      },
+      "term_changes": 0,
+      "storage_and_wire_deltas": {
+        "engine_sequence": 288,
+        "raft_sequence": 361,
+        "replication_tx": 97531,
+        "errors": 0
+      },
+      "follower_restart_to_observed_catchup_ns": 67430352
+    },
+    {
+      "voters": 5,
+      "pipeline": false,
+      "operations": 96,
+      "clients": 8,
+      "tps": 213.51,
+      "latency": {
+        "n": 96,
+        "max_ns": 47552400,
+        "p50_ns": 36133550,
+        "p95_ns": 43308265,
+        "p99_ns": 47552400,
+        "p99_9_ns": 47552400
+      },
+      "resource_window_ns": 453075579,
+      "leader_cpu_one_core_pct": 28.7,
+      "peak_rss_KiB_per_voter": [
+        5576,
+        5580,
+        5712,
+        5456,
+        5464
+      ],
+      "observed_sync_calls_from_store_deltas": 2838,
+      "replication_bytes_per_s": 2677098,
+      "lag_after_clients": {
+        "1": 0,
+        "2": 0,
+        "4": 0,
+        "5": 0
+      },
+      "dispatch_depth_mean": {},
+      "term_changes": 0,
+      "storage_and_wire_deltas": {
+        "engine_sequence": 480,
+        "raft_sequence": 939,
+        "replication_tx": 1295577,
+        "errors": 0
+      },
+      "follower_restart_to_observed_catchup_ns": 52479004
+    },
+    {
+      "voters": 5,
+      "pipeline": true,
+      "operations": 96,
+      "clients": 8,
+      "tps": 231.02,
+      "latency": {
+        "n": 96,
+        "max_ns": 58215588,
+        "p50_ns": 32697098,
+        "p95_ns": 53510815,
+        "p99_ns": 58215588,
+        "p99_9_ns": 58215588
+      },
+      "resource_window_ns": 417336558,
+      "leader_cpu_one_core_pct": 12.0,
+      "peak_rss_KiB_per_voter": [
+        5712,
+        5388,
+        5368,
+        5384,
+        5384
+      ],
+      "observed_sync_calls_from_store_deltas": 2006,
+      "replication_bytes_per_s": 429166,
+      "lag_after_clients": {
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "dispatch_depth_mean": {
+        "2": 3.753,
+        "3": 3.747,
+        "4": 3.824,
+        "5": 3.814
+      },
+      "term_changes": 0,
+      "storage_and_wire_deltas": {
+        "engine_sequence": 480,
+        "raft_sequence": 523,
+        "replication_tx": 190332,
+        "errors": 0
+      },
+      "follower_restart_to_observed_catchup_ns": 96813437
+    }
+  ]
+}

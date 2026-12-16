@@ -1,5 +1,8 @@
 //! Network I/O is outside the consensus actor. A disconnected peer consumes only
 //! its own bounded number of in-flight sends. Lost RPCs are retried by Raft.
+mod pipeline;
+pub(super) use pipeline::Route;
+use pipeline::Pipeline;
 use super::{Envelope, Inbound};
 use crate::protocol::{self, error, ok, Command, Credentials, Direction, INPUT_LIMIT};
 use crate::security::{Identity, Socket};
@@ -23,6 +26,7 @@ pub struct Counters {
     pub handshake_errors: AtomicU64,
     pub rx: AtomicU64,
     pub tx: AtomicU64,
+    pub replication_tx: AtomicU64,
     pub failures: AtomicU64,
     pub rejected: AtomicU64,
     pub incomplete: AtomicU64,
@@ -31,6 +35,7 @@ pub struct Counters {
 
 pub struct Network {
     keys: Credentials,
+    pub(super) pipeline: bool,
     pub counters: Counters,
     inbox: Inbox,
     id: u64,
@@ -44,6 +49,7 @@ impl Network {
     pub fn new(keys: Credentials, inbox: Inbox, id: u64, internal: bool) -> Self {
         Self {
             keys,
+            pipeline: false,
             inbox,
             id,
             internal,
@@ -72,9 +78,10 @@ impl Network {
     }
 
     async fn dispatch(&self, stream: &mut dyn Socket, identity:Identity) -> Option<Value> {
+        let mut reader = BufReader::new(stream);
         let bytes = match timeout(
             Duration::from_secs(3),
-            protocol::read_line(BufReader::new(stream)),
+            protocol::read_line(&mut reader),
         )
         .await
         {
@@ -98,7 +105,21 @@ impl Network {
             }
         };
         if let Command::Raft(from, rpc) = command {
-            // RPC replies are independent authenticated, one-way peer messages.
+            if self.pipeline {
+                match rpc {
+                    Rpc::AppendEntries { .. } | Rpc::InstallSnapshot { .. } => {
+                        self.serve_stream(reader, identity, from, rpc).await;
+                        return None;
+                    }
+                    Rpc::AppendReply { .. } | Rpc::SnapshotAck { .. } => {
+                        // Never let an uncorrelated one-way reply bypass stream fencing.
+                        self.counters.rejected.fetch_add(1, Relaxed);
+                        return None;
+                    }
+                    _ => {}
+                }
+            }
+            // Legacy RPC replies are independent authenticated, one-way peer messages.
             // No TCP-level ACK is interpreted as a durable vote or replication.
             if self
                 .inbox
@@ -186,7 +207,7 @@ impl Network {
         }
     }
 
-    async fn deliver(&self, addr: &str, rpc: &Rpc) -> io::Result<()> {
+    fn encode(&self, rpc: &Rpc) -> io::Result<Vec<u8>> {
         #[derive(Serialize)]
         struct Frame<'a> {
             token: &'a str,
@@ -207,16 +228,30 @@ impl Network {
             ));
         }
         bytes.push(b'\n');
+        Ok(bytes)
+    }
+
+    async fn connect(&self, addr: &str) -> io::Result<Box<dyn Socket>> {
         let socket: SocketAddr = lookup_host(addr)
             .await?
             .find(|a| crate::allowed(a.ip(), self.internal))
             .ok_or_else(|| crate::invalid("Peer did not resolve to an approved endpoint"))?;
         let tcp = TcpStream::connect(socket).await?;
         tcp.set_nodelay(true)?;
-        let mut stream = self.keys.transport.connect(addr,tcp).await?;
+        self.keys.transport.connect(addr, tcp).await
+    }
+
+    async fn deliver(&self, addr: &str, rpc: &Rpc) -> io::Result<()> {
+        let bytes = self.encode(rpc)?;
+        let mut stream = self.connect(addr).await?;
         stream.write_all(&bytes).await?;
         stream.shutdown().await?;
         self.counters.tx.fetch_add(bytes.len() as u64, Relaxed);
+        if matches!(rpc, Rpc::AppendEntries { .. } | Rpc::AppendReply { .. }
+            | Rpc::InstallSnapshot { .. } | Rpc::SnapshotAck { .. })
+        {
+            self.counters.replication_tx.fetch_add(bytes.len() as u64, Relaxed);
+        }
         Ok(())
     }
 }
@@ -236,6 +271,7 @@ impl Fault {
 
 pub struct Link {
     endpoint: Arc<str>,
+    pipeline: Option<Pipeline>,
     incoming: Fault,
     outgoing: Fault,
     generation: Arc<AtomicU64>,
@@ -247,9 +283,10 @@ pub struct Link {
 }
 
 impl Link {
-    pub fn new(addr: String, network: Arc<Network>) -> Self {
+    pub fn new(peer: u64, addr: String, network: Arc<Network>) -> Self {
         Self {
             endpoint: addr.into(),
+            pipeline: network.pipeline.then(|| Pipeline::new(peer)),
             network,
             incoming: Fault::default(),
             outgoing: Fault::default(),
@@ -274,6 +311,9 @@ impl Link {
             self.outgoing = fault;
         }
         self.generation.fetch_add(1, Relaxed);
+        if let Some(p) = self.pipeline.as_mut() {
+            p.disconnect();
+        }
     }
 
     pub fn status(&self, id: u64, matched: Option<&u64>) -> Value {
@@ -281,11 +321,12 @@ impl Link {
             "id":id, "addr":self.endpoint, "blocked":self.incoming.blocked || self.outgoing.blocked,
             "in_blocked":self.incoming.blocked,"out_blocked":self.outgoing.blocked,
             "incoming":self.incoming, "outgoing":self.outgoing, "match_index":matched,
+            "pipeline":self.pipeline.as_ref().map(Pipeline::status),
             "last_seen_ms":self.last_seen_ms, "received":self.received, "dropped":self.dropped,
         })
     }
 
-    pub fn accept(&mut self, from: u64, rpc: Rpc, generation: Option<u64>) -> Option<Rpc> {
+    pub(super) fn accept(&mut self, from: u64, rpc: Rpc, generation: Option<u64>, route: Route) -> Option<(Rpc, Route)> {
         let epoch = self.generation.load(Relaxed);
         if generation.is_some_and(|g| g != epoch)
             || generation.is_none() && self.incoming.drop_packet()
@@ -303,9 +344,10 @@ impl Link {
             tokio::spawn(async move {
                 let _ticket = ticket;
                 sleep(Duration::from_millis(delay)).await;
-                let _ = tx.try_send(Inbound::Peer {
+                let _ = tx.try_send(Inbound::Stream {
                     from,
                     rpc,
+                    route,
                     generation: Some(epoch),
                 });
             });
@@ -313,7 +355,7 @@ impl Link {
         }
         self.received += 1;
         self.last_seen_ms = Some(super::now_ms());
-        Some(rpc)
+        Some((rpc, route))
     }
 
     pub fn send(&mut self, rpc: Rpc) {

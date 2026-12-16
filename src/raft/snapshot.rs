@@ -251,6 +251,9 @@ impl Raft {
         }
         self.responsive.insert(peer);
         self.offsets.insert(peer, next);
+        if self.pull_replication {
+            return vec![];
+        }
         // Restart from 0 on resumed follower after crash or checksum error;
         // the next heartbeat retries even if that rejection was itself lost.
         vec![(peer, self.packet(peer))]

@@ -17,6 +17,7 @@ mod sort;
 use eval::*;
 use parse::*;
 use query::*;
+pub(crate) use query::ReadPlans;
 
 type R<T> = Result<T, String>;
 type Row = Vec<V>;

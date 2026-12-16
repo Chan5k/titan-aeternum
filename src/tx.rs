@@ -565,6 +565,8 @@ pub struct Engine {
     metadata: Option<metadata::Inventory>,
     incremental_enabled: bool,
     status_digest: OnceLock<[u8; 32]>,
+    // Volatile, serial-quorum reads only. Never serialized or shared with apply.
+    prepared_reads: Option<sql::ReadPlans>,
 }
 
 impl Engine {
@@ -608,6 +610,8 @@ impl Engine {
             metadata,
             overlay,
             status_digest: OnceLock::new(),
+            prepared_reads: (std::env::var("TITAN_PREPARED_READS").as_deref() == Ok("1"))
+                .then(sql::ReadPlans::default),
         })
     }
     /// Enable the experimental physical row projection on this local voter.
@@ -657,8 +661,11 @@ impl Engine {
     /// No transaction, lease entry, tagged retry, or side effect is implied.
     pub fn read_committed(&self, command: &Value) -> Outcome {
         let (text, params) = Self::read_args(command)?;
-        let mut db = self.images[&self.state.head].as_ref().clone();
-        sql::run(&mut db, text, params)
+        let db = self.images[&self.state.head].as_ref();
+        if let Some(cache) = &self.prepared_reads {
+            return cache.read(db, text, params);
+        }
+        sql::run(&mut db.clone(), text, params)
     }
 
     /// Canonical logical image, independent of physical page placement,
@@ -948,6 +955,7 @@ impl Engine {
             "data_sha256":hash,"data_hash_error":hash_error,
             "incremental_sql":self.incremental_enabled,
             "incremental_metadata":self.metadata.is_some(),
+            "prepared_reads":self.prepared_reads.as_ref().map(sql::ReadPlans::stats),
             "incremental_overlay":self.overlay.as_ref().map(|o| json!({"anchor":o.anchor,"rows":o.rows,"indexes":o.indexes,"payload_bytes":o.payload_bytes})),
             "applied_index":s.applied,"version":s.version,"versions":self.images.len(),
             "committed":s.committed,"aborted":s.aborted,"expired":s.expired,"conflicts":s.conflicts,

@@ -5,6 +5,8 @@ mod parallel;
 pub use parallel::IndexedView;
 use parallel::ScanCut;
 use std::ops::Bound::{self, Excluded, Included, Unbounded};
+mod prepared;
+pub(crate) use prepared::ReadPlans;
 
 // Each physical primary index has a single type; range bounds here have
 // already passed the same-type guard in choose, so encoded order is exact.

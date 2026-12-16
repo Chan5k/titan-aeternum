@@ -1,0 +1,46 @@
+--- tools/velocity_native_bench.py
++++ tools/velocity_native_bench.py
+@@ -124,24 +124,4 @@
+-    trace = dict(start_ns=start, encoded_ns=prepared, connected_ns=connected,
+-                 sent_ns=dispatched, received_ns=received, ack_ns=ack, ack_latency_ns=ack-start,
+-                 sent_B=len(wire), received_B=len(raw))
+-    if reply.get("ok") is not True:
+-        emit("rejected_rpc", voter=voter, rpc=req["type"], **trace,
+-             **{k: reply.get(k) for k in ("code", "index", "term", "leader_id")})
+-        raise RuntimeError(f"voter {voter} {req['type']}: {reply.get('code')}")
+-    return reply, trace
+-
+-
+-def diagnostics(c):
+-    # Observation only, after timings have stopped. Never replay a failed request.
+-    for voter in VOTERS:
+-        try:
+-            s = c.status(voter)
+-            if s:
+-                emit("after_failure", voter=voter, **{k:s.get(k) for k in (
+-                    "term", "leader_id", "role", "commit_index", "applied_index",
+-                    "snapshot_index", "last_log_index", "metrics")})
+-            else:
+-                emit("after_failure", voter=voter, status="unavailable")
+-        except Exception as exc:
+-            emit("after_failure", voter=voter, status=type(exc).__name__)
+-
++    check(reply.get("ok") is True, f"voter {voter} {req['type']}: {reply.get('code')}")
++    return reply, dict(start_ns=start, encoded_ns=prepared, connected_ns=connected,
++                       sent_ns=dispatched, received_ns=received, ack_ns=ack, ack_latency_ns=ack-start,
++                       sent_B=len(wire), received_B=len(raw))
+@@ -340,7 +319,0 @@
+-            if future is not None and sys.exc_info()[0] is not None:
+-                try:
+-                    final = future.result()
+-                    if not checkpoints or final != checkpoints[-1]:
+-                        checkpoints.append(final)
+-                except Exception as exc:
+-                    emit("checkpoint_failure", error_type=type(exc).__name__)
+@@ -468 +441 @@
+-    emit("start", format_version=2, binary_sha256=sha(binary), harness_sha256=sha(Path(__file__)),
++    emit("start", format_version=1, binary_sha256=sha(binary), harness_sha256=sha(Path(__file__)),
+@@ -484,3 +456,0 @@
+-        except Exception:
+-            diagnostics(cluster)
+-            raise

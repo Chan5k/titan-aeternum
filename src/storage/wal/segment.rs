@@ -39,9 +39,12 @@ pub(in crate::storage) fn create_segment(
         .create_new(true)
         .read(true)
         .write(true)
-        .open(path)?;
-    file.write_all(&header)?;
-    file.sync_all()?;
+        .open(path)
+        .map_err(crate::storage::checkpoint_error::output)?;
+    if let Err(error) = file.write_all(&header).and_then(|_| file.sync_all()) {
+        crate::storage::generation_builder::discard_created(&file, path)?;
+        return Err(crate::storage::checkpoint_error::output(error));
+    }
     Ok(file)
 }
 
@@ -167,15 +170,21 @@ pub(in crate::storage) fn scan_segment(
         let size = u64_at(&header, 16);
         let crc = u32_at(&header, 24);
         if !frame_header(seq, size, crc).starts_with(&header[..available])
-            || !possible(
-                &header[16..available.clamp(16, 24)],
-                MIN_BATCH,
-                max_frame.min(MAX_FRAME),
-            )
+            || !possible(&header[16..available.clamp(16, 24)], MIN_BATCH, MAX_FRAME)
         {
             return Err(invalid(format!(
                 "bad, out-of-order or oversized WAL header at {offset}"
             )));
+        }
+        // The WAL format limit is an invariant, while a smaller configured
+        // replay limit is only a maintenance refusal. Preserve the partial
+        // header validation in either case.
+        if max_frame < MAX_FRAME
+            && !possible(&header[16..available.clamp(16, 24)], MIN_BATCH, max_frame)
+        {
+            return Err(crate::storage::checkpoint_error::budget(
+                "checkpoint WAL frame byte budget exceeded",
+            ));
         }
         if available < HEADER {
             break;
@@ -183,9 +192,10 @@ pub(in crate::storage) fn scan_segment(
         // Never allocate for missing bytes, including a torn large frame.
         let present = (len - offset - HEADER as u64).min(size) as usize;
         payload.clear();
-        payload
-            .try_reserve_exact(present)
-            .map_err(io::Error::other)?;
+        payload.try_reserve_exact(present).map_err(|_| {
+            crate::storage::CheckpointFailure::Budget
+                .error(io::ErrorKind::OutOfMemory, "WAL replay allocation failed")
+        })?;
         payload.resize(present, 0);
         file.read_exact(&mut payload)?;
         if present < size as usize {

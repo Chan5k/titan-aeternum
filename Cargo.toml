@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2021"
 license = "UNLICENSED"
 
+[features]
+# Filesystem barriers for isolated integration-test binaries only.
+velocity-checkpoint-test-hooks = []
+
 [dependencies]
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive", "rc"] }

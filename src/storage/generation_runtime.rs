@@ -15,6 +15,7 @@ const WORK_LOCK: &str = "titan.checkpoint.worker.lock";
 
 pub(super) struct Runtime {
     layout: Manifest,
+    recovery_cleanup_pending: bool,
     flight: Option<Arc<AtomicBool>>,
 }
 
@@ -39,6 +40,7 @@ pub struct CheckpointCapture {
 }
 
 pub struct PreparedCheckpoint {
+    cache_limit: usize,
     dir: PathBuf,
     layout: Manifest,
     budget: CheckpointBudget,
@@ -49,7 +51,7 @@ pub struct PreparedCheckpoint {
 impl Drop for PreparedCheckpoint {
     fn drop(&mut self) {
         if let Some(output) = self.output.as_ref() {
-            output.discard_staging(&build::staging_path(&self.dir, output.checkpoint.id));
+            let _ = output.discard_staging(&build::staging_path(&self.dir, output.checkpoint.id));
         }
     }
 }
@@ -71,6 +73,7 @@ impl CheckpointCapture {
             &self.token,
         )?;
         Ok(PreparedCheckpoint {
+            cache_limit: self.cache,
             dir: self.dir.clone(),
             layout: self.layout.clone(),
             budget: self.budget,
@@ -98,13 +101,16 @@ macro_rules! step {
     };
 }
 
+mod retirement;
+pub use retirement::{CheckpointRetirement, CheckpointStatus, RetirementReport};
+
 fn next(n: u64) -> io::Result<u64> {
     n.checked_add(1)
         .ok_or_else(|| invalid("generation identifier or sequence exhausted"))
 }
 
 fn busy(message: &'static str) -> io::Error {
-    io::Error::new(io::ErrorKind::WouldBlock, message)
+    CheckpointFailure::Busy.error(io::ErrorKind::WouldBlock, message)
 }
 
 struct WorkerLock(File);
@@ -127,7 +133,14 @@ fn try_worker(dir: &Path) -> io::Result<WorkerLock> {
         .create(true)
         .truncate(false)
         .open(path)?;
-    file.try_lock().map_err(io::Error::from)?;
+    file.try_lock().map_err(|error| {
+        let error = io::Error::from(error);
+        if error.kind() == io::ErrorKind::WouldBlock {
+            busy("another checkpoint worker owns the path fence")
+        } else {
+            error
+        }
+    })?;
     Ok(WorkerLock(file))
 }
 
@@ -157,13 +170,16 @@ fn clean_orphans(dir: &Path, layout: &Manifest) -> io::Result<()> {
         let e = e?;
         let name = e.file_name();
         let name = name.to_string_lossy();
-        if e.file_type()?.is_file()
-            && !keep.contains(&e.path())
+        if !keep.contains(&e.path())
             && (is_generation_name(&name, "checkpoint-", ".pages")
                 || is_generation_name(&name, "checkpoint-", ".staging")
                 || is_generation_name(&name, "wal-", ".seg")
                 || matches!(name.as_ref(), SELECTOR_TEMP | WAL))
         {
+            // Never recurse or follow a foreign object in a reserved slot.
+            if !e.file_type()?.is_file() {
+                return Err(invalid("nonregular checkpoint orphan blocks maintenance"));
+            }
             fs::remove_file(e.path())?;
         }
     }
@@ -252,9 +268,16 @@ impl Store {
         recovery.batches += scan.batches;
         recovery.bytes += scan.bytes - wal::SEGMENT_HEADER;
         recovery.torn = scan.torn;
-        if let Ok(_lock) = try_worker(&dir) {
-            let _ = clean_orphans(&dir, &layout);
-        }
+        // A previous owner may still be retiring its pinned files. That
+        // lock is transient: begin_checkpoint_generation checks it again.
+        // Native node.lock spans shutdown and worker join; a standalone
+        // takeover while Busy does not itself rescan after the lock clears.
+        // An actual cleanup failure, however, must not be reset by reopening
+        // and allocating fresh staging files while old orphans accumulate.
+        let recovery_cleanup_pending = match try_worker(&dir) {
+            Ok(_lock) => clean_orphans(&dir, &layout).is_err(),
+            Err(error) => CheckpointFailure::classify(&error, false) != CheckpointFailure::Busy,
+        };
         Ok(Self {
             dir,
             index,
@@ -267,6 +290,7 @@ impl Store {
             last_write: None,
             generation: Some(Runtime {
                 layout,
+                recovery_cleanup_pending,
                 flight: None,
             }),
             fence,
@@ -325,15 +349,18 @@ impl Store {
         )?;
         layout.publish(&self.dir)?;
         self.log = log;
+        // Authoritative after the selector barrier. Trouble deleting the
+        // legacy WAL suspends further maintenance, not foreground serving.
+        let recovery_cleanup_pending = match fs::remove_file(self.dir.join(WAL)) {
+            Ok(()) => sync_directory(&self.dir).is_err(),
+            Err(error) => error.kind() != io::ErrorKind::NotFound,
+        };
         self.generation = Some(Runtime {
             layout,
+            recovery_cleanup_pending,
             flight: None,
         });
         self.poisoned = false;
-        // The old layout is no longer authoritative after the publishing barrier.
-        if fs::remove_file(self.dir.join(WAL)).is_ok() {
-            let _ = sync_directory(&self.dir);
-        }
         Ok(())
     }
 
@@ -351,6 +378,12 @@ impl Store {
                 "checkpoint generation layout is not enabled",
             ));
         };
+        if runtime.recovery_cleanup_pending {
+            return Err(CheckpointFailure::Cleanup.error(
+                io::ErrorKind::Other,
+                "generation cleanup incomplete; repair reserved paths and reopen",
+            ));
+        }
         if let Some(token) = runtime.flight.as_ref() {
             if Arc::strong_count(token) > 1 {
                 return Err(busy("a checkpoint is already in flight"));
@@ -377,10 +410,9 @@ impl Store {
                 last: sequence,
                 length: active_size,
             });
-            let mut id = next(a.id)?;
-            while fs::symlink_metadata(wal_path(&self.dir, id)).is_ok() {
-                id = next(id)?;
-            }
+            // Exactly one create_new attempt. A leftover next WAL needs
+            // verified cleanup, not unbounded actor-side orphan scanning.
+            let id = next(a.id)?;
             layout.epoch = next(layout.epoch)?;
             layout.active = Active {
                 id,
@@ -443,8 +475,34 @@ impl Store {
     /// Select the worker's immutable pages and retain all writes after its cut.
     pub fn publish_checkpoint_generation(
         &mut self,
-        mut prepared: PreparedCheckpoint,
+        prepared: PreparedCheckpoint,
     ) -> io::Result<CheckpointResult> {
+        let (result, retirement) = self.publish_checkpoint_deferred(prepared);
+        let report = retirement.reclaim();
+        result.map(|mut published| {
+            published.reclaimed_files = report.reclaimed_files;
+            published.cleanup_pending = report.cleanup_pending;
+            published
+        })
+    }
+
+    /// The caller must retire the returned ownership even on errors. No
+    /// reclamation can begin until this consuming API returns. A successful
+    /// result reports cleanup pending until the worker reports completion.
+    pub fn publish_checkpoint_deferred(
+        &mut self,
+        prepared: PreparedCheckpoint,
+    ) -> (io::Result<CheckpointResult>, CheckpointRetirement) {
+        let mut retirement = prepared.into_retirement();
+        let result = self.select_checkpoint(&mut retirement);
+        (result, retirement)
+    }
+
+    fn select_checkpoint(
+        &mut self,
+        retirement: &mut CheckpointRetirement,
+    ) -> io::Result<CheckpointResult> {
+        let (prepared, dirty, suffix_bytes) = retirement.publication_parts();
         self.healthy()?;
         let runtime = self
             .generation
@@ -458,16 +516,19 @@ impl Store {
                 .is_some_and(|t| Arc::ptr_eq(t, &prepared.token))
             || prepared.token.load(Ordering::Acquire)
         {
-            return Err(invalid("stale or foreign checkpoint capture"));
+            return Err(CheckpointFailure::Stale.error(
+                io::ErrorKind::InvalidData,
+                "stale or foreign checkpoint capture",
+            ));
         }
-        let _worker = try_worker(&self.dir)?;
+        let worker = try_worker(&self.dir)?;
         let budget = prepared.budget;
         let c = prepared
             .output
             .as_ref()
             .ok_or_else(|| invalid("missing prepared checkpoint"))?
             .checkpoint;
-        let old = runtime.layout.clone();
+        let old = &runtime.layout;
         let a = old.active;
         let tail = self.recovery.sequence;
         if next(c.sequence)? != a.first || self.fence.sequence != tail {
@@ -477,10 +538,14 @@ impl Store {
         }
         let active_path = wal_path(&self.dir, a.id);
         let bytes = self.log.metadata()?.len();
-        if bytes > budget.max_suffix_bytes {
-            return Err(busy("checkpoint publication suffix byte limit exceeded"));
+        if bytes < wal::SEGMENT_HEADER {
+            return Err(invalid("active WAL missing segment header"));
         }
-        let mut dirty = HashSet::new();
+        let refused = |message| CheckpointFailure::Budget.error(io::ErrorKind::WouldBlock, message);
+        if bytes > budget.max_suffix_bytes {
+            return Err(refused("checkpoint publication suffix byte limit exceeded"));
+        }
+        *suffix_bytes = bytes - wal::SEGMENT_HEADER;
         let mut frames = 0u64;
         let mut effects = 0usize;
         let candidate = prepared.output.as_mut().unwrap();
@@ -494,19 +559,23 @@ impl Store {
             |_, data| {
                 frames += 1;
                 if frames > budget.max_suffix_frames {
-                    return Err(busy("checkpoint publication suffix frame limit exceeded"));
+                    return Err(refused(
+                        "checkpoint publication suffix frame limit exceeded",
+                    ));
                 }
                 wal::visit_batch(data, |key, value| {
                     effects += 1;
                     if effects > budget.max_suffix_effects {
-                        return Err(busy(
+                        return Err(refused(
                             "checkpoint publication suffix operation limit exceeded",
                         ));
                     }
                     if value.is_some_and(|v| v.len() > budget.max_value_bytes) {
-                        return Err(busy("checkpoint publication suffix value limit exceeded"));
+                        return Err(refused(
+                            "checkpoint publication suffix value limit exceeded",
+                        ));
                     }
-                    wal::mutate(&mut candidate.index, &mut dirty, key, value);
+                    wal::mutate(&mut candidate.index, dirty, key, value);
                     Ok(())
                 })
             },
@@ -530,50 +599,19 @@ impl Store {
         self.poisoned = true;
         fs::rename(staging, final_path)?;
         step!("generation.before_selector");
-        layout.publish(&self.dir)?;
+        #[cfg(feature = "velocity-checkpoint-test-hooks")]
+        generation_test_hooks::fail_if_set("fail_publish")?;
+        layout.publish_checkpoint(&self.dir)?;
         step!("generation.after_selector");
-        let Prepared {
-            snapshot,
-            mut index,
-            ..
-        } = prepared.output.take().unwrap();
-        index.splits = self.index.splits;
-        index.merges = self.index.merges;
-        self.snapshot = Some(snapshot);
-        self.index = index;
-        self.dirty = dirty;
-        self.recovery.bytes = bytes - wal::SEGMENT_HEADER;
-        runtime.layout = layout;
-        runtime.flight = None;
-        self.poisoned = false;
-
-        step!("generation.before_reclaim");
-        let obsolete = old
-            .sealed
-            .iter()
-            .map(|s| wal_path(&self.dir, s.id))
-            .chain(old.checkpoint.map(|old| checkpoint_path(&self.dir, old.id)));
-        let mut reclaimed_files = 0;
-        let mut cleanup_pending = false;
-        for path in obsolete {
-            match fs::remove_file(path) {
-                Ok(()) => reclaimed_files += 1,
-                Err(e) if e.kind() == io::ErrorKind::NotFound => (),
-                Err(_) => cleanup_pending = true,
-            }
-        }
-        if sync_directory(&self.dir).is_err() {
-            cleanup_pending = true;
-        }
-        step!("generation.after_reclaim");
+        retirement.swap(self, layout, worker, bytes - wal::SEGMENT_HEADER);
         Ok(CheckpointResult {
             checkpoint_id: c.id,
             checkpoint_sequence: c.sequence,
             durable_sequence: tail,
             retained_suffix_bytes: bytes - wal::SEGMENT_HEADER,
             retained_suffix_frames: frames,
-            reclaimed_files,
-            cleanup_pending,
+            reclaimed_files: 0,
+            cleanup_pending: true,
         })
     }
 }

@@ -1,0 +1,1224 @@
+{
+  "binary_sha256": "e1ad9b1598391ae4e77bdd73353c39ca09824fda3d006956d4e4d114e9f43d1c",
+  "failed": [],
+  "groups": {
+    "100000/background": {
+      "range_and_median": {
+        "checkpoint_ns": {
+          "max": 23570153,
+          "median": 22562136,
+          "min": 16248021
+        },
+        "drained_ops_per_s": {
+          "max": 340.65447897712454,
+          "median": 334.0221381990276,
+          "min": 291.6282363837231
+        },
+        "max_ack_ns": {
+          "max": 13492542,
+          "median": 11329362,
+          "min": 10994891
+        },
+        "p99_read_ns": {
+          "max": 3996703,
+          "median": 3186522,
+          "min": 2264564
+        },
+        "p99_write_ns": {
+          "max": 10991436,
+          "median": 10153112,
+          "min": 7775740
+        }
+      },
+      "trials": [
+        {
+          "ack_gap_ns": 13947312,
+          "acks_during_build": {
+            "read": {
+              "definite": 1,
+              "possible_including_definite": 1
+            },
+            "write": {
+              "definite": 1,
+              "possible_including_definite": 1
+            }
+          },
+          "cut": {
+            "applied": 56,
+            "durable_sequence": 57,
+            "phase_ns": {
+              "build_ns": 13197971,
+              "capture_ns": 2267530,
+              "checkpoint_ns": 23570153,
+              "cleanup_ns": 713837,
+              "destruction_ns": 87250,
+              "publish_ns": 2488869,
+              "retire_ns": 804222,
+              "runtime_swap_ns": 992
+            },
+            "prepublish_applied": 57,
+            "sequence": 56
+          },
+          "digest": "177c0c0b964eace982fc86b12565d180546c9a1fc695804f21d6de82870615b4",
+          "disk_growth_sample_B": 6328320,
+          "drained_ops_per_s": 291.6282363837231,
+          "end_debt_B": 1612286,
+          "reads": {
+            "max_ns": 7306027,
+            "n": 100,
+            "p50_ns": 1116809,
+            "p95_ns": 2403989,
+            "p99_9_ns": 7306027,
+            "p99_ns": 3186522
+          },
+          "rss_peak_sample_KiB": 141824,
+          "sha256": "f0dc1c9e16457f15a9bbff16bb873d4a3a7e1b8ca323b2e2661072d57616d7e6",
+          "start_debt_B": 3434181,
+          "suffix_B": 23014,
+          "suffix_frames": 1,
+          "trace": "r1-100000-background.jsonl",
+          "worst": {
+            "ack_ns": 13492542,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 13492542,
+            "n": 100,
+            "p50_ns": 4956116,
+            "p95_ns": 8734792,
+            "p99_9_ns": 13492542,
+            "p99_ns": 10153112
+          }
+        },
+        {
+          "ack_gap_ns": 11370814,
+          "acks_during_build": {
+            "read": {
+              "definite": 1,
+              "possible_including_definite": 2
+            },
+            "write": {
+              "definite": 2,
+              "possible_including_definite": 2
+            }
+          },
+          "cut": {
+            "applied": 56,
+            "durable_sequence": 58,
+            "phase_ns": {
+              "build_ns": 12372539,
+              "capture_ns": 1614072,
+              "checkpoint_ns": 16248021,
+              "cleanup_ns": 671303,
+              "destruction_ns": 76004,
+              "publish_ns": 1377669,
+              "retire_ns": 748899,
+              "runtime_swap_ns": 871
+            },
+            "prepublish_applied": 58,
+            "sequence": 56
+          },
+          "digest": "177c0c0b964eace982fc86b12565d180546c9a1fc695804f21d6de82870615b4",
+          "disk_growth_sample_B": 6328320,
+          "drained_ops_per_s": 334.0221381990276,
+          "end_debt_B": 1612286,
+          "reads": {
+            "max_ns": 5266089,
+            "n": 100,
+            "p50_ns": 1040595,
+            "p95_ns": 2463426,
+            "p99_9_ns": 5266089,
+            "p99_ns": 3996703
+          },
+          "rss_peak_sample_KiB": 141948,
+          "sha256": "cb7d93fc4d74d080c4546c327819613c5f5a2c34a49d92cbcb4894ba0ba2816c",
+          "start_debt_B": 3434181,
+          "suffix_B": 46449,
+          "suffix_frames": 2,
+          "trace": "r2-100000-background.jsonl",
+          "worst": {
+            "ack_ns": 11329362,
+            "kind": "write",
+            "pair": 99
+          },
+          "writes": {
+            "max_ns": 11329362,
+            "n": 100,
+            "p50_ns": 4329910,
+            "p95_ns": 6787473,
+            "p99_9_ns": 11329362,
+            "p99_ns": 10991436
+          }
+        },
+        {
+          "ack_gap_ns": 11694947,
+          "acks_during_build": {
+            "read": {
+              "definite": 1,
+              "possible_including_definite": 1
+            },
+            "write": {
+              "definite": 1,
+              "possible_including_definite": 1
+            }
+          },
+          "cut": {
+            "applied": 56,
+            "durable_sequence": 58,
+            "phase_ns": {
+              "build_ns": 13403184,
+              "capture_ns": 3258079,
+              "checkpoint_ns": 22562136,
+              "cleanup_ns": 662260,
+              "destruction_ns": 83414,
+              "publish_ns": 2054319,
+              "retire_ns": 747998,
+              "runtime_swap_ns": 821
+            },
+            "prepublish_applied": 58,
+            "sequence": 56
+          },
+          "digest": "177c0c0b964eace982fc86b12565d180546c9a1fc695804f21d6de82870615b4",
+          "disk_growth_sample_B": 6324224,
+          "drained_ops_per_s": 340.65447897712454,
+          "end_debt_B": 1612286,
+          "reads": {
+            "max_ns": 2266267,
+            "n": 100,
+            "p50_ns": 922894,
+            "p95_ns": 1906919,
+            "p99_9_ns": 2266267,
+            "p99_ns": 2264564
+          },
+          "rss_peak_sample_KiB": 142864,
+          "sha256": "bc09429cd6d4e653beae18b7c7a97a8c2291b068a3e4b0d0e4dbb8bf1a4dbf3e",
+          "start_debt_B": 3434181,
+          "suffix_B": 46449,
+          "suffix_frames": 2,
+          "trace": "r3-100000-background.jsonl",
+          "worst": {
+            "ack_ns": 10994891,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 10994891,
+            "n": 100,
+            "p50_ns": 4651616,
+            "p95_ns": 5965504,
+            "p99_9_ns": 10994891,
+            "p99_ns": 7775740
+          }
+        }
+      ],
+      "verified_runs": 3
+    },
+    "100000/generation-sync": {
+      "range_and_median": {
+        "checkpoint_ns": {
+          "max": 18063352,
+          "median": 17890615,
+          "min": 13562776
+        },
+        "drained_ops_per_s": {
+          "max": 296.8219825386692,
+          "median": 272.20123530282945,
+          "min": 176.11870280808546
+        },
+        "max_ack_ns": {
+          "max": 25937490,
+          "median": 25048170,
+          "min": 20746492
+        },
+        "p99_read_ns": {
+          "max": 8044742,
+          "median": 5282094,
+          "min": 2994725
+        },
+        "p99_write_ns": {
+          "max": 25662618,
+          "median": 19121014,
+          "min": 18119194
+        }
+      },
+      "trials": [
+        {
+          "ack_gap_ns": 25668958,
+          "acks_during_build": {
+            "read": {
+              "definite": 0,
+              "possible_including_definite": 0
+            },
+            "write": {
+              "definite": 0,
+              "possible_including_definite": 0
+            }
+          },
+          "cut": {
+            "applied": 56,
+            "durable_sequence": 56,
+            "phase_ns": {
+              "build_ns": 12886887,
+              "capture_ns": 2341018,
+              "checkpoint_ns": 18063352,
+              "cleanup_ns": 910987,
+              "destruction_ns": 80581,
+              "publish_ns": 1837129,
+              "retire_ns": 995513,
+              "runtime_swap_ns": 1012
+            },
+            "prepublish_applied": 56,
+            "sequence": 56
+          },
+          "digest": "177c0c0b964eace982fc86b12565d180546c9a1fc695804f21d6de82870615b4",
+          "disk_growth_sample_B": 6328320,
+          "drained_ops_per_s": 176.11870280808546,
+          "end_debt_B": 1612286,
+          "reads": {
+            "max_ns": 8733205,
+            "n": 100,
+            "p50_ns": 2100959,
+            "p95_ns": 6814032,
+            "p99_9_ns": 8733205,
+            "p99_ns": 8044742
+          },
+          "rss_peak_sample_KiB": 137164,
+          "sha256": "df22580bf09650f4ecdf4cd9ed5d292fd345905b9e4bae3ac67c84a1d3e8d655",
+          "start_debt_B": 3434181,
+          "suffix_B": 0,
+          "suffix_frames": 0,
+          "trace": "r1-100000-generation-sync.jsonl",
+          "worst": {
+            "ack_ns": 25048170,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 25048170,
+            "n": 100,
+            "p50_ns": 8228150,
+            "p95_ns": 13459323,
+            "p99_9_ns": 25048170,
+            "p99_ns": 19121014
+          }
+        },
+        {
+          "ack_gap_ns": 26751215,
+          "acks_during_build": {
+            "read": {
+              "definite": 0,
+              "possible_including_definite": 0
+            },
+            "write": {
+              "definite": 0,
+              "possible_including_definite": 0
+            }
+          },
+          "cut": {
+            "applied": 56,
+            "durable_sequence": 56,
+            "phase_ns": {
+              "build_ns": 13543208,
+              "capture_ns": 1936444,
+              "checkpoint_ns": 17890615,
+              "cleanup_ns": 748238,
+              "destruction_ns": 310123,
+              "publish_ns": 1348235,
+              "retire_ns": 1060845,
+              "runtime_swap_ns": 932
+            },
+            "prepublish_applied": 56,
+            "sequence": 56
+          },
+          "digest": "177c0c0b964eace982fc86b12565d180546c9a1fc695804f21d6de82870615b4",
+          "disk_growth_sample_B": 6324224,
+          "drained_ops_per_s": 272.20123530282945,
+          "end_debt_B": 1612286,
+          "reads": {
+            "max_ns": 14077326,
+            "n": 100,
+            "p50_ns": 1099117,
+            "p95_ns": 2732063,
+            "p99_9_ns": 14077326,
+            "p99_ns": 5282094
+          },
+          "rss_peak_sample_KiB": 137092,
+          "sha256": "ebf82cb76a14ddbeb88872c77d0113aa864666bf82b1cc7fd2558a4758c47f58",
+          "start_debt_B": 3434181,
+          "suffix_B": 0,
+          "suffix_frames": 0,
+          "trace": "r2-100000-generation-sync.jsonl",
+          "worst": {
+            "ack_ns": 25937490,
+            "kind": "write",
+            "pair": 29
+          },
+          "writes": {
+            "max_ns": 25937490,
+            "n": 100,
+            "p50_ns": 4530550,
+            "p95_ns": 12818215,
+            "p99_9_ns": 25937490,
+            "p99_ns": 25662618
+          }
+        },
+        {
+          "ack_gap_ns": 21239549,
+          "acks_during_build": {
+            "read": {
+              "definite": 0,
+              "possible_including_definite": 0
+            },
+            "write": {
+              "definite": 0,
+              "possible_including_definite": 0
+            }
+          },
+          "cut": {
+            "applied": 56,
+            "durable_sequence": 56,
+            "phase_ns": {
+              "build_ns": 10055846,
+              "capture_ns": 1538769,
+              "checkpoint_ns": 13562776,
+              "cleanup_ns": 540107,
+              "destruction_ns": 74591,
+              "publish_ns": 1350568,
+              "retire_ns": 616060,
+              "runtime_swap_ns": 862
+            },
+            "prepublish_applied": 56,
+            "sequence": 56
+          },
+          "digest": "177c0c0b964eace982fc86b12565d180546c9a1fc695804f21d6de82870615b4",
+          "disk_growth_sample_B": 6328320,
+          "drained_ops_per_s": 296.8219825386692,
+          "end_debt_B": 1612286,
+          "reads": {
+            "max_ns": 4687134,
+            "n": 100,
+            "p50_ns": 1340743,
+            "p95_ns": 2137454,
+            "p99_9_ns": 4687134,
+            "p99_ns": 2994725
+          },
+          "rss_peak_sample_KiB": 136840,
+          "sha256": "c19f2ecdfd579340c8485b497b20659e911eb8915e141a013403fe5b352c1362",
+          "start_debt_B": 3434181,
+          "suffix_B": 0,
+          "suffix_frames": 0,
+          "trace": "r3-100000-generation-sync.jsonl",
+          "worst": {
+            "ack_ns": 20746492,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 20746492,
+            "n": 100,
+            "p50_ns": 4452798,
+            "p95_ns": 10714690,
+            "p99_9_ns": 20746492,
+            "p99_ns": 18119194
+          }
+        }
+      ],
+      "verified_runs": 3
+    },
+    "100000/legacy-sync": {
+      "range_and_median": {
+        "checkpoint_ns": {
+          "max": 11425969,
+          "median": 5598095,
+          "min": 4630651
+        },
+        "drained_ops_per_s": {
+          "max": 343.0915306395807,
+          "median": 336.1436369996965,
+          "min": 225.9324566583912
+        },
+        "max_ack_ns": {
+          "max": 18327896,
+          "median": 12292658,
+          "min": 10572741
+        },
+        "p99_read_ns": {
+          "max": 4291272,
+          "median": 4238315,
+          "min": 2358434
+        },
+        "p99_write_ns": {
+          "max": 16994706,
+          "median": 9199039,
+          "min": 7510664
+        }
+      },
+      "trials": [
+        {
+          "ack_gap_ns": 18348947,
+          "acks_during_build": null,
+          "cut": {
+            "applied": 56,
+            "durable_sequence": 56,
+            "phase_ns": {
+              "build_ns": null,
+              "capture_ns": null,
+              "checkpoint_ns": 11425969,
+              "cleanup_ns": null,
+              "destruction_ns": null,
+              "publish_ns": null,
+              "retire_ns": null,
+              "runtime_swap_ns": null
+            },
+            "prepublish_applied": null,
+            "sequence": 56
+          },
+          "digest": "177c0c0b964eace982fc86b12565d180546c9a1fc695804f21d6de82870615b4",
+          "disk_growth_sample_B": 6328320,
+          "drained_ops_per_s": 225.9324566583912,
+          "end_debt_B": 1612286,
+          "reads": {
+            "max_ns": 4433836,
+            "n": 100,
+            "p50_ns": 1229457,
+            "p95_ns": 3468733,
+            "p99_9_ns": 4433836,
+            "p99_ns": 4291272
+          },
+          "rss_peak_sample_KiB": 137604,
+          "sha256": "8170c8cdd63324294f71a06866a3ccc5cff6435899c8439e02cfda15efb18456",
+          "start_debt_B": 3434181,
+          "suffix_B": null,
+          "suffix_frames": null,
+          "trace": "r1-100000-legacy-sync.jsonl",
+          "worst": {
+            "ack_ns": 18327896,
+            "kind": "write",
+            "pair": 29
+          },
+          "writes": {
+            "max_ns": 18327896,
+            "n": 100,
+            "p50_ns": 5699060,
+            "p95_ns": 13762434,
+            "p99_9_ns": 18327896,
+            "p99_ns": 16994706
+          }
+        },
+        {
+          "ack_gap_ns": 10969384,
+          "acks_during_build": null,
+          "cut": {
+            "applied": 56,
+            "durable_sequence": 56,
+            "phase_ns": {
+              "build_ns": null,
+              "capture_ns": null,
+              "checkpoint_ns": 4630651,
+              "cleanup_ns": null,
+              "destruction_ns": null,
+              "publish_ns": null,
+              "retire_ns": null,
+              "runtime_swap_ns": null
+            },
+            "prepublish_applied": null,
+            "sequence": 56
+          },
+          "digest": "177c0c0b964eace982fc86b12565d180546c9a1fc695804f21d6de82870615b4",
+          "disk_growth_sample_B": 6328320,
+          "drained_ops_per_s": 336.1436369996965,
+          "end_debt_B": 1612286,
+          "reads": {
+            "max_ns": 4411123,
+            "n": 100,
+            "p50_ns": 1291920,
+            "p95_ns": 2331414,
+            "p99_9_ns": 4411123,
+            "p99_ns": 4238315
+          },
+          "rss_peak_sample_KiB": 136888,
+          "sha256": "e34014eac70067cd556140d4dcf04d98aef9dd8a70391f9b73e289f32c294e81",
+          "start_debt_B": 3434181,
+          "suffix_B": null,
+          "suffix_frames": null,
+          "trace": "r2-100000-legacy-sync.jsonl",
+          "worst": {
+            "ack_ns": 10572741,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 10572741,
+            "n": 100,
+            "p50_ns": 4254038,
+            "p95_ns": 5877083,
+            "p99_9_ns": 10572741,
+            "p99_ns": 9199039
+          }
+        },
+        {
+          "ack_gap_ns": 12979004,
+          "acks_during_build": null,
+          "cut": {
+            "applied": 56,
+            "durable_sequence": 56,
+            "phase_ns": {
+              "build_ns": null,
+              "capture_ns": null,
+              "checkpoint_ns": 5598095,
+              "cleanup_ns": null,
+              "destruction_ns": null,
+              "publish_ns": null,
+              "retire_ns": null,
+              "runtime_swap_ns": null
+            },
+            "prepublish_applied": null,
+            "sequence": 56
+          },
+          "digest": "177c0c0b964eace982fc86b12565d180546c9a1fc695804f21d6de82870615b4",
+          "disk_growth_sample_B": 6328320,
+          "drained_ops_per_s": 343.0915306395807,
+          "end_debt_B": 1612286,
+          "reads": {
+            "max_ns": 3055946,
+            "n": 100,
+            "p50_ns": 1090679,
+            "p95_ns": 1842673,
+            "p99_9_ns": 3055946,
+            "p99_ns": 2358434
+          },
+          "rss_peak_sample_KiB": 137588,
+          "sha256": "dccd9b34e6c7a8fa0a79f89f344f75405528e8703c3c263c50e05115bc5833f2",
+          "start_debt_B": 3434181,
+          "suffix_B": null,
+          "suffix_frames": null,
+          "trace": "r3-100000-legacy-sync.jsonl",
+          "worst": {
+            "ack_ns": 12292658,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 12292658,
+            "n": 100,
+            "p50_ns": 4372930,
+            "p95_ns": 6304150,
+            "p99_9_ns": 12292658,
+            "p99_ns": 7510664
+          }
+        }
+      ],
+      "verified_runs": 3
+    },
+    "1000000/background": {
+      "range_and_median": {
+        "checkpoint_ns": {
+          "max": 379149836,
+          "median": 296535371,
+          "min": 267644606
+        },
+        "drained_ops_per_s": {
+          "max": 326.4037517630597,
+          "median": 322.3486757753613,
+          "min": 290.72097435250845
+        },
+        "max_ack_ns": {
+          "max": 20429545,
+          "median": 14354060,
+          "min": 9193319
+        },
+        "p99_read_ns": {
+          "max": 3434813,
+          "median": 2375540,
+          "min": 2099267
+        },
+        "p99_write_ns": {
+          "max": 18571093,
+          "median": 9029194,
+          "min": 8029299
+        }
+      },
+      "trials": [
+        {
+          "ack_gap_ns": 9516702,
+          "acks_during_build": {
+            "read": {
+              "definite": 39,
+              "possible_including_definite": 39
+            },
+            "write": {
+              "definite": 39,
+              "possible_including_definite": 39
+            }
+          },
+          "cut": {
+            "applied": 78,
+            "durable_sequence": 118,
+            "phase_ns": {
+              "build_ns": 254033039,
+              "capture_ns": 1539451,
+              "checkpoint_ns": 267644606,
+              "cleanup_ns": 3520150,
+              "destruction_ns": 1255807,
+              "publish_ns": 2425365,
+              "retire_ns": 4779884,
+              "runtime_swap_ns": 821
+            },
+            "prepublish_applied": 118,
+            "sequence": 78
+          },
+          "digest": "ee320174a81042f4cab358272e470aee96ae23b4f1050013fab140169374c014",
+          "disk_growth_sample_B": 41119744,
+          "drained_ops_per_s": 322.3486757753613,
+          "end_debt_B": 1613806,
+          "reads": {
+            "max_ns": 2650992,
+            "n": 100,
+            "p50_ns": 1082388,
+            "p95_ns": 1637277,
+            "p99_9_ns": 2650992,
+            "p99_ns": 2099267
+          },
+          "rss_peak_sample_KiB": 1236204,
+          "sha256": "1b6d2d8d8c77d68d10320433694e1b3f33ffa3d81de35df11febe26082a48844",
+          "start_debt_B": 36104401,
+          "suffix_B": 1218927,
+          "suffix_frames": 40,
+          "trace": "r1-1000000-background.jsonl",
+          "worst": {
+            "ack_ns": 9193319,
+            "kind": "write",
+            "pair": 82
+          },
+          "writes": {
+            "max_ns": 9193319,
+            "n": 100,
+            "p50_ns": 4807364,
+            "p95_ns": 6178243,
+            "p99_9_ns": 9193319,
+            "p99_ns": 9029194
+          }
+        },
+        {
+          "ack_gap_ns": 20574121,
+          "acks_during_build": {
+            "read": {
+              "definite": 49,
+              "possible_including_definite": 49
+            },
+            "write": {
+              "definite": 50,
+              "possible_including_definite": 50
+            }
+          },
+          "cut": {
+            "applied": 78,
+            "durable_sequence": 128,
+            "phase_ns": {
+              "build_ns": 367381069,
+              "capture_ns": 1773490,
+              "checkpoint_ns": 379149836,
+              "cleanup_ns": 3347192,
+              "destruction_ns": 4290602,
+              "publish_ns": 2012627,
+              "retire_ns": 7679056,
+              "runtime_swap_ns": 1171
+            },
+            "prepublish_applied": 128,
+            "sequence": 78
+          },
+          "digest": "ee320174a81042f4cab358272e470aee96ae23b4f1050013fab140169374c014",
+          "disk_growth_sample_B": 42434560,
+          "drained_ops_per_s": 290.72097435250845,
+          "end_debt_B": 1613806,
+          "reads": {
+            "max_ns": 3710275,
+            "n": 100,
+            "p50_ns": 909059,
+            "p95_ns": 2392395,
+            "p99_9_ns": 3710275,
+            "p99_ns": 3434813
+          },
+          "rss_peak_sample_KiB": 1235644,
+          "sha256": "4b9e91a2ce8a3a88892c8828c904b2675badd618dee4a7078d76f1d32aad668e",
+          "start_debt_B": 36104401,
+          "suffix_B": 1613806,
+          "suffix_frames": 50,
+          "trace": "r2-1000000-background.jsonl",
+          "worst": {
+            "ack_ns": 20429545,
+            "kind": "write",
+            "pair": 95
+          },
+          "writes": {
+            "max_ns": 20429545,
+            "n": 100,
+            "p50_ns": 4850999,
+            "p95_ns": 7502963,
+            "p99_9_ns": 20429545,
+            "p99_ns": 18571093
+          }
+        },
+        {
+          "ack_gap_ns": 14382452,
+          "acks_during_build": {
+            "read": {
+              "definite": 45,
+              "possible_including_definite": 45
+            },
+            "write": {
+              "definite": 46,
+              "possible_including_definite": 46
+            }
+          },
+          "cut": {
+            "applied": 78,
+            "durable_sequence": 124,
+            "phase_ns": {
+              "build_ns": 284971636,
+              "capture_ns": 1607403,
+              "checkpoint_ns": 296535371,
+              "cleanup_ns": 2637081,
+              "destruction_ns": 1857290,
+              "publish_ns": 1761442,
+              "retire_ns": 4497355,
+              "runtime_swap_ns": 912
+            },
+            "prepublish_applied": 124,
+            "sequence": 78
+          },
+          "digest": "ee320174a81042f4cab358272e470aee96ae23b4f1050013fab140169374c014",
+          "disk_growth_sample_B": 41709568,
+          "drained_ops_per_s": 326.4037517630597,
+          "end_debt_B": 1613806,
+          "reads": {
+            "max_ns": 2847886,
+            "n": 100,
+            "p50_ns": 1035157,
+            "p95_ns": 1850836,
+            "p99_9_ns": 2847886,
+            "p99_ns": 2375540
+          },
+          "rss_peak_sample_KiB": 1235340,
+          "sha256": "2756e383556873b3e3c3dd8525d0f5eee2b792dc55722a2d0f4a8d581d6ba849",
+          "start_debt_B": 36104401,
+          "suffix_B": 1451491,
+          "suffix_frames": 46,
+          "trace": "r3-1000000-background.jsonl",
+          "worst": {
+            "ack_ns": 14354060,
+            "kind": "write",
+            "pair": 89
+          },
+          "writes": {
+            "max_ns": 14354060,
+            "n": 100,
+            "p50_ns": 4616859,
+            "p95_ns": 6666862,
+            "p99_9_ns": 14354060,
+            "p99_ns": 8029299
+          }
+        }
+      ],
+      "verified_runs": 3
+    },
+    "1000000/generation-sync": {
+      "range_and_median": {
+        "checkpoint_ns": {
+          "max": 111411456,
+          "median": 98151872,
+          "min": 93619113
+        },
+        "drained_ops_per_s": {
+          "max": 261.4708934771842,
+          "median": 251.29831483860875,
+          "min": 250.80232982021718
+        },
+        "max_ack_ns": {
+          "max": 120852406,
+          "median": 104923837,
+          "min": 100064760
+        },
+        "p99_read_ns": {
+          "max": 5416613,
+          "median": 4394533,
+          "min": 2450572
+        },
+        "p99_write_ns": {
+          "max": 30664131,
+          "median": 24287969,
+          "min": 9983059
+        }
+      },
+      "trials": [
+        {
+          "ack_gap_ns": 100517777,
+          "acks_during_build": {
+            "read": {
+              "definite": 0,
+              "possible_including_definite": 0
+            },
+            "write": {
+              "definite": 0,
+              "possible_including_definite": 0
+            }
+          },
+          "cut": {
+            "applied": 78,
+            "durable_sequence": 78,
+            "phase_ns": {
+              "build_ns": 88289839,
+              "capture_ns": 1402696,
+              "checkpoint_ns": 93619113,
+              "cleanup_ns": 1971356,
+              "destruction_ns": 514489,
+              "publish_ns": 1435906,
+              "retire_ns": 2488299,
+              "runtime_swap_ns": 1032
+            },
+            "prepublish_applied": 78,
+            "sequence": 78
+          },
+          "digest": "ee320174a81042f4cab358272e470aee96ae23b4f1050013fab140169374c014",
+          "disk_growth_sample_B": 37494784,
+          "drained_ops_per_s": 261.4708934771842,
+          "end_debt_B": 1613806,
+          "reads": {
+            "max_ns": 24437578,
+            "n": 100,
+            "p50_ns": 1173153,
+            "p95_ns": 2792122,
+            "p99_9_ns": 24437578,
+            "p99_ns": 5416613
+          },
+          "rss_peak_sample_KiB": 1200040,
+          "sha256": "2ba01362223375b42c301f6f0164e6bd29b5774f2219fecb5a4c9195c9a1a787",
+          "start_debt_B": 36104401,
+          "suffix_B": 0,
+          "suffix_frames": 0,
+          "trace": "r1-1000000-generation-sync.jsonl",
+          "worst": {
+            "ack_ns": 100064760,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 100064760,
+            "n": 100,
+            "p50_ns": 4453015,
+            "p95_ns": 7067752,
+            "p99_9_ns": 100064760,
+            "p99_ns": 30664131
+          }
+        },
+        {
+          "ack_gap_ns": 121285794,
+          "acks_during_build": {
+            "read": {
+              "definite": 0,
+              "possible_including_definite": 0
+            },
+            "write": {
+              "definite": 0,
+              "possible_including_definite": 0
+            }
+          },
+          "cut": {
+            "applied": 78,
+            "durable_sequence": 78,
+            "phase_ns": {
+              "build_ns": 104582840,
+              "capture_ns": 1911097,
+              "checkpoint_ns": 111411456,
+              "cleanup_ns": 2311565,
+              "destruction_ns": 532526,
+              "publish_ns": 2067049,
+              "retire_ns": 2847326,
+              "runtime_swap_ns": 1192
+            },
+            "prepublish_applied": 78,
+            "sequence": 78
+          },
+          "digest": "ee320174a81042f4cab358272e470aee96ae23b4f1050013fab140169374c014",
+          "disk_growth_sample_B": 37498880,
+          "drained_ops_per_s": 250.80232982021718,
+          "end_debt_B": 1613806,
+          "reads": {
+            "max_ns": 3137619,
+            "n": 100,
+            "p50_ns": 1239422,
+            "p95_ns": 1976854,
+            "p99_9_ns": 3137619,
+            "p99_ns": 2450572
+          },
+          "rss_peak_sample_KiB": 1199192,
+          "sha256": "cd26436687b1a3efab3167a45c0bc68d342d407ccdd9a8e671a84a5515bfedf2",
+          "start_debt_B": 36104401,
+          "suffix_B": 0,
+          "suffix_frames": 0,
+          "trace": "r2-1000000-generation-sync.jsonl",
+          "worst": {
+            "ack_ns": 120852406,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 120852406,
+            "n": 100,
+            "p50_ns": 5143406,
+            "p95_ns": 7246644,
+            "p99_9_ns": 120852406,
+            "p99_ns": 24287969
+          }
+        },
+        {
+          "ack_gap_ns": 105357455,
+          "acks_during_build": {
+            "read": {
+              "definite": 0,
+              "possible_including_definite": 0
+            },
+            "write": {
+              "definite": 0,
+              "possible_including_definite": 0
+            }
+          },
+          "cut": {
+            "applied": 78,
+            "durable_sequence": 78,
+            "phase_ns": {
+              "build_ns": 90884041,
+              "capture_ns": 1815544,
+              "checkpoint_ns": 98151872,
+              "cleanup_ns": 2183363,
+              "destruction_ns": 535039,
+              "publish_ns": 2727456,
+              "retire_ns": 2722138,
+              "runtime_swap_ns": 1061
+            },
+            "prepublish_applied": 78,
+            "sequence": 78
+          },
+          "digest": "ee320174a81042f4cab358272e470aee96ae23b4f1050013fab140169374c014",
+          "disk_growth_sample_B": 37498880,
+          "drained_ops_per_s": 251.29831483860875,
+          "end_debt_B": 1613806,
+          "reads": {
+            "max_ns": 6983721,
+            "n": 100,
+            "p50_ns": 1116859,
+            "p95_ns": 3039152,
+            "p99_9_ns": 6983721,
+            "p99_ns": 4394533
+          },
+          "rss_peak_sample_KiB": 1198168,
+          "sha256": "cafba484c9b5e8d445d2377036fd590155c7d6292f7510cd337da32780a7fabf",
+          "start_debt_B": 36104401,
+          "suffix_B": 0,
+          "suffix_frames": 0,
+          "trace": "r3-1000000-generation-sync.jsonl",
+          "worst": {
+            "ack_ns": 104923837,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 104923837,
+            "n": 100,
+            "p50_ns": 5149295,
+            "p95_ns": 8213398,
+            "p99_9_ns": 104923837,
+            "p99_ns": 9983059
+          }
+        }
+      ],
+      "verified_runs": 3
+    },
+    "1000000/legacy-sync": {
+      "range_and_median": {
+        "checkpoint_ns": {
+          "max": 51839840,
+          "median": 45292915,
+          "min": 38563616
+        },
+        "drained_ops_per_s": {
+          "max": 293.0182683704507,
+          "median": 288.36026051538636,
+          "min": 259.4661098703845
+        },
+        "max_ack_ns": {
+          "max": 60257398,
+          "median": 51444207,
+          "min": 46650141
+        },
+        "p99_read_ns": {
+          "max": 3013928,
+          "median": 2773855,
+          "min": 2755338
+        },
+        "p99_write_ns": {
+          "max": 26231329,
+          "median": 12592022,
+          "min": 12117097
+        }
+      },
+      "trials": [
+        {
+          "ack_gap_ns": 47180704,
+          "acks_during_build": null,
+          "cut": {
+            "applied": 78,
+            "durable_sequence": 78,
+            "phase_ns": {
+              "build_ns": null,
+              "capture_ns": null,
+              "checkpoint_ns": 38563616,
+              "cleanup_ns": null,
+              "destruction_ns": null,
+              "publish_ns": null,
+              "retire_ns": null,
+              "runtime_swap_ns": null
+            },
+            "prepublish_applied": null,
+            "sequence": 78
+          },
+          "digest": "ee320174a81042f4cab358272e470aee96ae23b4f1050013fab140169374c014",
+          "disk_growth_sample_B": 37490688,
+          "drained_ops_per_s": 288.36026051538636,
+          "end_debt_B": 1613806,
+          "reads": {
+            "max_ns": 4068139,
+            "n": 100,
+            "p50_ns": 1150940,
+            "p95_ns": 2060590,
+            "p99_9_ns": 4068139,
+            "p99_ns": 2755338
+          },
+          "rss_peak_sample_KiB": 1197784,
+          "sha256": "e7c0f67f22fe5151747830967859a1c80d56a69faa64cd1a7243d02d932eebb9",
+          "start_debt_B": 36104401,
+          "suffix_B": null,
+          "suffix_frames": null,
+          "trace": "r1-1000000-legacy-sync.jsonl",
+          "worst": {
+            "ack_ns": 46650141,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 46650141,
+            "n": 100,
+            "p50_ns": 4869292,
+            "p95_ns": 6999125,
+            "p99_9_ns": 46650141,
+            "p99_ns": 26231329
+          }
+        },
+        {
+          "ack_gap_ns": 62415794,
+          "acks_during_build": null,
+          "cut": {
+            "applied": 78,
+            "durable_sequence": 78,
+            "phase_ns": {
+              "build_ns": null,
+              "capture_ns": null,
+              "checkpoint_ns": 51839840,
+              "cleanup_ns": null,
+              "destruction_ns": null,
+              "publish_ns": null,
+              "retire_ns": null,
+              "runtime_swap_ns": null
+            },
+            "prepublish_applied": null,
+            "sequence": 78
+          },
+          "digest": "ee320174a81042f4cab358272e470aee96ae23b4f1050013fab140169374c014",
+          "disk_growth_sample_B": 37494784,
+          "drained_ops_per_s": 259.4661098703845,
+          "end_debt_B": 1613806,
+          "reads": {
+            "max_ns": 4491582,
+            "n": 100,
+            "p50_ns": 893595,
+            "p95_ns": 2135301,
+            "p99_9_ns": 4491582,
+            "p99_ns": 3013928
+          },
+          "rss_peak_sample_KiB": 1198736,
+          "sha256": "6e0acbc1e0f5620fa6c24ba8b8e7ce00979dead7f7d7c5d9112a98aee771c6d1",
+          "start_debt_B": 36104401,
+          "suffix_B": null,
+          "suffix_frames": null,
+          "trace": "r2-1000000-legacy-sync.jsonl",
+          "worst": {
+            "ack_ns": 60257398,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 60257398,
+            "n": 100,
+            "p50_ns": 5615512,
+            "p95_ns": 9090495,
+            "p99_9_ns": 60257398,
+            "p99_ns": 12117097
+          }
+        },
+        {
+          "ack_gap_ns": 52547735,
+          "acks_during_build": null,
+          "cut": {
+            "applied": 78,
+            "durable_sequence": 78,
+            "phase_ns": {
+              "build_ns": null,
+              "capture_ns": null,
+              "checkpoint_ns": 45292915,
+              "cleanup_ns": null,
+              "destruction_ns": null,
+              "publish_ns": null,
+              "retire_ns": null,
+              "runtime_swap_ns": null
+            },
+            "prepublish_applied": null,
+            "sequence": 78
+          },
+          "digest": "ee320174a81042f4cab358272e470aee96ae23b4f1050013fab140169374c014",
+          "disk_growth_sample_B": 37494784,
+          "drained_ops_per_s": 293.0182683704507,
+          "end_debt_B": 1613806,
+          "reads": {
+            "max_ns": 3266111,
+            "n": 100,
+            "p50_ns": 1301094,
+            "p95_ns": 2216803,
+            "p99_9_ns": 3266111,
+            "p99_ns": 2773855
+          },
+          "rss_peak_sample_KiB": 1199508,
+          "sha256": "f9bab981b96606d36dc8fa1f4ba19b5b206cdc574282517b6f62c84d1e2f3772",
+          "start_debt_B": 36104401,
+          "suffix_B": null,
+          "suffix_frames": null,
+          "trace": "r3-1000000-legacy-sync.jsonl",
+          "worst": {
+            "ack_ns": 51444207,
+            "kind": "write",
+            "pair": 51
+          },
+          "writes": {
+            "max_ns": 51444207,
+            "n": 100,
+            "p50_ns": 4653765,
+            "p95_ns": 6473338,
+            "p99_9_ns": 51444207,
+            "p99_ns": 12592022
+          }
+        }
+      ],
+      "verified_runs": 3
+    }
+  }
+}

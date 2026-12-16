@@ -1,6 +1,7 @@
 //! Single-writer Raft node. The transition boundary is always
 //! compute -> durably persist -> emit peer actions -> durably apply -> client.
 mod durable;
+mod maintenance;
 mod metrics;
 #[cfg(test)]
 mod tests;
@@ -114,7 +115,10 @@ fn operation(command: &Value) -> &'static str {
 struct Node {
     raft: Raft,
     journal: Journal,
+    // Drop order matters: Engine cancels outstanding captures, worker joins,
+    // then (last field) the directory ownership lock is released.
     engine: Engine,
+    maintenance: maintenance::Maintenance,
     pending: BTreeMap<u64, Pending>,
     read_queue: Vec<ReadJob>,
     read_round: Option<ReadRound>,
@@ -147,6 +151,8 @@ impl Node {
     fn open(cfg: &Config, network: Arc<Network>) -> io::Result<Self> {
         fs::create_dir_all(&cfg.data)?;
         let lock = lock_data_dir(&cfg.data)?;
+        let policy = maintenance::Policy::load(cfg.id)?;
+        policy.preflight(&cfg.data.join("engine"))?;
         let voters = cfg.peers.keys().copied().collect::<Vec<_>>();
         let quorum = voters.len() / 2 + 1;
         let (journal, stable) = Journal::open(&cfg.data.join("raft"), cfg.id, &voters)?;
@@ -161,6 +167,7 @@ impl Node {
                 "applied index exceeds durable commit",
             ));
         }
+        let maintenance = maintenance::Maintenance::open(policy, &mut engine)?;
         let links = cfg
             .peers
             .iter()
@@ -172,6 +179,7 @@ impl Node {
             raft,
             journal,
             engine,
+            maintenance,
             links,
             network,
             last_role,
@@ -212,6 +220,7 @@ impl Node {
     }
 
     fn status(&mut self) -> Value {
+        let maintenance = self.maintenance_status();
         let raft = &self.raft;
         let stable = &raft.stable;
         let engine = self.engine.stats();
@@ -238,7 +247,7 @@ impl Node {
                 .map(|(i,limit)|json!({"applied_index":i,"byte_limit":limit,"retry_at":i.saturating_add(COMPACT_RETRY_ADVANCE).max(stable.base_index().saturating_add(COMPACT_AFTER))})),
             "security":self.network.security_status(), "quorum_read_rounds":self.quorum_rounds,
             "metrics":metrics, "catalog":engine["catalog"], "engine":engine,
-            "storage":self.journal.store.stats()
+            "maintenance":maintenance, "storage":self.journal.store.stats()
         })
     }
 
@@ -253,24 +262,9 @@ impl Node {
         }
         let result = match command {
             Command::Status => ok(self.status()),
-            Command::Checkpoint => {
-                if !self.compact_applied()? {
-                    error(
-                        "SNAPSHOT_TOO_LARGE",
-                        "Raft snapshot deferred: current logical state exceeds the snapshot bound",
-                    )
-                } else {
-                    self.engine.checkpoint()?;
-                    self.journal.store.checkpoint()?;
-                    self.event(
-                        "checkpoint",
-                        "State machine and Raft store checkpointed".into(),
-                    );
-                    ok(
-                        json!({"id":self.raft.id,"applied_index":self.engine.applied_index(),"commit_index":self.raft.stable.commit_index}),
-                    )
-                }
-            }
+            Command::MaintenanceStatus => ok(self.maintenance_status()),
+            Command::EngineCheckpoint => self.engine_checkpoint()?,
+            Command::Checkpoint => return self.manual_checkpoint(reply),
             Command::Partition {
                 peer,
                 blocked,
@@ -317,7 +311,12 @@ impl Node {
             }
             Command::Sql(query) => {
                 self.metrics.sql_requests += 1;
-                if self.pending.len() >= 24 {
+                if self.raft.role == Role::Leader
+                    && self.maintenance.reject_new_proposal(&self.engine)
+                {
+                    json!({"ok":false,"code":"BUSY","reason":"MAINTENANCE_DEBT","proposed":false,
+                        "error":"Proposal not submitted: local WAL admission watermark reached"})
+                } else if self.pending.len() >= 24 {
                     error("BUSY", "Limit of 24 outstanding proposals")
                 } else if let Some((index, actions)) = self.raft.propose(query) {
                     self.pending.insert(
@@ -359,6 +358,8 @@ impl Node {
         if let Some(snapshot) = &self.raft.stable.snapshot {
             if snapshot.index > self.engine.applied_index() {
                 let index = snapshot.index;
+                // The old cut must never be selected after logical replacement.
+                self.maintenance.cancel(&mut self.engine)?;
                 self.engine
                     .install_snapshot(index, snapshot.data.as_slice())?;
                 if self.engine.applied_index() != index {
@@ -686,7 +687,8 @@ impl Node {
 
     async fn drive(&mut self, mut inbox: mpsc::Receiver<Inbound>) -> io::Result<()> {
         // Stagger the maintenance threshold so every voter does not checkpoint
-        // the same batch simultaneously. A failed checkpoint is fail-stop too.
+        // the same batch simultaneously. Journal stays synchronous; the
+        // Engine has its own opt-in policy and explicit failure classification.
         let stagger = (self.raft.id % 7) * 4 * 1024 * 1024;
         let mut clock = interval(TICK);
         clock.set_missed_tick_behavior(MissedTickBehavior::Skip);
@@ -700,12 +702,13 @@ impl Node {
                     if self.should_compact() {
                         let _ = self.compact_applied()?;
                     }
-                    let engine = self.engine.checkpoint_if_needed(128 * 1024 * 1024 + stagger)?;
+                    let engine = self.maintenance.tick(&mut self.engine)?;
                     let journal = self.journal.store.checkpoint_if_needed(32 * 1024 * 1024 + stagger)?;
                     if engine || journal {
                         self.event("checkpoint", format!("WAL threshold reached: engine={engine}, raft={journal}"));
                     }
                 }
+                ready = self.maintenance.next() => self.finish_maintenance(ready?)?,
                 _ = reads.tick() => self.read_tick()?,
                 event = inbox.recv() => {
                     match event {
@@ -718,6 +721,19 @@ impl Node {
     }
 }
 
+async fn shutdown_signal(_background: bool) -> io::Result<()> {
+    #[cfg(unix)]
+    if _background {
+        use tokio::signal::unix::{signal, SignalKind};
+        let mut term = signal(SignalKind::terminate())?;
+        return tokio::select! {
+            result = tokio::signal::ctrl_c() => result,
+            result = term.recv() => result.ok_or_else(|| io::Error::other("SIGTERM handler closed")),
+        };
+    }
+    tokio::signal::ctrl_c().await
+}
+
 pub async fn run(cfg: Config, credentials: Credentials) -> io::Result<()> {
     let (sender, inbox) = mpsc::channel(64);
     let network = Arc::new(Network::new(credentials, sender, cfg.id, cfg.internal));
@@ -727,14 +743,24 @@ pub async fn run(cfg: Config, credentials: Credentials) -> io::Result<()> {
         "listen",
         format!("Node {} listening at {}", cfg.id, cfg.bind),
     );
+    let background = node.maintenance.has_worker();
     let mut accept = tokio::spawn(network.listen(listener));
     let result = tokio::select! {
         r = node.drive(inbox) => r,
-        r = &mut accept => r.map_err(io::Error::other)?,
-        r = tokio::signal::ctrl_c() => r,
+        r = &mut accept => r.unwrap_or_else(|e| Err(io::Error::other(e))),
+        r = shutdown_signal(background) => r,
     };
     accept.abort();
-    result
+    // Never join in the serving actor. The blocking teardown retains node.lock
+    // through final mailbox disposal and cancellation even on fail-stop.
+    let stopped = tokio::task::spawn_blocking(move || {
+        let mut node = node;
+        drop(node.engine);
+        node.maintenance.stop()
+    })
+    .await
+    .map_err(io::Error::other)?;
+    result.and(stopped)
 }
 
 #[cfg(test)]

@@ -177,6 +177,8 @@ impl<V> Node<V> {
 pub(super) struct Tree<V> {
     root: Node<V>,
     pub len: usize,
+    /// Sum over live leaf keys, maintained without an extra tree walk.
+    pub key_bytes: usize,
     pub splits: u64,
     pub merges: u64,
 }
@@ -186,6 +188,7 @@ impl<V> Tree<V> {
         Self {
             root: Node::Leaf(Vec::new()),
             len: 0,
+            key_bytes: 0,
             splits: 0,
             merges: 0,
         }
@@ -196,9 +199,11 @@ impl<V> Tree<V> {
     }
 
     pub fn put(&mut self, key: Vec<u8>, value: V) {
+        let key_len = key.len();
         let (added, sibling) = self.root.insert(key, value, &mut self.splits);
         if added {
             self.len += 1;
+            self.key_bytes += key_len;
         }
         if let Some(sibling) = sibling {
             let left = std::mem::replace(&mut self.root, Node::Leaf(Vec::new()));
@@ -211,6 +216,7 @@ impl<V> Tree<V> {
             return;
         }
         self.len -= 1;
+        self.key_bytes -= key.len();
         if let Node::Branch { children, .. } = &mut self.root {
             if children.len() == 1 {
                 self.root = children.remove(0);

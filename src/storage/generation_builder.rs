@@ -1,6 +1,7 @@
 //! Build a checkpoint at the exact end of a sealed WAL prefix. The worker
 //! needs only an immutable descriptor and pinned files, never a Store, live
 //! index, active segment or publication right. The owner alone selects it.
+use super::checkpoint_error::{cleanup as cleanup_failure, output};
 use super::generation_manifest::{checkpoint_path, wal_path, Checkpoint, Manifest};
 use super::{invalid, pages, wal, Entry, Snapshot, Tree};
 use sha2::{Digest, Sha256};
@@ -72,9 +73,13 @@ fn same_file(a: &fs::Metadata, b: &fs::Metadata) -> bool {
     b.is_file() && a.created().ok() == b.created().ok()
 }
 
-fn discard_matching(stamp: &fs::Metadata, path: &Path) {
-    if fs::symlink_metadata(path).is_ok_and(|m| same_file(stamp, &m)) {
-        let _ = fs::remove_file(path);
+// True only if this call actually unlinked the matching, unselected file.
+fn discard_matching(stamp: &fs::Metadata, path: &Path) -> io::Result<bool> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if same_file(stamp, &meta) => fs::remove_file(path).map(|_| true),
+        Ok(_) => Err(invalid("staging path now belongs to another file")),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(e),
     }
 }
 
@@ -104,8 +109,8 @@ impl Prepared {
         Ok(())
     }
 
-    pub(super) fn discard_staging(&self, path: &Path) {
-        discard_matching(&self.stamp, path);
+    pub(super) fn discard_staging(&self, path: &Path) -> io::Result<bool> {
+        discard_matching(&self.stamp, path)
     }
 }
 
@@ -115,10 +120,8 @@ pub(super) fn staging_path(dir: &Path, id: u64) -> PathBuf {
 
 fn check_cancelled(cancelled: &AtomicBool) -> io::Result<()> {
     if cancelled.load(Ordering::Acquire) {
-        Err(io::Error::new(
-            io::ErrorKind::Interrupted,
-            "checkpoint cancelled",
-        ))
+        Err(super::CheckpointFailure::Cancelled
+            .error(io::ErrorKind::Interrupted, "checkpoint cancelled"))
     } else {
         Ok(())
     }
@@ -157,12 +160,14 @@ fn read_changes(
     // Manifest::validate proved these ranges inclusive, nonempty and
     // contiguous. Reject an oversized capture before opening any segment.
     for segment in &capture.sealed {
-        bytes_remaining = bytes_remaining
-            .checked_sub(segment.length)
-            .ok_or_else(|| invalid("checkpoint prefix byte budget exceeded"))?;
+        bytes_remaining = bytes_remaining.checked_sub(segment.length).ok_or_else(|| {
+            super::checkpoint_error::budget("checkpoint prefix byte budget exceeded")
+        })?;
         frames_remaining = frames_remaining
             .checked_sub(segment.last - segment.first + 1)
-            .ok_or_else(|| invalid("checkpoint frame count budget exceeded"))?;
+            .ok_or_else(|| {
+                super::checkpoint_error::budget("checkpoint frame count budget exceeded")
+            })?;
     }
     let mut changes = Changes::new();
     let mut retained = 0usize;
@@ -180,7 +185,9 @@ fn read_changes(
                     check_cancelled(cancelled)?;
                     let len = value.map_or(0, <[u8]>::len);
                     if len > budget.max_value_bytes {
-                        return Err(invalid("checkpoint value byte budget exceeded"));
+                        return Err(super::checkpoint_error::budget(
+                            "checkpoint value byte budget exceeded",
+                        ));
                     }
                     // Release an old payload before copying its replacement.
                     // Tombstones must survive even if no base value is known.
@@ -188,12 +195,18 @@ fn read_changes(
                         retained -= key.len() + old.as_ref().map_or(0, Vec::len);
                     }
                     if changes.len() >= budget.max_changed_keys {
-                        return Err(invalid("checkpoint distinct key budget exceeded"));
+                        return Err(super::checkpoint_error::budget(
+                            "checkpoint distinct key budget exceeded",
+                        ));
                     }
                     retained = retained
                         .checked_add(key.len() + len)
                         .filter(|&n| n <= budget.max_changed_bytes)
-                        .ok_or_else(|| invalid("checkpoint changed byte budget exceeded"))?;
+                        .ok_or_else(|| {
+                            super::checkpoint_error::budget(
+                                "checkpoint changed byte budget exceeded",
+                            )
+                        })?;
                     changes.insert(key.to_vec(), value.map(<[u8]>::to_vec));
                     Ok(())
                 })
@@ -266,10 +279,29 @@ struct Cleanup<'a> {
     created: File,
 }
 
+/// Bound failed attempts: a retry is safe only when this attempt's new,
+/// unselected file was removed and that deletion was made durable. Never
+/// remove another owner's file or a reopened replacement.
+pub(super) fn discard_created(file: &File, path: &Path) -> io::Result<()> {
+    let dir = path
+        .parent()
+        .ok_or_else(|| invalid("missing artifact directory"))?;
+    file.metadata()
+        .and_then(|stamp| discard_matching(&stamp, path))
+        .and_then(|removed| {
+            if removed {
+                super::sync_directory(dir)
+            } else {
+                Ok(())
+            }
+        })
+        .map_err(cleanup_failure)
+}
+
 impl Drop for Cleanup<'_> {
     fn drop(&mut self) {
         if let (Some(path), Ok(stamp)) = (self.path, self.created.metadata()) {
-            discard_matching(&stamp, path);
+            let _ = discard_matching(&stamp, path);
         }
     }
 }
@@ -295,73 +327,95 @@ pub(super) fn build(
     let path = staging_path(dir, id);
     let mut cleanup = Cleanup {
         path: Some(&path),
-        created: File::create_new(&path)?,
+        created: File::create_new(&path).map_err(output)?,
     };
-    let mut builder = pages::Builder::bounded(
-        cleanup.created.try_clone()?,
-        sequence,
-        budget.max_staging_bytes,
-    )?;
-    let mut expected = Sha256::new();
-    merge(
-        dir,
-        capture.checkpoint,
-        changes,
-        budget.max_value_bytes,
-        cancelled,
-        |key, value| {
-            builder.push(key, value)?;
-            #[cfg(test)]
-            super::phase5_failpoints::checkpoint_generation::builder_gate();
-            hash_record(&mut expected, key, value);
-            Ok(())
-        },
-    )?;
-    check_cancelled(cancelled)?;
-    builder.finish()?;
-    let stamp = cleanup.created.metadata()?;
+    let result = (|| {
+        let mut builder = pages::Builder::bounded(
+            cleanup.created.try_clone().map_err(output)?,
+            sequence,
+            budget.max_staging_bytes,
+        )
+        .map_err(output)?;
+        let mut expected = Sha256::new();
+        #[cfg(feature = "velocity-checkpoint-test-hooks")]
+        let mut first_record = true;
+        merge(
+            dir,
+            capture.checkpoint,
+            changes,
+            budget.max_value_bytes,
+            cancelled,
+            |key, value| {
+                builder.push(key, value).map_err(output)?;
+                #[cfg(feature = "velocity-checkpoint-test-hooks")]
+                if std::mem::take(&mut first_record) {
+                    super::generation_test_hooks::pause("pause", "paused", || {
+                        check_cancelled(cancelled)
+                    })?;
+                }
+                #[cfg(test)]
+                super::phase5_failpoints::checkpoint_generation::builder_gate();
+                hash_record(&mut expected, key, value);
+                Ok(())
+            },
+        )?;
+        check_cancelled(cancelled)?;
+        builder.finish().map_err(output)?;
+        let stamp = cleanup.created.metadata().map_err(output)?;
 
-    // Re-open the synced bytes. Check page integrity, ordering, exact
-    // sequence and logical record stream before handing the index to the
-    // owner. No change map or reference to the old generation remains.
-    let mut index = Tree::new();
-    let mut index_remaining = budget.max_index_bytes;
-    let mut actual = Sha256::new();
-    let snapshot = Snapshot::scan(
-        &path,
-        cache_limit,
-        Some(budget.max_value_bytes),
-        |key, value, location| {
-            check_cancelled(cancelled)?;
-            index_remaining = index_remaining
-                .checked_sub(estimated_index_charge(&key))
-                .ok_or_else(|| invalid("checkpoint index byte budget exceeded"))?;
-            hash_record(&mut actual, &key, value);
-            index.put(key, Entry::Clean(location));
-            Ok(())
-        },
-    )?;
-    if snapshot.seq != sequence || actual.finalize() != expected.finalize() {
-        return Err(invalid("rebuilt checkpoint does not match merged records"));
-    }
-    let checkpoint = Checkpoint {
-        id,
-        sequence,
-        length: snapshot.pages * pages::SIZE as u64,
-        sha256: hash_file(&path, cancelled)?,
-    };
-    #[cfg(test)]
-    super::phase5_failpoints::at("generation.build_complete");
-    check_cancelled(cancelled)?;
-    let ready = Prepared {
-        checkpoint,
-        snapshot,
-        index,
-        stamp,
-    };
-    ready.verify_staging(&path)?;
+        // Re-open the synced bytes. Check page integrity, ordering, exact
+        // sequence and logical record stream before handing the index to the
+        // owner. No change map or reference to the old generation remains.
+        let mut index = Tree::new();
+        let mut index_remaining = budget.max_index_bytes;
+        let mut actual = Sha256::new();
+        let snapshot = Snapshot::scan(
+            &path,
+            cache_limit,
+            Some(budget.max_value_bytes),
+            |key, value, location| {
+                check_cancelled(cancelled)?;
+                index_remaining = index_remaining
+                    .checked_sub(estimated_index_charge(&key))
+                    .ok_or_else(|| {
+                        super::checkpoint_error::budget("checkpoint index byte budget exceeded")
+                    })?;
+                hash_record(&mut actual, &key, value);
+                index.put(key, Entry::Clean(location));
+                Ok(())
+            },
+        )?;
+        if snapshot.seq != sequence || actual.finalize() != expected.finalize() {
+            return Err(invalid("rebuilt checkpoint does not match merged records"));
+        }
+        let checkpoint = Checkpoint {
+            id,
+            sequence,
+            length: snapshot.pages * pages::SIZE as u64,
+            sha256: hash_file(&path, cancelled)?,
+        };
+        #[cfg(test)]
+        super::phase5_failpoints::at("generation.build_complete");
+        check_cancelled(cancelled)?;
+        let ready = Prepared {
+            checkpoint,
+            snapshot,
+            index,
+            stamp,
+        };
+        ready.verify_staging(&path)?;
+        Ok(ready)
+    })();
     cleanup.path = None;
-    Ok(ready)
+    if let Err(original) = &result {
+        let cleanup_result = discard_created(&cleanup.created, &path);
+        // Never turn a damaged selected input into a nonfatal cleanup
+        // refusal just because unlinking the private output also failed.
+        if !super::CheckpointFailure::classify(original, false).is_fatal() {
+            cleanup_result?;
+        }
+    }
+    result
 }
 
 #[cfg(test)]
@@ -613,7 +667,7 @@ mod tests {
         fs::write(&next, &bytes)?;
         fs::rename(&next, &path)?;
         assert!(ready.verify_staging(&path).is_err());
-        ready.discard_staging(&path);
+        assert!(ready.discard_staging(&path).is_err());
         assert_eq!(fs::read(&path)?, bytes);
         Ok(())
     }

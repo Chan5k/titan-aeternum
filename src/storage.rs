@@ -12,7 +12,14 @@ mod wal;
 mod generation_manifest;
 mod generation_builder;
 mod generation_runtime;
-pub use generation_runtime::{CheckpointBudget, CheckpointCapture, CheckpointResult, PreparedCheckpoint};
+mod checkpoint_error;
+#[cfg(feature = "velocity-checkpoint-test-hooks")]
+mod generation_test_hooks;
+pub use checkpoint_error::CheckpointFailure;
+pub use generation_runtime::{
+    CheckpointBudget, CheckpointCapture, CheckpointResult, CheckpointRetirement, CheckpointStatus,
+    PreparedCheckpoint, RetirementReport,
+};
 
 use index::Tree;
 use pages::{Location, Snapshot, KEY_LIMIT};

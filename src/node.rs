@@ -4,6 +4,7 @@ mod durable;
 mod group;
 mod maintenance;
 mod metrics;
+mod parallel;
 #[cfg(test)]
 mod tests;
 mod transport;
@@ -128,6 +129,7 @@ struct Node {
     group: group::Batches,
     maintenance: maintenance::Maintenance,
     pending: BTreeMap<u64, Pending>,
+    parallel: parallel::Reads,
     read_queue: Vec<ReadJob>,
     read_round: Option<ReadRound>,
     read_context: u64,
@@ -157,6 +159,7 @@ pub(crate) fn lock_data_dir(path: &std::path::Path) -> io::Result<fs::File> {
 
 impl Node {
     fn open(cfg: &Config, network: Arc<Network>) -> io::Result<Self> {
+        let parallel = parallel::Reads::open()?;
         fs::create_dir_all(&cfg.data)?;
         let lock = lock_data_dir(&cfg.data)?;
         let policy = maintenance::Policy::load(cfg.id)?;
@@ -197,6 +200,7 @@ impl Node {
             network,
             last_role,
             pending: BTreeMap::new(),
+            parallel,
             read_queue: Vec::new(),
             read_round: None,
             read_context: 0,
@@ -261,6 +265,7 @@ impl Node {
             "snapshot_compaction_deferred":self.snapshot_deferred.filter(|(i,_)|*i>stable.base_index())
                 .map(|(i,limit)|json!({"applied_index":i,"byte_limit":limit,"retry_at":i.saturating_add(COMPACT_RETRY_ADVANCE).max(stable.base_index().saturating_add(COMPACT_AFTER))})),
             "security":self.network.security_status(), "quorum_read_rounds":self.quorum_rounds,
+            "parallel_reads":self.parallel.status(),
             "metrics":metrics, "catalog":engine["catalog"], "engine":engine,
             "maintenance":maintenance, "storage":self.journal.store.stats(),
             "group_commit":self.group
@@ -308,6 +313,7 @@ impl Node {
                 if self.raft.role != Role::Leader {
                     self.redirect()
                 } else if self.read_queue.len()
+                    + self.parallel.len()
                     + self.read_round.as_ref().map_or(0, |r| r.jobs.len())
                     >= 64
                 {
@@ -440,6 +446,7 @@ impl Node {
     }
 
     fn finish_read(&mut self) {
+        self.expire_parallel();
         let Some(round) = &self.read_round else {
             return;
         };
@@ -459,6 +466,9 @@ impl Node {
             if job.reply.is_closed() {
                 continue;
             }
+            let Some(job) = self.delegate_query(job, round.term) else {
+                continue;
+            };
             let execution = Instant::now();
             let response = match self.engine.read_committed(&job.command) {
                 Ok(data) => {
@@ -493,6 +503,7 @@ impl Node {
     }
 
     fn read_tick(&mut self) -> io::Result<()> {
+        self.expire_parallel();
         if self.read_round.is_none() && self.read_queue.is_empty() {
             return Ok(());
         }
@@ -753,6 +764,7 @@ impl Node {
                     }
                 }
                 ready = self.maintenance.next() => self.finish_maintenance(ready?)?,
+                ready = self.parallel.next() => self.finish_parallel(ready?)?,
                 _ = reads.tick() => self.read_tick()?,
                 event = inbox.recv() => {
                     match event {
@@ -794,7 +806,7 @@ pub async fn run(cfg: Config, credentials: Credentials) -> io::Result<()> {
         "listen",
         format!("Node {} listening at {}", cfg.id, cfg.bind),
     );
-    let background = node.maintenance.has_worker();
+    let background = node.maintenance.has_worker() || node.parallel.enabled();
     let mut accept = tokio::spawn(network.listen(listener));
     let result = tokio::select! {
         r = node.drive(inbox) => r,

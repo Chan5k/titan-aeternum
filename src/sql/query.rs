@@ -1,6 +1,9 @@
 //! Binding → physical selection → execution. Plans form trees; runtime
 //! counts and times are absent rather than guessed for EXPLAIN.
 use super::*;
+mod parallel;
+pub use parallel::IndexedView;
+use parallel::ScanCut;
 use std::ops::Bound::{self, Excluded, Included, Unbounded};
 
 // Each physical primary index has a single type; range bounds here have
@@ -25,6 +28,7 @@ fn tighter(a: Bound<String>, b: Bound<String>, lower: bool) -> Bound<String> {
     }
 }
 
+#[derive(PartialEq, Eq)]
 pub(super) enum Access {
     Sequential,
     Primary(String),
@@ -33,6 +37,9 @@ pub(super) enum Access {
 }
 impl Access {
     pub fn choose(t: &Table, pred: Option<&Expr>) -> Self {
+        Self::choose_n(t, pred, t.rows.len())
+    }
+    fn choose_n(t: &Table, pred: Option<&Expr>, n: usize) -> Self {
         use Expr::*;
         let Some(Op(op, args)) = pred else {
             return Self::Sequential;
@@ -40,12 +47,12 @@ impl Access {
         if op == "and" {
             return args
                 .iter()
-                .map(|a| Self::choose(t, Some(a)))
+                .map(|a| Self::choose_n(t, Some(a), n))
                 .reduce(|a, b| match (a, b) {
                     (Self::Range(lo, hi), Self::Range(lo2, hi2)) => {
                         Self::Range(tighter(lo, lo2, true), tighter(hi, hi2, false))
                     }
-                    (a, b) if a.cost(t.rows.len()) <= b.cost(t.rows.len()) => a,
+                    (a, b) if a.cost(n) <= b.cost(n) => a,
                     (_, b) => b,
                 })
                 .unwrap_or(Self::Sequential);
@@ -87,7 +94,7 @@ impl Access {
         match (op, c.primary) {
             ("=", true) => Self::Primary(encode(v)),
             ("=", false) => Self::Unique(*i, encode(v)),
-            ("<" | "<=" | ">" | ">=", true) if t.rows.len() >= 8 => match op {
+            ("<" | "<=" | ">" | ">=", true) if n >= 8 => match op {
                 ">" => Self::Range(Excluded(encode(v)), Unbounded),
                 ">=" => Self::Range(Included(encode(v)), Unbounded),
                 "<" => Self::Range(Unbounded, Excluded(encode(v))),
@@ -224,6 +231,10 @@ pub(super) fn read(db: &Database, q: Query, params: &[V], mode: Mode) -> R<V> {
         }
         result => result?,
     };
+    result_json(r, mode)
+}
+
+fn result_json(r: Relation, mode: Mode) -> R<V> {
     let mut plan = Vec::new();
     r.plan.emit(None, &mut plan);
     let columns: Vec<V> = r.fields.into_iter().map(|c| V::String(c.1)).collect();
@@ -361,6 +372,12 @@ struct OrderedWindow {
     matches: usize,
 }
 
+struct ScanOptions<'a> {
+    active: bool,
+    window: Option<OrderedWindow>,
+    cut: Option<ScanCut<'a>>,
+}
+
 impl Input<'_> {
     fn scan(
         self,
@@ -368,16 +385,16 @@ impl Input<'_> {
         pred: Option<&Expr>,
         used: &BTreeSet<usize>,
         offset: usize,
-        active: bool,
-        window: Option<OrderedWindow>,
+        scan: ScanOptions<'_>,
     ) -> R<Relation> {
         let start = Instant::now();
+        let ScanOptions { active, window, cut } = scan;
         let (fields, ordered, n) = match &self {
-            Self::Base(t) => (t.fields(alias), t.pk(), t.rows.len()),
+            Self::Base(t) => (t.fields(alias), t.pk(), cut.map_or(t.rows.len(), |c| c.n)),
             Self::View(v) => (v.fields.clone(), None, v.estimate),
         };
         let access = match &self {
-            Self::Base(t) => Access::choose(t, pred),
+            Self::Base(t) => Access::choose_n(t, pred, n),
             _ => Access::Sequential,
         };
         let (op, est) = match &access {
@@ -448,10 +465,12 @@ impl Input<'_> {
             };
             match self {
                 Self::Base(t) => {
-                    let mut iter = access.open(t);
                     let descending = window.is_some_and(|w| w.descending);
                     let cap = window.map_or(usize::MAX, |w| w.matches);
-                    if cap > 0 {
+                    if let Some(cut) = cut {
+                        cut.scan(&access, descending, cap, &mut append)?;
+                    } else if cap > 0 {
+                        let mut iter = access.open(t);
                         while let Some((_, r)) = if descending {
                             iter.next_back()
                         } else {
@@ -529,7 +548,11 @@ impl Reader<'_> {
         Ok(())
     }
 
-    fn execute(&self, mut q: Query, outer: &Ctes) -> R<Relation> {
+    fn execute(&self, q: Query, outer: &Ctes) -> R<Relation> {
+        self.execute_cut(q, outer, None)
+    }
+
+    fn execute_cut(&self, mut q: Query, outer: &Ctes, cut: Option<ScanCut<'_>>) -> R<Relation> {
         let mut parts = Vec::new();
         let mut ctes = outer.clone();
         let mut local = BTreeSet::new();
@@ -823,7 +846,13 @@ impl Reader<'_> {
             let (input, base, filter) = pending[table].take().ok_or("repeated join source")?;
             let alias = &q.from[table].alias;
             let scan = |input: Input<'_>| {
-                input.scan(alias, filter.as_ref(), &used, base, self.active, window)
+                input.scan(
+                    alias,
+                    filter.as_ref(),
+                    &used,
+                    base,
+                    ScanOptions { active: self.active, window, cut },
+                )
             };
             relation = Some(if let Some(prev) = relation {
                 let source = &q.from[edge];

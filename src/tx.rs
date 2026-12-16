@@ -616,11 +616,7 @@ impl Engine {
         self.incremental_enabled = true;
     }
 
-    /// Evaluate only a verified autocommit read on this visible image. The
-    /// caller must establish leadership with a fresh quorum AND apply the
-    /// resulting read barrier before invoking this, in the same actor turn.
-    /// No transaction, lease entry, tagged retry, or side effect is implied.
-    pub fn read_committed(&self, command: &Value) -> Outcome {
+    fn read_args(command: &Value) -> Result<(&str, &[Value]), String> {
         if command.get("type").is_some_and(|t| t != "sql")
             || optional_id(command, "tx")?.is_some()
             || optional_id(command, "request_id")?.is_some()
@@ -642,6 +638,25 @@ impl Engine {
             Some(Value::Array(v)) => v.as_slice(),
             _ => return Err("params must be an array".into()),
         };
+        Ok((text, params))
+    }
+
+    /// Requires the same fresh, applied fence as read_committed. Capture
+    /// exactly one committed head, never a transaction's private image.
+    /// No Arc<Database> or Arc<Table> leaves the actor.
+    pub fn capture_indexed_read(&self, command: &Value) -> Option<(u64, sql::IndexedView)> {
+        let (text, params) = Self::read_args(command).ok()?;
+        let head = self.state.head;
+        let view = self.images[&head].capture_indexed(text, params)?;
+        Some((head, view))
+    }
+
+    /// Evaluate only a verified autocommit read on this visible image. The
+    /// caller must establish leadership with a fresh quorum AND apply the
+    /// resulting read barrier before invoking this, in the same actor turn.
+    /// No transaction, lease entry, tagged retry, or side effect is implied.
+    pub fn read_committed(&self, command: &Value) -> Outcome {
+        let (text, params) = Self::read_args(command)?;
         let mut db = self.images[&self.state.head].as_ref().clone();
         sql::run(&mut db, text, params)
     }

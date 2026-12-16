@@ -90,11 +90,8 @@ fn default_and_comparator_never_downgrade_or_silently_migrate() {
     assert!(comparator.preflight(tmp.path()).is_err());
     let mut engine = Engine::open(tmp.path()).unwrap();
     assert!(comparator.configure(&mut engine).is_err());
-    let mut m = Maintenance::open(settings("legacy", &[]).unwrap(), &mut engine).unwrap();
-    assert!(matches!(
-        m.request(&mut engine).unwrap(),
-        Admission::Disabled
-    ));
+    let m = Maintenance::open(settings("legacy", &[]).unwrap(), &mut engine).unwrap();
+    assert!(!m.has_worker());
     assert!(engine.checkpoint_status().generations_enabled);
     assert_eq!(engine.export_snapshot().unwrap(), reference);
 }
@@ -319,4 +316,89 @@ fn repeated_refusals_stop_scheduling_instead_of_spinning() {
         "MAINTENANCE_BLOCKED"
     );
     assert_eq!(n.maintenance.captures, 0);
+}
+
+#[test]
+fn legacy_policy_on_a_generation_store_coordinates_both_checkpoint_paths() {
+    let dir = tempdir().unwrap();
+    let mut n = node(dir.path(), settings("generation-sync", &[]).unwrap());
+    assert_eq!(
+        submit(&mut n, "CREATE TABLE t (id INTEGER PRIMARY KEY)")["ok"],
+        true
+    );
+    // Equivalent to dropping the opt-in environment on a later start.
+    let mut fallback = settings("legacy", &[]).unwrap();
+    fallback.threshold = 1;
+    n.maintenance = Maintenance::open(fallback, &mut n.engine).unwrap();
+    assert_eq!(n.maintenance_status()["mode"], "legacy");
+    assert_eq!(n.maintenance_status()["execution"], "inline-generation");
+    assert_eq!(n.maintenance_status()["worker_count"], 0);
+    assert_eq!(
+        n.engine_checkpoint().unwrap()["code"],
+        "MAINTENANCE_DISABLED"
+    );
+
+    assert!(n.maintenance.tick(&mut n.engine).unwrap());
+    let done = n.maintenance_status();
+    assert_eq!(done["selector_commits"], 1);
+    assert_eq!(done["published"], 1);
+    assert_eq!(done["debt_bytes"], 0);
+    assert_eq!(done["cleanup_pending"], false);
+
+    assert_eq!(submit(&mut n, "INSERT INTO t VALUES (1)")["ok"], true);
+    let (reply, mut rx) = oneshot::channel();
+    n.manual_checkpoint(reply).unwrap();
+    assert_eq!(rx.try_recv().unwrap()["ok"], true);
+    let done = n.maintenance_status();
+    assert_eq!(done["selector_commits"], 2);
+    assert_eq!(done["published"], 2);
+    assert_eq!(done["debt_bytes"], 0);
+}
+
+#[test]
+fn sticky_cleanup_stops_legacy_policy_before_checkpoint_side_effects() {
+    let dir = tempdir().unwrap();
+    let mut n = node(dir.path(), settings("generation-sync", &[]).unwrap());
+    assert_eq!(
+        submit(&mut n, "CREATE TABLE t (id INTEGER PRIMARY KEY)")["ok"],
+        true
+    );
+    let mut fallback = settings("legacy", &[]).unwrap();
+    fallback.threshold = 1;
+    let engine = dir.path().join("engine");
+    let selector = std::fs::read(engine.join("titan.pages")).unwrap();
+    // A non-regular orphan in a reserved namespace blocks verified
+    // startup reclamation. It is not part of selected Engine state.
+    let orphan = engine.join("checkpoint-000000000000ffff.staging");
+    std::fs::create_dir(&orphan).unwrap();
+    drop(n);
+    let (cfg, net, _) = single(dir.path());
+    let mut n = Node::open(&cfg, net).unwrap();
+    n.maintenance = Maintenance::open(fallback, &mut n.engine).unwrap();
+    assert!(n.engine.checkpoint_status().cleanup_pending);
+    assert_eq!(n.maintenance_status()["state"], "blocked");
+    for _ in 0..50 {
+        let actions = n.raft.tick();
+        n.flush(actions).unwrap();
+        if n.raft.role == Role::Leader {
+            break;
+        }
+    }
+    assert_eq!(n.raft.role, Role::Leader);
+    assert_eq!(submit(&mut n, "INSERT INTO t VALUES (8)")["ok"], true);
+    let applied = n.engine.applied_index();
+    let base = n.raft.stable.base_index();
+    assert!(applied > base);
+    let (reply, mut rx) = oneshot::channel();
+    n.manual_checkpoint(reply).unwrap();
+    assert_eq!(rx.try_recv().unwrap()["code"], "MAINTENANCE_BLOCKED");
+    assert_eq!(n.raft.stable.base_index(), base);
+    assert!(!n.maintenance.tick(&mut n.engine).unwrap());
+    let status = n.maintenance_status();
+    assert_eq!(status["captures"], 0);
+    assert_eq!(status["cleanup_pending"], true);
+    assert_eq!(status["poisoned"], false);
+    assert_eq!(status["blocked_reason"], "cleanup_pending");
+    assert_eq!(std::fs::read(engine.join("titan.pages")).unwrap(), selector);
+    assert_eq!(n.engine.applied_index(), applied);
 }

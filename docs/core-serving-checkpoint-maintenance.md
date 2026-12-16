@@ -27,7 +27,7 @@ the scheduling mode is not a storage downgrade.
 
 | `TITAN_CHECKPOINT_MODE` | Engine behavior |
 | --- | --- |
-| Unset or `legacy` | Original synchronous automatic and operator path, opening the existing format in place. Does not convert. No worker, debt gate or engine-only trigger. |
+| Unset or `legacy` | Original synchronous automatic and operator path on legacy format. On an existing generation Store, the same synchronous scheduling uses the fenced generation-maintenance state machine. Does not convert. No worker, debt gate or engine-only trigger. |
 | `legacy-sync` | Blocking comparator on legacy format only. Checks format before Engine recovery and after acquiring ownership. No downgrade. |
 | `generation-sync` | Fixed-sequence capture, build, select and retirement, all inline for comparison. Same-generation algorithm with instrumentation, **not** a historical binary. |
 | `background` | One persistent worker for construction and retirement. Actor alone rotates, validates the handoff, replays the suffix and publishes. |
@@ -64,7 +64,11 @@ accepts other arguments. Reader, writer and peer credentials cannot invoke them.
 * `{"type":"maintenance_status"}` returns the local maintenance object in
   `result`, also available as `result.maintenance` in ordinary `status`.
   This lightweight verb avoids the normal catalog/hash/page walk. It is not a
-  quorum read. The scheduler uses only bounded Store counters.
+  quorum read. The scheduler uses only bounded Store counters. `mode` reports
+  configuration; `execution` reports `inline-legacy`, `inline-generation`,
+  or `background-generation` for the actual format and policy. A converted
+  node restarted without environment overrides shows `mode:"legacy"` with
+  `execution:"inline-generation"`.
 * `{"type":"engine_checkpoint"}` triggers only local Engine work. Background
   returns `{id, accepted:true, completed:false}` under `result`; **this is not
   durable completion**. The two explicit blocking comparators return
@@ -77,8 +81,11 @@ accepts other arguments. Reader, writer and peer credentials cannot invoke them.
   through the applied index, checkpoints the Engine and finally checkpoints
   the Journal. The original ACK reports the initiating applied/commit indices
   only after completion, even if subsequent foreground writes have advanced
-  them. Raft compaction can already have succeeded if a later stage fails.
-  This is **not** atomic rollback. The fixed-sequence cut may be older than
+  them. A successful durable selection with failed obsolete-file cleanup still
+  returns success, with `result.cleanup_pending:true`. A subsequent call
+  while suspended returns `MAINTENANCE_BLOCKED` before Raft compaction or
+  Engine rotation. Raft compaction can already have succeeded if a later
+  stage fails. This is **not** atomic rollback. The fixed-sequence cut may be older than
   current state at the sealed-segment limit; retained suffix frames remain
   authoritative. Consult physical and logical sequence fields separately.
   A disconnected or timed-out RPC (including the existing 8-second reply
@@ -143,11 +150,18 @@ WAL cap. No committed apply is converted into ordinary maintenance refusal.
   contention, stale candidates and cancellations never authorize selection.
   Backoff restores eligibility; automatic retries still require threshold
   debt. Eight consecutive unsuccessful attempts suspend further maintenance.
-* Unverified orphan cleanup or retirement cleanup pending suspends scheduling
-  immediately. A published checkpoint is not rolled back. Check free space,
-  filesystem permissions and integrity, retain all evidence, correct the
-  underlying problem and reopen under exclusive ownership. A restart is not
-  proof of successful cleanup. Do not repeatedly restart to bypass limits.
+* Unverified orphan cleanup or retirement cleanup pending suspends Engine
+  checkpointing immediately, including the default synchronous schedule on
+  a generation Store. A published checkpoint is not rolled back. The
+  constant-time `cleanup_pending:true`, `state:"blocked"` and
+  `blocked_reason:"cleanup_pending"` distinguish a healthy selected Store
+  with maintenance suspended from durability poison. Startup revalidates
+  selected state; an unresolved orphan detected during cleanup latches the
+  same suspension before the first attempt. Foreground SQL may continue
+  under normal rules. Check free space, filesystem permissions and integrity,
+  retain evidence, correct the underlying problem and reopen under exclusive
+  ownership. A restart is not proof of successful cleanup. Do not repeatedly
+  restart to bypass limits. Raft and Journal rules are unaffected.
 * Unknown I/O, selected-input corruption, fence/invariant errors and uncertain
   durable transitions are not retryable while serving. A poisoned Store
   requires recovery. Stop and inspect the validated selector, WAL and fence

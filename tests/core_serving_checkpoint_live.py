@@ -418,14 +418,26 @@ class Serving(Drill):
               "expected active threshold builds and debt on every voter")
         request = dict(type="sql", sql=ADD, params=[3, 5],
                        guarded_request_id=guard(self.index + 1, self.index + 1))
+        def proposal_frontier():
+            status = self.current(self.leader)
+            frontier = {field: status[field] for field in
+                        ("last_log_index", "applied_index", "commit_index", "term", "leader_id")}
+            frontier["admission_refusals"] = self.maintenance(self.leader)["admission_refusals"]
+            return frontier
+
         # This is not a committed reply and must NOT enter the replay stream.
+        proposal_before = proposal_frontier()
         refused = super().request(self.leader, request)
+        proposal_after = proposal_frontier()
         check(refused.get("ok") is False and refused.get("code") == "BUSY"
               and refused.get("reason") == "MAINTENANCE_DEBT" and refused.get("proposed") is False
-              and "index" not in refused and self.current(self.leader)["last_log_index"] == self.index
-              and self.maintenance(self.leader)["admission_refusals"] == 1, "post-commit debt refusal")
+              and "index" not in refused and proposal_before["last_log_index"] == self.index
+              and proposal_after == dict(proposal_before, admission_refusals=
+                                         proposal_before["admission_refusals"] + 1),
+              "post-commit debt refusal")
         self.verify_rows("precommit_refusal")
-        evidence("debt_refusal", request=request, reply=refused, waiting=waiting, index=self.index)
+        evidence("debt_refusal", request=request, reply=refused, waiting=waiting, index=self.index,
+                 proposal_before=proposal_before, proposal_after=proposal_after)
 
         def drained(i):
             m = self.maintenance(i)
@@ -539,7 +551,7 @@ def main():
     check(os.name == "posix" and binary.is_file() and oracle.is_file() and parent.is_dir(),
           "Linux candidate binary, oracle and existing scratch parent required")
     source = Path(__file__).resolve().parents[1] / "examples/core_serving_snapshot_replay.rs"
-    evidence("begin", binary_sha256=sha(binary), oracle_sha256=sha(oracle),
+    evidence("begin", trace_schema=2, binary_sha256=sha(binary), oracle_sha256=sha(oracle),
              sources={Path(p).name: sha(Path(p)) for p in
                       (__file__, b2.__file__, harness.__file__, launcher.__file__, source)})
     with tempfile.TemporaryDirectory(prefix="titan-serving-", dir=parent) as tmp:

@@ -11,6 +11,8 @@ pub struct CheckpointStatus {
     pub checkpoint_sequence: u64,
     pub poisoned: bool,
     pub generations_enabled: bool,
+    /// Unverified orphan deletion suspends only further maintenance.
+    pub cleanup_pending: bool,
     /// Conservative variable ownership charge, not process RSS.
     pub retirement_bytes: u64,
     cache_limit: usize,
@@ -62,6 +64,7 @@ impl Store {
             checkpoint_sequence: self.snapshot.as_ref().map_or(0, |s| s.seq),
             poisoned: self.poisoned,
             generations_enabled: self.generation.is_some(),
+            cleanup_pending: self.checkpoint_cleanup_pending(),
             retirement_bytes: inventory(
                 &self.index,
                 &self.dirty,
@@ -251,7 +254,15 @@ impl CheckpointRetirement {
         };
         report.destruction_ns = elapsed_ns(destruction);
         step!("generation.before_reclaim");
+        #[cfg(all(test, unix))]
+        tests::obstruct_cleanup();
         let cleanup = std::time::Instant::now();
+        #[cfg(feature = "velocity-checkpoint-test-hooks")]
+        if generation_test_hooks::fail_if_set("fail_cleanup").is_err() {
+            report.cleanup_pending = true;
+            report.cleanup_ns = elapsed_ns(cleanup);
+            return report;
+        }
         let obsolete = old
             .sealed
             .iter()
@@ -276,8 +287,21 @@ impl CheckpointRetirement {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use std::thread;
+    use std::{cell::RefCell, thread};
     use tempfile::tempdir;
+
+    thread_local! {
+        static OBSTRUCT_AFTER_SELECTOR: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
+    }
+
+    pub(super) fn obstruct_cleanup() {
+        if let Some(path) = OBSTRUCT_AFTER_SELECTOR.take() {
+            // Runs only in the owning test thread after successful selection.
+            // A nonregular path makes the real remove_file fail even as root.
+            fs::remove_file(&path).unwrap();
+            fs::create_dir(&path).unwrap();
+        }
+    }
 
     fn fixture(path: &Path) -> io::Result<Store> {
         let mut store = Store::open_with_cache(path, 3)?;
@@ -515,6 +539,89 @@ mod tests {
     }
 
     #[test]
+    fn synchronous_checkpoint_if_needed_preserves_success_and_latches_failed_cleanup(
+    ) -> io::Result<()> {
+        let tmp = tempdir()?;
+        let root = tmp.path();
+        for explicit in [false, true] {
+            let path = root.join(if explicit { "explicit" } else { "scheduled" });
+            let mut store = fixture(&path)?;
+            let previous = Manifest::read(&path)?.unwrap();
+            let obstruction = checkpoint_path(&path, previous.checkpoint.unwrap().id);
+            OBSTRUCT_AFTER_SELECTOR.set(Some(obstruction.clone()));
+            store.apply(&[(b"pre".to_vec(), Some(vec![6]))])?;
+            if explicit {
+                let ready = store
+                    .begin_checkpoint_generation(Default::default())?
+                    .build()?;
+                let result = store.publish_checkpoint_generation(ready)?;
+                assert!(result.cleanup_pending);
+                assert_eq!(result.durable_sequence, result.checkpoint_sequence);
+            } else {
+                // Legacy scheduling on a directory that is already using
+                // generations used to discard cleanup_pending here.
+                assert!(store.checkpoint_if_needed(1)?);
+            }
+            let status = store.checkpoint_status();
+            assert!(status.cleanup_pending);
+            assert!(!status.poisoned);
+            assert_eq!(status.checkpoint_sequence, status.sequence);
+            assert_eq!(status.wal_bytes, 0);
+            let selected = Manifest::read(&path)?.unwrap();
+            assert_ne!(selected, previous);
+            assert_eq!(selected.checkpoint.unwrap().sequence, status.sequence);
+            assert!(obstruction.is_dir());
+
+            store.apply(&[(b"post".to_vec(), Some(vec![7]))])?;
+            let err = store.checkpoint_if_needed(1).unwrap_err();
+            assert_eq!(failure(err, &store), CheckpointFailure::Cleanup);
+            assert_eq!(Manifest::read(&path)?, Some(selected.clone()));
+            assert_eq!(store.try_get(b"post")?, Some(vec![7]));
+            drop(store);
+
+            let mut reopened = Store::open(&path)?;
+            assert!(reopened.checkpoint_status().cleanup_pending);
+            assert_eq!(reopened.try_get(b"pre")?, Some(vec![6]));
+            assert_eq!(reopened.try_get(b"post")?, Some(vec![7]));
+            fs::remove_dir(obstruction)?;
+            assert!(reopened.checkpoint_status().cleanup_pending);
+            assert_eq!(
+                failure(reopened.checkpoint().unwrap_err(), &reopened),
+                CheckpointFailure::Cleanup
+            );
+            drop(reopened);
+            let mut recovered = Store::open(&path)?;
+            assert!(!recovered.checkpoint_status().cleanup_pending);
+            assert!(recovered.checkpoint_if_needed(1)?);
+            assert_eq!(recovered.try_get(b"post")?, Some(vec![7]));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn synchronous_stale_candidate_with_uncleanable_staging_latches_refusal() -> io::Result<()> {
+        let tmp = tempdir()?;
+        let root = tmp.path();
+        let mut store = fixture(root)?;
+        let capture = store.begin_checkpoint_generation(Default::default())?;
+        let stage = build::staging_path(root, capture.id);
+        let ready = capture.build()?;
+        store.abort_checkpoint_generation()?;
+        fs::remove_file(&stage)?;
+        fs::create_dir(&stage)?;
+        let selected = Manifest::read(root)?;
+        let error = store.publish_checkpoint_generation(ready).unwrap_err();
+        assert_eq!(failure(error, &store), CheckpointFailure::Cleanup);
+        assert!(store.checkpoint_status().cleanup_pending);
+        assert!(!store.checkpoint_status().poisoned);
+        assert_eq!(Manifest::read(root)?, selected);
+        assert!(stage.is_dir());
+        store.apply(&[(b"post".to_vec(), Some(vec![1]))])?;
+        assert_eq!(store.try_get(b"post")?, Some(vec![1]));
+        Ok(())
+    }
+
+    #[test]
     fn orphan_next_segment_prevents_unbounded_rotation_and_does_not_clobber() -> io::Result<()> {
         let tmp = tempdir()?;
         let root = tmp.path();
@@ -529,6 +636,7 @@ mod tests {
                 .err()
                 .unwrap();
             assert_eq!(failure(error, &store), CheckpointFailure::Cleanup);
+            assert!(store.checkpoint_status().cleanup_pending);
             assert!(!beyond.exists());
             assert_eq!(fs::read(&occupied)?, b"unselected orphan");
         }

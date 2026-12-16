@@ -155,12 +155,16 @@ impl Maintenance {
             None
         };
         policy.configure(engine)?;
+        let blocked = engine
+            .checkpoint_status()
+            .cleanup_pending
+            .then_some("cleanup_pending");
         Ok(Self {
             policy,
             origin,
             worker,
             stranded: None,
-            blocked: None,
+            blocked,
             consecutive_failures: 0,
             phase: Phase::Idle,
             next_id: 0,
@@ -250,18 +254,32 @@ impl Maintenance {
         }
     }
 
-    /// The default path is byte-for-byte ordinary legacy checkpoint policy;
-    /// generation-sync and legacy-sync are explicit blocking comparators.
+    fn check_store(&mut self, engine: &Engine) -> io::Result<titan::storage::CheckpointStatus> {
+        let status = engine.checkpoint_status();
+        if status.poisoned {
+            return Err(io::Error::other("poisoned Engine Store requires recovery"));
+        }
+        if status.cleanup_pending {
+            self.blocked = Some("cleanup_pending");
+        }
+        Ok(status)
+    }
+
+    /// The ordinary legacy-format path is unchanged. For an existing
+    /// generation Store the default inline schedule must use the same
+    /// failure/cleanup state machine as either explicit generation mode.
     pub(super) fn tick(&mut self, engine: &mut Engine) -> io::Result<bool> {
         self.cancel_if_due(engine)?;
-        if self.policy.mode == Mode::Legacy {
+        let status = self.check_store(engine)?;
+        if self.policy.mode == Mode::Legacy && !status.generations_enabled {
             return engine.checkpoint_if_needed(self.policy.threshold);
         }
         if self.busy() {
             return Ok(false);
         }
-        let due = self.policy.threshold > 0
-            && engine.checkpoint_status().wal_bytes >= self.policy.threshold;
+        let due = status.wal_bytes > 0
+            && self.policy.threshold > 0
+            && status.wal_bytes >= self.policy.threshold;
         #[cfg(feature = "velocity-checkpoint-test-hooks")]
         let due = test_marker("trigger")? || due;
         if due {
@@ -270,29 +288,28 @@ impl Maintenance {
         Ok(false)
     }
 
-    fn preflight(&self, engine: &Engine) -> Option<Admission> {
+    fn preflight(&mut self, engine: &Engine) -> io::Result<Option<Admission>> {
+        let status = self.check_store(engine)?;
         if self.blocked.is_some() {
-            return Some(Admission::Blocked);
+            return Ok(Some(Admission::Blocked));
         }
         if self.busy() {
-            return Some(Admission::Busy);
+            return Ok(Some(Admission::Busy));
         }
-        if matches!(self.policy.mode, Mode::GenerationSync | Mode::Background) {
-            let charge = engine
-                .checkpoint_status()
-                .reservation_bytes(&self.policy.budget);
+        // The default generation wrapper historically does nothing at zero
+        // WAL debt; no materialized work means no retirement reservation.
+        if status.generations_enabled && (self.policy.mode != Mode::Legacy || status.wal_bytes != 0)
+        {
+            let charge = status.reservation_bytes(&self.policy.budget);
             if charge > self.policy.retirement_limit || charge == u64::MAX {
-                return Some(Admission::Failed);
+                return Ok(Some(Admission::Failed));
             }
         }
-        None
+        Ok(None)
     }
 
     fn request(&mut self, engine: &mut Engine) -> io::Result<Admission> {
-        if self.policy.mode == Mode::Legacy {
-            return Ok(Admission::Disabled);
-        }
-        let refused = self.preflight(engine);
+        let refused = self.preflight(engine)?;
         if let Some(admission @ (Admission::Blocked | Admission::Busy)) = refused {
             return Ok(admission);
         }
@@ -314,12 +331,12 @@ impl Maintenance {
             let s = engine.checkpoint_status();
             self.current.checkpoint_sequence = Some(s.checkpoint_sequence);
             self.current.durable_sequence = Some(s.sequence);
-            self.finish();
+            self.finish(engine);
             return Ok(Admission::Completed(id));
         }
         if refused.is_some() {
             self.reject(Failure::Budget);
-            self.finish();
+            self.finish(engine);
             return Ok(Admission::Failed);
         }
         self.current.reserved_bytes = engine
@@ -331,7 +348,7 @@ impl Maintenance {
             Ok(capture) => capture,
             Err(error) => {
                 self.reject(Self::classify(engine, error)?);
-                self.finish();
+                self.finish(engine);
                 return Ok(Admission::Failed);
             }
         };
@@ -380,7 +397,7 @@ impl Maintenance {
         self.last.as_ref().is_some_and(|r| r.failure.is_none())
     }
 
-    fn finish(&mut self) {
+    fn finish(&mut self, engine: &mut Engine) {
         let end = ns(self.origin);
         self.current.complete_ns = Some(end);
         self.current.checkpoint_ns = Some(end - self.current.capture_start_ns);
@@ -394,6 +411,7 @@ impl Maintenance {
             self.consecutive_failures = 0;
         }
         if self.current.cleanup_pending == Some(true) {
+            engine.note_checkpoint_cleanup_pending();
             self.blocked = Some("cleanup_pending");
         }
         match self.current.failure {
@@ -433,9 +451,10 @@ impl Maintenance {
                 self.current.retire_end_ns = Some(msg.end);
                 self.current.retire_ns = Some(msg.end - msg.start);
                 self.current.reclaimed_files = Some(report.reclaimed_files);
-                self.current.cleanup_pending = Some(report.cleanup_pending);
+                self.current.cleanup_pending =
+                    Some(self.current.cleanup_pending.unwrap_or(false) || report.cleanup_pending);
                 self.retired += 1;
-                self.finish();
+                self.finish(engine);
                 Ok(())
             }
             Output::Built(result) => {
@@ -454,7 +473,7 @@ impl Maintenance {
                                 failure
                             },
                         );
-                        self.finish();
+                        self.finish(engine);
                         return Ok(());
                     }
                 };
@@ -536,8 +555,13 @@ impl Node {
     pub(super) fn maintenance_status(&self) -> Value {
         let m = &self.maintenance;
         let s = self.engine.checkpoint_status();
+        let blocked = if s.cleanup_pending {
+            Some("cleanup_pending")
+        } else {
+            m.blocked
+        };
         let phase = match m.phase {
-            Phase::Idle if m.blocked.is_some() => "blocked",
+            Phase::Idle if blocked.is_some() => "blocked",
             Phase::Idle if m.backing_off() => "retry",
             Phase::Idle => "idle",
             Phase::Building => "building",
@@ -561,7 +585,13 @@ impl Node {
         });
         status["selector_commits"] = json!(m.selector_commits);
         status["last_selector_commit_ns"] = json!(m.last_selector_commit_ns);
-        status["blocked_reason"] = json!(m.blocked);
+        status["blocked_reason"] = json!(blocked);
+        status["cleanup_pending"] = json!(s.cleanup_pending);
+        status["execution"] = json!(match (s.generations_enabled, m.worker.is_some()) {
+            (false, _) => "inline-legacy",
+            (true, false) => "inline-generation",
+            (true, true) => "background-generation",
+        });
         status["consecutive_failures"] = json!(m.consecutive_failures);
         status["limits"] = json!({
             "max_consecutive_failures":MAX_CONSECUTIVE_FAILURES,
@@ -579,13 +609,16 @@ impl Node {
     }
 
     pub(super) fn engine_checkpoint(&mut self) -> io::Result<Value> {
+        if self.maintenance.policy.mode == Mode::Legacy {
+            return Ok(Admission::Disabled.response());
+        }
         Ok(self.maintenance.request(&mut self.engine)?.response())
     }
 
     pub(super) fn manual_checkpoint(&mut self, reply: oneshot::Sender<Value>) -> io::Result<()> {
         // A known resource refusal cannot have a Raft side effect. Capture
         // or publication can still fail after a successful Raft compaction.
-        if let Some(refusal) = self.maintenance.preflight(&self.engine) {
+        if let Some(refusal) = self.maintenance.preflight(&self.engine)? {
             let result = if matches!(refusal, Admission::Failed) {
                 // Register the same refusal and retry policy as auto scheduling.
                 self.maintenance.request(&mut self.engine)?
@@ -608,8 +641,11 @@ impl Node {
             committed: self.raft.stable.commit_index,
         };
         if self.maintenance.policy.mode == Mode::Legacy {
-            self.engine.checkpoint()?;
-            return self.finish_manual(request);
+            let status = self.engine.checkpoint_status();
+            if !status.generations_enabled || status.wal_bytes == 0 {
+                self.engine.checkpoint()?;
+                return self.finish_manual(request);
+            }
         }
         match self.maintenance.request(&mut self.engine)? {
             Admission::Accepted(_) => self.maintenance.manual = Some(request),
@@ -629,7 +665,11 @@ impl Node {
             "checkpoint",
             "State machine and Raft store checkpointed".into(),
         );
-        let _ = manual.reply.send(ok(json!({"id":self.raft.id,"applied_index":manual.applied,"commit_index":manual.committed})));
+        let mut result = json!({"id":self.raft.id,"applied_index":manual.applied,"commit_index":manual.committed});
+        if self.engine.checkpoint_status().cleanup_pending {
+            result["cleanup_pending"] = json!(true);
+        }
+        let _ = manual.reply.send(ok(result));
         Ok(())
     }
 

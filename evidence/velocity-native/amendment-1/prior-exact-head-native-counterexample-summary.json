@@ -1,0 +1,25 @@
+{
+  "binary_sha256": "fc19610b5262ab37616dd456154b88f192e68294146f26725ed0849a284ceb18",
+  "bytes": 290316,
+  "cases": [
+    {
+      "canonical_comparisons": 6,
+      "entry": "prior",
+      "first_checkpoint": 206,
+      "first_selector_epoch": 5,
+      "index": 209,
+      "second_checkpoint": 208,
+      "second_selector_epoch": 7
+    }
+  ],
+  "oracle_sha256": "91210f5cf645d47860efd3b1a49d8f3c9cd1c7b0f2356d9b7c44677ead75f892",
+  "sha256": "6261e87c4afa51d0ba3b2fd08d7d6946349fee3d46f2dc9bcc92b6d9d752c14f",
+  "sources": {
+    "core_incremental_representation_live.py": "d3266ae9467800089987ea861c1451833ccc0c4f1aab858729253a42d1b63f86",
+    "core_incremental_three_voter.py": "336e5b4a5a8fe7bb4a7512f2b56d25a5fb61a3783f347f3ada5b1f2832bc4eb1",
+    "core_legacy_generation_cleanup_live.py": "e7570051d6b46c5e0d42981298cecb1eaba5f342567b576c2f1840e649f33840",
+    "core_qualification_guarded_live.py": "5f42c4917f95747ab9788bf2447a1fa5e9d915bf1edac8bbefc9faa74aff6ccf",
+    "core_serving_checkpoint_live.py": "a2375ee74a59f1275cc66d482121a9a0675b6bc41704473b3a5138ff992dbfce",
+    "core_serving_snapshot_replay.rs": "9ddcc6a85c76606a818b3a71ad18f7f77693f01755da136ded36e7183484ed1f"
+  }
+}

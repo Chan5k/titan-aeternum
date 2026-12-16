@@ -859,6 +859,10 @@ impl Engine {
         self.store.checkpoint_status()
     }
 
+    pub fn note_checkpoint_cleanup_pending(&mut self) {
+        self.store.note_checkpoint_cleanup_pending();
+    }
+
     pub fn publish_checkpoint_deferred(
         &mut self,
         prepared: crate::storage::PreparedCheckpoint,

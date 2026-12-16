@@ -361,6 +361,7 @@ impl Store {
             let result = capture.build()
                 .and_then(|prepared| self.publish_checkpoint_generation(prepared))
                 .map(|_| ());
+            self.note_checkpoint_failure(result.as_ref().err());
             if result.is_err() && !self.poisoned {
                 self.abort_checkpoint_generation()?;
             }

@@ -15,7 +15,7 @@ const WORK_LOCK: &str = "titan.checkpoint.worker.lock";
 
 pub(super) struct Runtime {
     layout: Manifest,
-    recovery_cleanup_pending: bool,
+    cleanup_pending: bool,
     flight: Option<Arc<AtomicBool>>,
 }
 
@@ -158,6 +158,8 @@ fn is_generation_name(value: &str, prefix: &str, suffix: &str) -> bool {
 // Only called following a verified recovery and a directory barrier, off the
 // publication path. Never remove an input still pinned by a previous owner.
 fn clean_orphans(dir: &Path, layout: &Manifest) -> io::Result<()> {
+    #[cfg(feature = "velocity-checkpoint-test-hooks")]
+    generation_test_hooks::fail_if_set("fail_recovery_cleanup")?;
     let mut keep = HashSet::new();
     if let Some(c) = layout.checkpoint {
         keep.insert(checkpoint_path(dir, c.id));
@@ -274,7 +276,7 @@ impl Store {
         // takeover while Busy does not itself rescan after the lock clears.
         // An actual cleanup failure, however, must not be reset by reopening
         // and allocating fresh staging files while old orphans accumulate.
-        let recovery_cleanup_pending = match try_worker(&dir) {
+        let cleanup_pending = match try_worker(&dir) {
             Ok(_lock) => clean_orphans(&dir, &layout).is_err(),
             Err(error) => CheckpointFailure::classify(&error, false) != CheckpointFailure::Busy,
         };
@@ -290,7 +292,7 @@ impl Store {
             last_write: None,
             generation: Some(Runtime {
                 layout,
-                recovery_cleanup_pending,
+                cleanup_pending,
                 flight: None,
             }),
             fence,
@@ -351,13 +353,13 @@ impl Store {
         self.log = log;
         // Authoritative after the selector barrier. Trouble deleting the
         // legacy WAL suspends further maintenance, not foreground serving.
-        let recovery_cleanup_pending = match fs::remove_file(self.dir.join(WAL)) {
+        let cleanup_pending = match fs::remove_file(self.dir.join(WAL)) {
             Ok(()) => sync_directory(&self.dir).is_err(),
             Err(error) => error.kind() != io::ErrorKind::NotFound,
         };
         self.generation = Some(Runtime {
             layout,
-            recovery_cleanup_pending,
+            cleanup_pending,
             flight: None,
         });
         self.poisoned = false;
@@ -371,19 +373,23 @@ impl Store {
         &mut self,
         budget: CheckpointBudget,
     ) -> io::Result<CheckpointCapture> {
+        let result = self.capture_checkpoint_generation(budget);
+        self.note_checkpoint_failure(result.as_ref().err());
+        result
+    }
+
+    fn capture_checkpoint_generation(
+        &mut self,
+        budget: CheckpointBudget,
+    ) -> io::Result<CheckpointCapture> {
         self.healthy()?;
+        self.maintenance_cleanup_verified()?;
         let Some(runtime) = &mut self.generation else {
             return Err(io::Error::new(
                 io::ErrorKind::Unsupported,
                 "checkpoint generation layout is not enabled",
             ));
         };
-        if runtime.recovery_cleanup_pending {
-            return Err(CheckpointFailure::Cleanup.error(
-                io::ErrorKind::Other,
-                "generation cleanup incomplete; repair reserved paths and reopen",
-            ));
-        }
         if let Some(token) = runtime.flight.as_ref() {
             if Arc::strong_count(token) > 1 {
                 return Err(busy("a checkpoint is already in flight"));
@@ -472,6 +478,40 @@ impl Store {
         Ok(())
     }
 
+    /// Only checkpoint maintenance is blocked. The selected generation and
+    /// its committed foreground suffix remain authoritative. There is no
+    /// in-place reset: reopening must independently verify and clean orphans.
+    pub fn note_checkpoint_cleanup_pending(&mut self) {
+        if let Some(runtime) = &mut self.generation {
+            runtime.cleanup_pending = true;
+        }
+    }
+
+    pub(super) fn note_checkpoint_failure(&mut self, error: Option<&io::Error>) {
+        if error.is_some_and(|e| {
+            CheckpointFailure::classify(e, self.poisoned) == CheckpointFailure::Cleanup
+        }) {
+            self.note_checkpoint_cleanup_pending();
+        }
+    }
+
+    fn maintenance_cleanup_verified(&self) -> io::Result<()> {
+        if self.checkpoint_cleanup_pending() {
+            Err(CheckpointFailure::Cleanup.error(
+                io::ErrorKind::Other,
+                "generation cleanup incomplete; repair reserved paths and reopen",
+            ))
+        } else {
+            Ok(())
+        }
+    }
+
+    pub(super) fn checkpoint_cleanup_pending(&self) -> bool {
+        self.generation
+            .as_ref()
+            .is_some_and(|runtime| runtime.cleanup_pending)
+    }
+
     /// Select the worker's immutable pages and retain all writes after its cut.
     pub fn publish_checkpoint_generation(
         &mut self,
@@ -479,6 +519,21 @@ impl Store {
     ) -> io::Result<CheckpointResult> {
         let (result, retirement) = self.publish_checkpoint_deferred(prepared);
         let report = retirement.reclaim();
+        if report.cleanup_pending {
+            self.note_checkpoint_cleanup_pending();
+            // The durable selection must not be reported as failed, and
+            // an ambiguous selector failure keeps its original fatal error.
+            // On a safe failed attempt, surface the stronger cleanup refusal.
+            if let Err(error) = &result {
+                if !CheckpointFailure::classify(error, self.poisoned).is_fatal() {
+                    return Err(CheckpointFailure::Cleanup.error(
+                        io::ErrorKind::Other,
+                        "checkpoint candidate cleanup unverified; reopen the store",
+                    ));
+                }
+            }
+        }
+        self.note_checkpoint_failure(result.as_ref().err());
         result.map(|mut published| {
             published.reclaimed_files = report.reclaimed_files;
             published.cleanup_pending = report.cleanup_pending;
@@ -504,6 +559,7 @@ impl Store {
     ) -> io::Result<CheckpointResult> {
         let (prepared, dirty, suffix_bytes) = retirement.publication_parts();
         self.healthy()?;
+        self.maintenance_cleanup_verified()?;
         let runtime = self
             .generation
             .as_mut()

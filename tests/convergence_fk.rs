@@ -30,6 +30,111 @@ fn legacy_reference_serde_shape_and_default_qualification() {
     }
 }
 
+#[cfg(not(feature = "convergence-fk-lab"))]
+#[test]
+fn ordinary_engine_store_and_cli_refuse_empty_marked_roots_before_writing() {
+    use titan::{storage::Store, tx::Engine};
+
+    let tmp = tempfile::tempdir().unwrap();
+    let direct = tmp.path().join("direct");
+    let wrapped = tmp.path().join("node");
+    let nested = wrapped.join("engine");
+    let marker = ".titan-offline-fk-lab-v1";
+    let payload = b"TITAN-FK-LAB-V1";
+    for root in [&direct, &nested] {
+        std::fs::create_dir_all(root).unwrap();
+        std::fs::write(root.join(marker), payload).unwrap();
+        for error in [
+            Engine::open(root).err().unwrap(),
+            Store::open(root).err().unwrap(),
+            Store::open_with_cache(root, 1).err().unwrap(),
+        ] {
+            assert!(error.to_string().contains("marked offline FK lab"));
+        }
+    }
+
+    // No real credentials, process startup, or sockets are needed. A
+    // missing preflight would error on credentials before any serving path.
+    for root in [&direct, &wrapped] {
+        let path = root.to_str().unwrap();
+        for args in [
+            vec!["--id", "1", "--peers", "1=127.0.0.1:44444", "--data", path],
+            vec!["migrate-incremental", "--data", path],
+            vec!["migrate-metadata", "--data", path],
+        ] {
+            let got = std::process::Command::new(env!("CARGO_BIN_EXE_titan"))
+                .args(args).env_remove("TITAN_TOKEN").output().unwrap();
+            assert!(!got.status.success());
+            assert!(String::from_utf8_lossy(&got.stderr).contains("marked offline FK lab"));
+        }
+    }
+    for root in [&direct, &nested] {
+        let files = std::fs::read_dir(root).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].file_name(), marker);
+        assert_eq!(std::fs::read(root.join(marker)).unwrap(), payload);
+    }
+    assert_eq!(std::fs::read_dir(&wrapped).unwrap().count(), 1);
+}
+
+#[test]
+fn ordinary_reference_cycles_are_unchanged() {
+    let mut db = Database::default();
+    for sql in [
+        "CREATE TABLE a (id BIGINT PRIMARY KEY)",
+        "CREATE TABLE b (id BIGINT PRIMARY KEY, peer BIGINT REFERENCES a(id))",
+        "ALTER TABLE a ADD COLUMN peer BIGINT REFERENCES b(id)",
+    ] {
+        run(&mut db, sql, &[]).unwrap_or_else(|e| panic!("{sql}: {e}"));
+    }
+    #[cfg(feature = "convergence-fk-lab")]
+    {
+        // This is a one-way cascade to the ordinary SCC, not a component
+        // that actually contains a cascade edge.
+        execute(&mut db, "CREATE TABLE leaf (id BIGINT PRIMARY KEY, a BIGINT REFERENCES a(id) ON DELETE CASCADE)");
+    }
+    db.check().unwrap();
+}
+
+#[cfg(feature = "convergence-fk-lab")]
+#[test]
+fn ordinary_alter_back_edge_cannot_close_a_cascade_dependency() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("engine");
+    let mut lab = convergence_fk_support::Lab::create(&path);
+    lab.fixture();
+    let before = lab.snapshot();
+    let error = lab.exec("ALTER TABLE p ADD COLUMN descendant BIGINT REFERENCES g(id)", None).unwrap_err();
+    assert!(error.contains("cycle contains ON DELETE CASCADE"), "{error}");
+    assert!(lab.exec("SELECT descendant FROM p", None).is_err());
+    assert_eq!(lab.snapshot(), before);
+    drop(lab);
+    let mut reopened = convergence_fk_support::Lab::reopen(&path);
+    assert_eq!(reopened.snapshot(), before);
+    assert!(reopened.exec("SELECT descendant FROM p", None).is_err());
+}
+
+#[cfg(feature = "convergence-fk-lab")]
+#[test]
+fn decoded_catalog_refuses_a_cycle_entirely_below_a_root() {
+    let mut db = Database::default();
+    execute(&mut db, "CREATE TABLE root (id BIGINT PRIMARY KEY)");
+    execute(&mut db, "CREATE TABLE upper (id BIGINT PRIMARY KEY, next BIGINT, root BIGINT REFERENCES root(id) ON DELETE CASCADE)");
+    execute(&mut db, "CREATE TABLE lower (id BIGINT PRIMARY KEY, upper BIGINT REFERENCES upper(id) ON DELETE CASCADE)");
+    // The true DAG is accepted and survives the same typed decoder used by
+    // native durable images; a second synthetic declaration closes a cycle
+    // between descendants. The unrelated root has no return edge.
+    let mut shape = serde_json::to_value(&db).unwrap();
+    let good: Database = serde_json::from_slice(&serde_json::to_vec(&shape).unwrap()).unwrap();
+    good.check().unwrap();
+    shape["tables"]["upper"]["cols"][1]["reference"] = json!({"cascade":["lower","id"]});
+    let bad: Database = serde_json::from_slice(&serde_json::to_vec(&shape).unwrap()).unwrap();
+    let saved = serde_json::to_value(&bad).unwrap();
+    let error = bad.check().unwrap_err();
+    assert!(error.contains("cycle contains ON DELETE CASCADE"), "{error}");
+    assert_eq!(serde_json::to_value(&bad).unwrap(), saved);
+}
+
 #[cfg(feature="convergence-fk-lab")]
 mod convergence_fk_support;
 #[cfg(feature="convergence-fk-lab")]
@@ -51,6 +156,7 @@ fn lab_binary_fails_closed_and_engine_refuses_unmarked_store() {
     let existing=tmp.path().join("ordinary");
     std::fs::create_dir(&existing).unwrap();
     assert!(Engine::open(&existing).is_err());
+    assert!(titan::storage::Store::open(&existing).is_err());
     assert!(Engine::create_fk_lab(&existing).is_err());
     assert!(std::fs::read_dir(&existing).unwrap().next().is_none());
     let marker_dir=tmp.path().join("marked");

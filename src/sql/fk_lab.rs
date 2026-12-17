@@ -29,6 +29,96 @@ pub(super) fn has_cascade(db: &Database, name: &str) -> bool {
     })
 }
 
+/// Reject any dependency cycle containing at least one cascading reference.
+/// The edge direction here is referencing table -> referenced table. Strong
+/// connectivity is unchanged when following delete propagation in reverse.
+/// A prospective DDL definition is included before any schema publication.
+pub(super) fn check_catalog<'a>(
+    db: &'a Database,
+    replacement: Option<(&'a str, &'a [Column])>,
+) -> R<()> {
+    let mut definitions: BTreeMap<&str, &[Column]> = db.tables
+        .iter()
+        .map(|(name, table)| (name.as_str(), table.cols.as_slice()))
+        .collect();
+    if let Some((name, cols)) = replacement {
+        definitions.insert(name, cols);
+    }
+    if !definitions.values().any(|cols| {
+        cols.iter().any(|c| c.reference.as_ref().is_some_and(Reference::cascades))
+    }) {
+        return Ok(());
+    }
+
+    let names: BTreeMap<&str, usize> = definitions.keys().copied().zip(0..).collect();
+    let n = names.len();
+    let mut edges = vec![Vec::new(); n];
+    let mut reverse = vec![Vec::new(); n];
+    let mut cascades = Vec::new();
+    for (&name, &cols) in &definitions {
+        let child = names[name];
+        for column in cols {
+            if let Some(reference) = &column.reference {
+                let parent = *names
+                    .get(reference.target().0)
+                    .ok_or("unknown parent in FK dependency graph")?;
+                edges[child].push(parent);
+                reverse[parent].push(child);
+                if reference.cascades() {
+                    cascades.push((child, parent));
+                }
+            }
+        }
+    }
+
+    // Iterative Kosaraju: one visit per vertex/edge on each pass. Avoid
+    // deriving the supported cycle boundary from a specific root DELETE.
+    let mut order = Vec::with_capacity(n);
+    let mut seen = vec![false; n];
+    let mut dfs = Vec::new();
+    for start in 0..n {
+        if seen[start] {
+            continue;
+        }
+        seen[start] = true;
+        dfs.push((start, 0));
+        while let Some((here, pos)) = dfs.last_mut() {
+            if let Some(&next) = edges[*here].get(*pos) {
+                *pos += 1;
+                if !seen[next] {
+                    seen[next] = true;
+                    dfs.push((next, 0));
+                }
+            } else {
+                order.push(*here);
+                dfs.pop();
+            }
+        }
+    }
+
+    let mut components = vec![n; n];
+    let mut walk = Vec::new();
+    for start in order.into_iter().rev() {
+        if components[start] != n {
+            continue;
+        }
+        components[start] = start;
+        walk.push(start);
+        while let Some(here) = walk.pop() {
+            for &next in &reverse[here] {
+                if components[next] == n {
+                    components[next] = start;
+                    walk.push(next);
+                }
+            }
+        }
+    }
+    if cascades.into_iter().any(|(child, parent)| components[child] == components[parent]) {
+        return Err("unsupported FK dependency cycle contains ON DELETE CASCADE".into());
+    }
+    Ok(())
+}
+
 pub(super) fn plan_delete(
     db: &Database,
     root: &str,

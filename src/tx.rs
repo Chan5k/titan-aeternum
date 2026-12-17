@@ -570,9 +570,7 @@ pub struct Engine {
 }
 
 #[cfg(feature = "convergence-fk-lab")]
-const FK_LAB_MARKER: &str = ".titan-offline-fk-lab-v1";
-#[cfg(feature = "convergence-fk-lab")]
-const FK_LAB_MAGIC: &[u8] = b"TITAN-FK-LAB-V1";
+use crate::storage::{FK_LAB_MAGIC, FK_LAB_MARKER};
 
 impl Engine {
     /// Create a new dedicated local experiment directory. Never adopts an
@@ -590,17 +588,6 @@ impl Engine {
     }
 
     pub fn open(dir: impl AsRef<Path>) -> io::Result<Self> {
-        #[cfg(feature = "convergence-fk-lab")]
-        {
-            let marker = dir.as_ref().join(FK_LAB_MARKER);
-            let meta = std::fs::symlink_metadata(&marker)
-                .map_err(|_| bad("use a dedicated TITAN offline FK lab directory"))?;
-            if !meta.file_type().is_file() || meta.len() != FK_LAB_MAGIC.len() as u64
-                || std::fs::read(marker)? != FK_LAB_MAGIC
-            {
-                return Err(bad("invalid TITAN offline FK lab marker"));
-            }
-        }
         let store = Store::open(dir)?;
         let (state, overlay, metadata) = incremental::read_meta(&store)?;
         #[cfg(feature = "convergence-fk-lab")]

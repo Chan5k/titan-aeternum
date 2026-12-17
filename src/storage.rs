@@ -37,6 +37,33 @@ const SNAPSHOT: &str = "titan.pages";
 const TEMP: &str = "titan.pages.next";
 const WAL: &str = "titan.wal";
 const FENCE: &str = "titan.meta";
+pub(crate) const FK_LAB_MARKER: &str = ".titan-offline-fk-lab-v1";
+#[cfg(feature = "convergence-fk-lab")]
+pub(crate) const FK_LAB_MAGIC: &[u8] = b"TITAN-FK-LAB-V1";
+
+#[cfg(feature = "convergence-fk-lab")]
+fn require_offline_fk_lab_dir(dir: &Path) -> io::Result<()> {
+    let marker = dir.join(FK_LAB_MARKER);
+    let meta = fs::symlink_metadata(&marker)
+        .map_err(|_| invalid("use a dedicated TITAN offline FK lab directory"))?;
+    if !meta.file_type().is_file() || meta.len() != FK_LAB_MAGIC.len() as u64
+        || fs::read(marker)? != FK_LAB_MAGIC
+    {
+        return Err(invalid("invalid TITAN offline FK lab marker"));
+    }
+    Ok(())
+}
+
+/// Before creating locks or opening WAL files, reject the dedicated
+/// offline-FK marker even in an empty store and regardless of marker bytes.
+#[cfg(not(feature = "convergence-fk-lab"))]
+pub fn reject_offline_fk_lab_dir(dir: &Path) -> io::Result<()> {
+    match fs::symlink_metadata(dir.join(FK_LAB_MARKER)) {
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(err) => Err(err),
+        Ok(_) => Err(invalid("refusing a marked offline FK lab directory")),
+    }
+}
 
 pub type BatchOp = (Vec<u8>, Option<Vec<u8>>);
 pub type Record = (Vec<u8>, Vec<u8>);
@@ -157,6 +184,10 @@ impl Store {
     }
 
     pub fn open_with_cache(dir: impl AsRef<Path>, cache_limit: usize) -> io::Result<Self> {
+        #[cfg(not(feature = "convergence-fk-lab"))]
+        reject_offline_fk_lab_dir(dir.as_ref())?;
+        #[cfg(feature = "convergence-fk-lab")]
+        require_offline_fk_lab_dir(dir.as_ref())?;
         if cache_limit == 0 {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,

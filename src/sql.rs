@@ -177,6 +177,8 @@ impl Database {
     /// trusting stored index contents. Intended for recovery or explicit audit,
     /// not the hot read path. Works on an immutable snapshot.
     pub fn check(&self) -> R<()> {
+        #[cfg(feature = "convergence-fk-lab")]
+        fk_lab::check_catalog(self, None)?;
         for (name, t) in &self.tables {
             let schema = Table::make(self, name, t.cols.clone())?;
             if schema.cols != t.cols || !schema.unique.keys().eq(t.unique.keys()) {
@@ -296,7 +298,10 @@ impl Database {
                 r.remove(i);
             }
         }
-        let mut table = Self::prepare(self, Table::make(self, name, cols)?, rows)?;
+        let definition = Table::make(self, name, cols)?;
+        #[cfg(feature = "convergence-fk-lab")]
+        fk_lab::check_catalog(self, Some((name, &definition.cols)))?;
+        let mut table = Self::prepare(self, definition, rows)?;
         table.serial = table.serial.max(old.serial);
         self.tables.insert(name.to_owned(), Arc::new(table));
         Ok(())
@@ -583,6 +588,8 @@ pub fn run(db: &mut Database, sql: &str, params: &[V]) -> R<V> {
                 }
             } else {
                 let t = Table::make(db, &name, cols)?;
+                #[cfg(feature = "convergence-fk-lab")]
+                fk_lab::check_catalog(db, Some((&name, &t.cols)))?;
                 db.tables.insert(name.clone(), Arc::new(t));
             }
             ("Create Table", name, 0)

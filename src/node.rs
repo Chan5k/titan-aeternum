@@ -157,8 +157,14 @@ pub(crate) fn lock_data_dir(path: &std::path::Path) -> io::Result<fs::File> {
     Ok(lock)
 }
 
+pub(crate) fn reject_fk_lab_node_dir(data: &std::path::Path) -> io::Result<()> {
+    titan::storage::reject_offline_fk_lab_dir(data)?;
+    titan::storage::reject_offline_fk_lab_dir(&data.join("engine"))
+}
+
 impl Node {
     fn open(cfg: &Config, network: Arc<Network>) -> io::Result<Self> {
+        reject_fk_lab_node_dir(&cfg.data)?;
         let parallel = parallel::Reads::open()?;
         fs::create_dir_all(&cfg.data)?;
         let lock = lock_data_dir(&cfg.data)?;

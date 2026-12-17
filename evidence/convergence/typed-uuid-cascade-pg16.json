@@ -1,0 +1,49 @@
+{
+  "code_commit": "8453b2d95e04c12a1c1af7449dba85866491ae0d",
+  "code_tree": "344e61ed6ddcbe7365529959de2cfa3e59ac147f",
+  "base": "f6d973202bf93d9cd596392f640dfdffaa8cc5d8",
+  "suites": {
+    "feature": {
+      "passed": 24,
+      "failed": 0,
+      "ignored": 2
+    },
+    "default": {
+      "passed": 27,
+      "failed": 0,
+      "ignored": 2
+    }
+  },
+  "observations": {
+    "actual_parent_delete_count": 2,
+    "unmatched_null_delete_count": 0,
+    "fixture_initial_tables": 4,
+    "fixture_initial_rows": 12,
+    "cascade_storage": "native local full image only",
+    "historical_cross_build_ignored_followups_rerun": false
+  },
+  "postgres": {
+    "canonical_observation_sha256": "9fae7264171c75db17fa8396c4958df179e74e934b809ac158a667db54627c2a",
+    "destructive_user_data": false,
+    "image_id": "sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b",
+    "matched_observations": [
+      "after_commit",
+      "after_reject",
+      "after_reopen",
+      "after_reuse",
+      "after_rollback",
+      "before",
+      "committed_affected",
+      "index_reuse",
+      "inside",
+      "null_affected",
+      "restored_in_session",
+      "rollback_affected"
+    ],
+    "oracle_binary_sha256": "af268d9872cc2ae41737902121e91db3e25b0c58c2eda382bcb7f31bf7ccd2a9",
+    "postgres_restarted": false,
+    "scope": "synthetic PG16 / offline TITAN single-column UUID cascade with exact NUMERIC(38,12) child values",
+    "server_version_num": 160015,
+    "titan_cold_reopen_verified": true
+  }
+}

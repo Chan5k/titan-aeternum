@@ -1,0 +1,324 @@
+{
+  "commit": "ec7adcd94da4a53701648194eb509c8c3ae91f49",
+  "migrations": [
+    {
+      "git_blob": "cebdf157b56ad922afa528ab8852f85d0bfb8f20",
+      "name": "0001_init.sql",
+      "sha256": "0379a7f240baed36885df5d6d05e4a5188384ea739ae4a8bed24b3093b2d0528",
+      "statement_order": [
+        "extension",
+        "extension",
+        "table",
+        "table",
+        "table",
+        "index",
+        "table",
+        "index",
+        "table",
+        "index",
+        "table",
+        "index",
+        "index",
+        "alter",
+        "table",
+        "index",
+        "index",
+        "table",
+        "index",
+        "index",
+        "index",
+        "table",
+        "index",
+        "table",
+        "index",
+        "table",
+        "index",
+        "alter",
+        "table",
+        "index",
+        "index",
+        "table",
+        "index",
+        "table",
+        "index",
+        "index",
+        "table",
+        "table",
+        "index",
+        "table",
+        "index",
+        "append_only_function",
+        "append_only_trigger",
+        "append_only_trigger",
+        "table",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "ea864aa5c0c11d93025a21703a3435b30bb63bd9",
+      "name": "0002_upload_jar_aar.sql",
+      "sha256": "931b77ff6194689326fbcf767c2bae4253ce2d179e9618f61a9883395fbbf8af",
+      "statement_order": [
+        "alter",
+        "alter"
+      ]
+    },
+    {
+      "git_blob": "4859c359ee9e1f69933294b7dc1540451c0e08c7",
+      "name": "0003_artifact_kinds.sql",
+      "sha256": "f00ec6422c465a7af8e16f56c9f20ecc2229d50bb8b6111ef4ec7ca016554643",
+      "statement_order": [
+        "alter",
+        "alter",
+        "alter"
+      ]
+    },
+    {
+      "git_blob": "5a1d45c4851e84e8e1f35e4b9f16d39a92ceacb4",
+      "name": "0004_project_lifecycle.sql",
+      "sha256": "7c33c5bccf8e6fc57663fd8e3cb0fad63d8193f4a368141fdfea2dc263d4f535",
+      "statement_order": [
+        "alter",
+        "alter",
+        "alter",
+        "index",
+        "index",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "1aa667a5536fd027e97412aae7d2a3dc0700e74b",
+      "name": "0005_plugin_licensing.sql",
+      "sha256": "4f05f77e69d35b30b04d3e8bc7b2d05e62ce7084ecdfa1f731f28136ac6791c3",
+      "statement_order": [
+        "alter",
+        "alter",
+        "alter",
+        "alter",
+        "alter",
+        "alter",
+        "alter",
+        "alter",
+        "alter",
+        "alter",
+        "index",
+        "table",
+        "index",
+        "index",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "be705b3a6d1115f4d3b14dd69938b8de7eeab5b9",
+      "name": "0006_platform_admin.sql",
+      "sha256": "3d79fde61ee9ac7756a37b530ba1cc9d86fe1e0d8afef2e8fa99c9c12c904915",
+      "statement_order": [
+        "alter",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "974627fbe96ce3a3f06806dee092548af00c076b",
+      "name": "0007_platform_administration.sql",
+      "sha256": "2238b682d0259e3936479c92610ea10b9d8c672e4078da3aca2df253e7732331",
+      "statement_order": [
+        "alter",
+        "update_users",
+        "index",
+        "index",
+        "alter",
+        "table",
+        "index",
+        "table",
+        "index",
+        "table",
+        "index",
+        "table",
+        "table",
+        "table",
+        "index",
+        "index",
+        "index",
+        "index",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "aa7844d672e529a562cfa3c322a3ab6c2e597bc9",
+      "name": "0008_licensing_enforcement_default_on.sql",
+      "sha256": "4c15c4495124ba81f8e451db00ce4a0eeb407c4e397132b452dad97183edd357",
+      "statement_order": [
+        "alter",
+        "update_projects"
+      ]
+    },
+    {
+      "git_blob": "81cde437ff1332831ba80fbfb5ff834b94ed1214",
+      "name": "0009_license_security_events.sql",
+      "sha256": "f400bc129a30a4e5fa79799dcebbcc1ebc17b6a645073f00d6011f1183ec931f",
+      "statement_order": [
+        "table",
+        "index",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "e92dbf06300ce6fd7cc380fa0932bc6e1351e032",
+      "name": "0010_mfa_recovery_codes.sql",
+      "sha256": "f19167f8ab6cb081433eba4990997068c25dc78eb38e4d12dbcb5770863f4936",
+      "statement_order": [
+        "table",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "d7a86f918b6471aa42f04ebda57aa7c6a3c4f66f",
+      "name": "0011_build_leases.sql",
+      "sha256": "df84ab5f1dae6c79b66ec4b997f83d94d5cd51500f829b6ef79b0fe2bd0a5e98",
+      "statement_order": [
+        "alter",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "ec290f009993a7013b0cb19cdc7abfe868e2d7bf",
+      "name": "0012_remove_implicit_platform_admins.sql",
+      "sha256": "b29e5cb5149deb8c46f7d01d4f095393cc2debef594fae936917b62b59696507",
+      "statement_order": [
+        "update_users"
+      ]
+    },
+    {
+      "git_blob": "5352d0e5541807d675a40d8cbb760ee06ec16d5b",
+      "name": "0013_idempotent_artifacts.sql",
+      "sha256": "6d191d476fc27ce1d9c5d1f4bfd02cb3804416abc52c3986bd5b9e07828e8a62",
+      "statement_order": [
+        "delete_build_artifacts",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "600fef8e228f0a513bf221b26cfe55efdf1c36e2",
+      "name": "0014_wholejar_remote_keys.sql",
+      "sha256": "7552f897b8b8ed5ab5cffc2a24b5baa23a59094d392ac936e9391ba0146e8300",
+      "statement_order": [
+        "table",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "f5e82042261611ad062c3478e369aa44c84010f6",
+      "name": "0015_tamper_recovery.sql",
+      "sha256": "ca6ee832b0d182cedec9f85fa2492323eba100d78ffd103f7415c907e5823835",
+      "statement_order": [
+        "alter",
+        "index",
+        "table",
+        "index",
+        "index",
+        "table",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "61ef4ca2daee6559e411f23b69eaa70a01615844",
+      "name": "0016_recovery_installations.sql",
+      "sha256": "6cfd7053c69aaf519e10cf88ca430f951a56d0873a9f71e0c9ffe3b11b86172c",
+      "statement_order": [
+        "table",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "5dda61779abfd069608cf03c397c59dc078ee9a7",
+      "name": "0017_recovery_installation_revocation.sql",
+      "sha256": "38b5f54cb39dd7bde4b2e2ee545e4d4f03ff800e43614c6ed1c78cc00a65de4a",
+      "statement_order": [
+        "alter",
+        "alter"
+      ]
+    },
+    {
+      "git_blob": "e9c089831259fbae4b66c2891faefa8960545b76",
+      "name": "0018_recovery_budget_indexes.sql",
+      "sha256": "052ae9e287435b17e461217a5cf4361fee547de991d4f54b8b126841bf7c22f7",
+      "statement_order": [
+        "index",
+        "index",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "76d9b7d45e18104d029ee5f8fe10bc0e9829e3db",
+      "name": "0019_sentinel.sql",
+      "sha256": "ec4c4824b35d8c51042ad7130bf24b2247694e408d50ed9dc2887a89801ec47b",
+      "statement_order": [
+        "table",
+        "table",
+        "table",
+        "table",
+        "index",
+        "index",
+        "table",
+        "table",
+        "index",
+        "table",
+        "table",
+        "table",
+        "table",
+        "index",
+        "table",
+        "index",
+        "table",
+        "table"
+      ]
+    },
+    {
+      "git_blob": "32dbe48778f5c332aad5ae70f6c3b0a6b44db209",
+      "name": "0020_sentinel_billing.sql",
+      "sha256": "49e102739fed635a48d4d9f4c9a4640d1df12396db4b70534eac91a61d0f774e",
+      "statement_order": [
+        "alter"
+      ]
+    },
+    {
+      "git_blob": "15c7a735d8c6a294c1ee98fd61cc0b9b1fcc638a",
+      "name": "0021_sentinel_idempotency.sql",
+      "sha256": "9b6cc12d7f110aff485a2f167226ad6dc8468186721019fda378b1e3098d1e97",
+      "statement_order": [
+        "alter",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "8ea3b7699a7504837ce6cb814555c43e72987c2c",
+      "name": "0022_customer_api.sql",
+      "sha256": "78d5751236b417edb8053ae78368b06a77469d6a8645163bfa7e1dd20aec561a",
+      "statement_order": [
+        "alter",
+        "alter",
+        "index"
+      ]
+    },
+    {
+      "git_blob": "fab891173d00fa7dd4276b7e93d3a0929ed8fa5e",
+      "name": "0023_customer_build_toolchain.sql",
+      "sha256": "bf7d41e76039b1cb832c179791e96064716e66a42242d475fd84068aba933223",
+      "statement_order": [
+        "alter"
+      ]
+    },
+    {
+      "git_blob": "5738cde99347a732257ca93a2611963d9fa17001",
+      "name": "0024_customer_build_retries.sql",
+      "sha256": "a44501f7f569e2aaf69a4a4e321be6319e44095f6b32663c43c3d14fe859a63b",
+      "statement_order": [
+        "alter",
+        "index"
+      ]
+    }
+  ],
+  "runner_sha256": "ee8d95c07af976c3c24769401894a897b60984dbb523358969f8e457403b33d2",
+  "tree": "43c5ac59db370707f75213770b012ef2cd7a9791",
+  "version": 1
+}

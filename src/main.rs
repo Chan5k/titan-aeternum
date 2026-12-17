@@ -1,15 +1,25 @@
 //! TITAN node executable. All mutation happens in a single consensus actor.
+#[cfg(not(feature = "convergence-decimal-lab"))]
 mod node;
+#[cfg(not(feature = "convergence-decimal-lab"))]
 mod protocol;
+#[cfg(not(feature = "convergence-decimal-lab"))]
 mod security;
 
+#[cfg(not(feature = "convergence-decimal-lab"))]
 use protocol::Credentials;
+#[cfg(not(feature = "convergence-decimal-lab"))]
 use std::collections::{BTreeMap, BTreeSet};
+#[cfg(not(feature = "convergence-decimal-lab"))]
 use std::env;
+#[cfg(not(feature = "convergence-decimal-lab"))]
 use std::io::{self, ErrorKind};
+#[cfg(not(feature = "convergence-decimal-lab"))]
 use std::net::{IpAddr, SocketAddr};
+#[cfg(not(feature = "convergence-decimal-lab"))]
 use std::path::PathBuf;
 
+#[cfg(not(feature = "convergence-decimal-lab"))]
 const HELP: &str = "\
 titan --id 1 --peers 1=127.0.0.1:9411,2=127.0.0.1:9412 --data /path/to/node1
       [--bind 127.0.0.1:9411]
@@ -25,10 +35,12 @@ TITAN_INCREMENTAL_SQL=1 enables experimental local point SQL persistence.
 With the node stopped: titan migrate-incremental --data PATH.
 For experimental V4 metadata: titan migrate-metadata --data PATH.";
 
+#[cfg(not(feature = "convergence-decimal-lab"))]
 fn invalid(reason: &str) -> io::Error {
     io::Error::new(ErrorKind::InvalidInput, reason)
 }
 
+#[cfg(not(feature = "convergence-decimal-lab"))]
 fn allowed(ip: IpAddr, internal: bool) -> bool {
     ip.is_loopback()
         || (internal
@@ -38,6 +50,7 @@ fn allowed(ip: IpAddr, internal: bool) -> bool {
             })
 }
 
+#[cfg(not(feature = "convergence-decimal-lab"))]
 struct Config {
     id: u64,
     peers: BTreeMap<u64, String>,
@@ -46,6 +59,7 @@ struct Config {
     internal: bool,
 }
 
+#[cfg(not(feature = "convergence-decimal-lab"))]
 impl Config {
     fn parse(args: &[String], internal: bool) -> io::Result<Self> {
         let mut options = BTreeMap::new();
@@ -132,6 +146,7 @@ impl Config {
     }
 }
 
+#[cfg(not(feature = "convergence-decimal-lab"))]
 #[tokio::main(worker_threads = 2)]
 async fn main() -> io::Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
@@ -164,7 +179,7 @@ async fn main() -> io::Result<()> {
     node::run(cfg, credentials).await
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "convergence-decimal-lab")))]
 mod tests {
     use super::*;
     fn config(peers: &str, bind: &str, internal: bool) -> io::Result<Config> {
@@ -187,4 +202,10 @@ mod tests {
         assert!(config("1=127.0.0.1:1,2=127.0.0.1:1", "127.0.0.1:1", false).is_err());
         assert!(config("2=127.0.0.1:1", "127.0.0.1:1", false).is_err());
     }
+}
+
+#[cfg(feature = "convergence-decimal-lab")]
+fn main() -> std::process::ExitCode {
+    eprintln!("TITAN exact decimal build is an offline Engine laboratory; this binary cannot serve or access a store");
+    std::process::ExitCode::from(78)
 }

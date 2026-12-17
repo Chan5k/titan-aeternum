@@ -123,6 +123,9 @@ impl Database {
         let Stmt::Read(q, Mode::Run) = parse::parse(sql).ok()? else {
             return None;
         };
+        if cfg!(feature = "convergence-decimal-lab") && decimal::uses(&q, self) {
+            return None;
+        }
         let [source] = q.from.as_slice() else {
             return None;
         };

@@ -6,6 +6,7 @@ use serde_json::{json, Value as V};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::{cmp::Ordering, sync::Arc, time::Instant};
 
+mod decimal;
 mod eval;
 mod parse;
 pub mod permissions;
@@ -55,6 +56,8 @@ enum Kind {
     Real,
     Text,
     Boolean,
+    #[cfg_attr(not(feature = "convergence-decimal-lab"), serde(skip))]
+    Numeric38x12,
 }
 
 impl Column {
@@ -71,6 +74,7 @@ impl Column {
             Kind::Real if v.is_number() => real(number(&v)?),
             Kind::Text if v.is_string() => Ok(v),
             Kind::Boolean if v.is_boolean() => Ok(v),
+            Kind::Numeric38x12 if decimal::get(&v).is_some() => Ok(v),
             _ => Err(format!("expected {:?} for {}", self.kind, self.name)),
         }
     }
@@ -100,6 +104,14 @@ impl Table {
         let mut names = BTreeSet::new();
         let mut unique = BTreeMap::new();
         for (i, c) in cols.iter_mut().enumerate() {
+            if c.kind == Kind::Numeric38x12 {
+                if c.primary || c.unique || c.reference.is_some() {
+                    return Err("exact decimal lab columns cannot be keys or references".into());
+                }
+                if !c.default.is_null() {
+                    return Err("exact decimal lab columns cannot have explicit defaults".into());
+                }
+            }
             if !names.insert(c.name.clone()) {
                 return Err(format!("duplicate column {}", c.name));
             }
@@ -415,7 +427,10 @@ struct Dml {
 // Both publication modes use the same binding, predicate evaluation,
 // assignment semantics and complete constraint validation. A point plan
 // declines unsupported statements before enumerating a range or table.
-fn prepare_dml(db: &Database, stmt: Stmt, params: &[V], point_only: bool) -> R<Option<Dml>> {
+fn prepare_dml(db: &Database, mut stmt: Stmt, params: &[V], point_only: bool) -> R<Option<Dml>> {
+    if cfg!(feature = "convergence-decimal-lab") {
+        decimal::dml_guard(&mut stmt, db, params)?;
+    }
     let (label, name, affected, remove, add) = match stmt {
         Stmt::Insert(name, fields, rows) => {
             let t = db.table(&name)?;
@@ -534,10 +549,17 @@ pub fn run(db: &mut Database, sql: &str, params: &[V]) -> R<V> {
             ("Drop Table", name, 0)
         }
         Stmt::Add(name, col) => {
+            if cfg!(feature = "convergence-decimal-lab")
+                && (col.kind == Kind::Numeric38x12 || decimal::present(db.table(&name)?)) {
+                return Err("ALTER is not supported on an exact decimal lab table".into());
+            }
             db.alter(&name, Some(col), None)?;
             ("Add Column", name, 0)
         }
         Stmt::Remove(name, col) => {
+            if cfg!(feature = "convergence-decimal-lab") && decimal::present(db.table(&name)?) {
+                return Err("ALTER is not supported on an exact decimal lab table".into());
+            }
             db.alter(&name, None, Some(&col))?;
             ("Drop Column", name, 0)
         }

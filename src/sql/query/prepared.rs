@@ -146,6 +146,7 @@ fn same_type(kind: Kind, v: &V) -> bool {
         Kind::Integer => v.is_i64(),
         Kind::Text => v.is_string(),
         Kind::Boolean => v.is_boolean(),
+        Kind::Numeric38x12 => false, // typed lab tables use the regular guarded interpreter
         Kind::Real => v.is_f64() && v.as_f64().is_some_and(f64::is_finite),
     }
 }
@@ -174,7 +175,7 @@ impl Template {
             return None;
         }
         let t = db.table(name).ok()?;
-        if t.cols.len() > MAX_COLUMNS || t.cols.iter().any(|c| c.name.len() > MAX_NAME) {
+        if decimal::present(t) || t.cols.len() > MAX_COLUMNS || t.cols.iter().any(|c| c.name.len() > MAX_NAME) {
             return None;
         }
         let fields = t.fields(alias);

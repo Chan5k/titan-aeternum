@@ -1,0 +1,26 @@
+{
+  "candidate_not_bastion_policy_parity": true,
+  "canonical_results_sha256": "a238da9afa4804cc482a215411d5740a7d885ce2bf16ccd560ad3a249448359a",
+  "cutoff_underflow_preflight_not_dispatched": true,
+  "cutover_authorized": false,
+  "fixture_tag": "00000000-0000-4000-8000-000000000022",
+  "generated_corpus_sha256": "1d221482b30f7cfac3250f611f36afdd1c6ea75a6e01a1d8ce56bac6cdc945ff",
+  "matched_case_count": 15,
+  "native_example_sha256": "c1a9de80ae90b86cc324392014706292fcf3b959e802b500f0d8e4950c84ed2d",
+  "native_or_pg_guarded_replay_tested": false,
+  "native_store_closed_reopened": true,
+  "network_titan_tested": false,
+  "old_inline_sql_native_rejected_without_row_change": true,
+  "postgres_image_id": "sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b",
+  "postgres_server_version_num": 160015,
+  "raw_files_sha256": {
+    "native.stdout": "deea0e4de592ba6b9c2f1d757e6de9861f9d5c4aa8a85a96fda4d433ff1e254b",
+    "pg-control.sql": "4ea21971524825e14e7c88be6bf1ab446eb6c33a52be9846da5a8583fb414a82",
+    "pg-control.stdout": "c91150dcd894f60d0847034814d483e22b3a050ce62506a03f6103bf671a5824",
+    "pg-recheck.sql": "d5524abe22560a1c3b8bd9ddf3ce9257df22b16b60b3a3ca115d3f48bb934e60",
+    "pg-recheck.stdout": "7974868074848110d9e6fc4cba32d769f486076cbe2a08718c6b7b1f252598bb"
+  },
+  "scope": "synthetic fixed known-ID heartbeat, offline typed TITAN Engine vs disposable PostgreSQL16 BIGINT microseconds + inert UUID marker",
+  "separate_pg_status_session": true,
+  "ttl_microseconds": 30000000
+}

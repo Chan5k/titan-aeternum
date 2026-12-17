@@ -27,3 +27,21 @@ hits directly alongside grouped persistence, V4 metadata and physical
 checkpointing, including guarded receipt rollover. When both read options
 are enabled, eligible worker reads take the worker path and the actor's cache
 is available to remaining eligible queries. No JIT/SIMD or global speed claim.
+
+## Mixed execution while a checkpoint builds
+
+```sh
+python3 -B tests/velocity_mixed_live.py --binary target/release/titan --require-overlap
+```
+
+The attached `native-mixed.jsonl` is one raw trace from three consecutive strict
+runs with the unchanged Stage 6 release binary recorded above. Each run
+observed 44 indexed worker completions, 44 prepared COUNT/SUM dispatches,
+40 cache hits, 4 compiles, and one layout invalidation. In both checkpoint
+windows a guarded mutation was acknowledged and both post-ACK read shapes
+returned before selection, with one retained suffix frame each. Both full
+cold reopens and four guarded retries matched the expected results.
+
+This test uses a quiescent schema change between windows. It does not claim
+overlap with DDL or leader failover mid-publication, power-loss safety, or
+improved latency.

@@ -342,6 +342,16 @@ impl Store {
         }
         #[cfg(test)]
         phase5_failpoints::at("index.published");
+        // A disposable native harness may stop at this *physical* generation
+        // WAL sequence, including on the ordinary startup replay path.
+        #[cfg(all(feature = "velocity-checkpoint-test-hooks", feature = "velocity-group-test-hooks"))]
+        if self.generation.is_some() {
+            generation_test_hooks::pause(
+                &format!("frame-{seq}.hold"),
+                &format!("frame-{seq}.ready"),
+                || Ok(()),
+            )?;
+        }
         self.last_write = Some(WriteProfile {
             sequence: seq,
             wal_encode_us: encoded.duration_since(start).as_micros() as u64,

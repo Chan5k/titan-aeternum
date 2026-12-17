@@ -8,6 +8,7 @@ mod pages;
 #[cfg(test)]
 mod phase5_failpoints;
 mod wal;
+mod group;
 
 mod generation_manifest;
 mod generation_builder;
@@ -144,6 +145,7 @@ pub struct Store {
     recovery: wal::Recovery,
     poisoned: bool,
     last_write: Option<WriteProfile>,
+    group: Option<group::Frame>,
     generation: Option<generation_runtime::Runtime>,
     // Last field: keep the file lock until the other handles are dropped.
     fence: wal::Fence,
@@ -215,6 +217,7 @@ impl Store {
             recovery,
             poisoned: false,
             last_write: None,
+            group: None,
             generation: None,
             fence,
         })
@@ -244,6 +247,9 @@ impl Store {
     /// Fallible read for service code: I/O errors must never look like misses.
     pub fn try_get(&self, key: &[u8]) -> io::Result<Option<Vec<u8>>> {
         self.healthy()?;
+        if let Some(value) = self.group.as_ref().and_then(|frame| frame.lookup(key)) {
+            return Ok(value.clone());
+        }
         self.index
             .get(key)
             .map(|entry| self.value(key, entry))
@@ -258,6 +264,9 @@ impl Store {
 
     fn scan(&self, start: &[u8], end: Option<&[u8]>) -> io::Result<Vec<Record>> {
         self.healthy()?;
+        if self.group.is_some() {
+            return Err(invalid("unmerged range scan during guarded staging"));
+        }
         let mut records = Vec::new();
         self.index.visit(start, end, |k, v| -> io::Result<()> {
             records.push((k.to_vec(), self.value(k, v)?));
@@ -288,6 +297,9 @@ impl Store {
     /// (including overflow chains) just to stage their deletion.
     pub(crate) fn prefix_keys(&self, prefix: &[u8], limit: usize) -> io::Result<Vec<Vec<u8>>> {
         self.healthy()?;
+        if let Some(frame) = &self.group {
+            return frame.prefix_keys(self, prefix, limit);
+        }
         let mut keys = Vec::new();
         self.index.visit(prefix, Self::prefix_end(prefix).as_deref(), |key, _| {
             if keys.len() >= limit {
@@ -330,6 +342,16 @@ impl Store {
         }
         #[cfg(test)]
         phase5_failpoints::at("index.published");
+        // A disposable native harness may stop at this *physical* generation
+        // WAL sequence, including on the ordinary startup replay path.
+        #[cfg(all(feature = "velocity-checkpoint-test-hooks", feature = "velocity-group-test-hooks"))]
+        if self.generation.is_some() {
+            generation_test_hooks::pause(
+                &format!("frame-{seq}.hold"),
+                &format!("frame-{seq}.ready"),
+                || Ok(()),
+            )?;
+        }
         self.last_write = Some(WriteProfile {
             sequence: seq,
             wal_encode_us: encoded.duration_since(start).as_micros() as u64,

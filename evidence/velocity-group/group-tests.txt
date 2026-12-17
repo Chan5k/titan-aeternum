@@ -1,0 +1,24 @@
+test storage::group::tests::group_sync_error_poison_never_releases_partial_state ... ok
+group cut: commit.invoke; durable index observed: 2; recovered and retried: 3
+group cut: group.staged; durable index observed: 2; recovered and retried: 3
+group cut: wal.before_append; durable index observed: 2; recovered and retried: 3
+group cut: wal.header; durable index observed: 2; recovered and retried: 3
+group cut: wal.payload; durable index observed: 2; recovered and retried: 3
+group cut: wal.appended; durable index observed: 4; recovered and retried: 3
+group cut: wal.synced; durable index observed: 4; recovered and retried: 3
+group cut: fence.before_write; durable index observed: 4; recovered and retried: 3
+group cut: fence.written; durable index observed: 4; recovered and retried: 3
+group cut: fence.synced; durable index observed: 4; recovered and retried: 3
+group cut: index.before_publish; durable index observed: 4; recovered and retried: 3
+group cut: index.mutated; durable index observed: 4; recovered and retried: 3
+group cut: index.published; durable index observed: 4; recovered and retried: 3
+group cut: group.between_frames; durable index observed: 3; recovered and retried: 3
+group cut: commit.returned; durable index observed: 4; recovered and retried: 3
+test storage::phase5_failpoints::group::group_crash_matrix ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 88 filtered out; finished in 0.35s
+test node::group::tests::group_policy_fail_closed ... ok
+test node::group::tests::group_fifo_boundaries_and_client_outcomes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.01s
+test group_rejects_noncontiguous_unguarded_and_oversized_input ... ok
+test group_canonical_oracle_and_fifo_across_checkpoint ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s

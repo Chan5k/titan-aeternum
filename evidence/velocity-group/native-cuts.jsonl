@@ -1,0 +1,7 @@
+{"check": "executable", "hooks_expected": true, "instrumented_cuts": true, "sha256": "1bbdee458e52fc6de62a23455d287288dfb496cba302e102ca7e4d507537441b"}
+{"after_reopen": 4, "after_retry": 10, "before_retry": 0, "check": "native-kill", "cut": "collect", "engine": {"frames": 0, "through": 3, "wal_bytes": 0}, "journal": {"frames": 0, "through": 4, "wal_bytes": 0}, "no_early_ack": true}
+{"after_reopen": 8, "after_retry": 10, "before_retry": 10, "check": "native-kill", "cut": "journal", "engine": {"frames": 0, "through": 3, "wal_bytes": 0}, "journal": {"frames": 1, "through": 5, "wal_bytes": 1146}, "no_early_ack": true}
+{"after_reopen": 8, "after_retry": 10, "before_retry": 10, "check": "native-kill", "cut": "durable", "engine": {"frames": 1, "through": 4, "wal_bytes": 8205}, "journal": {"frames": 1, "through": 5, "wal_bytes": 1146}, "no_early_ack": true}
+{"after_reopen": 8, "after_retry": 10, "before_retry": 10, "check": "native-fail-stop", "cut": "journal", "engine": {"frames": 0, "through": 3, "wal_bytes": 0}, "journal": {"frames": 1, "through": 5, "wal_bytes": 1146}, "no_early_ack": true}
+{"after_reopen": 8, "after_retry": 10, "before_retry": 10, "check": "native-fail-stop", "cut": "durable", "engine": {"frames": 1, "through": 4, "wal_bytes": 8201}, "journal": {"frames": 1, "through": 5, "wal_bytes": 1146}, "no_early_ack": true}
+{"check": "complete", "result": "pass"}

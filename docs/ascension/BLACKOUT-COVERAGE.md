@@ -6,7 +6,9 @@
 - Short three- and five-voter disruption/recovery tests, including separate leader and follower termination, full restart, dropped and delayed links, minority isolation, snapshot installation, and reconciliation of the displaced guarded attempt.
 - Two interrupted five-voter paced runs. Both returned a higher-term NOT_LEADER response while the harness was still targeting its previously selected leader. Neither reached the final checkpoint and cold-restart validation gates.
 
-- Fresh single-voter instrumented G1: four native generation arms, five earlier cuts, 16 exact comparisons across seven logical prefixes, 11 rejected verifier negative controls. The published summary contains the raw trace hashes; the original captures remain local pending privacy review. Separate from the release timing build and not replicated or hardware power-loss evidence.
+- Fresh single-voter instrumented G1: four native generation arms, five earlier cuts, 16 exact comparisons across seven logical prefixes, 11 rejected verifier negative controls. The published summary, raw capture, five earlier cuts, and screened hashes are in fresh-g1. Separate from the release timing build and not replicated or hardware power-loss evidence.
+
+- Separate five-voter planned replacement: former leader 3 redirected an identical read to newly elected leader 5. All five voters converged at index 6 with the expected balance; no mutation retries. A checked live capture and 21 negative subcases are preserved. This neither qualifies steady-state liveness nor explains the elections during the paced runs.
 
 ## Related release tests (not cumulative native fault evidence)
 

@@ -1,0 +1,10 @@
+{"binary_sha256":"9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d","driver_sha256":"12ae93b8ec91ad80730191923b5cede93619bba04d7998267eda4762a984bec2","helper_sha256":"86842957be1f25ec21fc1becd4627b48902b2ce2e45b661907d8236eaf768ffa","kind":"begin","t_ns":10572369508985,"voters":5}
+{"index":4,"kind":"seed","leader":3,"rows":[[1,7]],"t_ns":10573368340922,"term":1}
+{"kind":"kill","t_ns":10573369602078,"voter":3}
+{"index":5,"kind":"new_leader","last_kind":"noop","leader":5,"t_ns":10573903202216,"term":2}
+{"index":5,"kind":"rejoin","role":"follower","t_ns":10573970722006,"term":2,"voter":3}
+{"code":"NOT_LEADER","hint":5,"kind":"redirect","ok":false,"request":{"sql":"SELECT id, balance FROM ledger ORDER BY id","type":"query"},"t_ns":10573971220795,"target":3,"term":2}
+{"index":5,"kind":"repeat_read","read_path":"quorum","request":{"sql":"SELECT id, balance FROM ledger ORDER BY id","type":"query"},"rows":[[1,7]],"t_ns":10573972200798,"target":5,"term":2}
+{"affected":1,"index":6,"kind":"new_write","t_ns":10574033368445,"target":5,"term":2}
+{"index":6,"kind":"final","read_path":"quorum","rows":[[1,18]],"t_ns":10574064273956,"term":2,"voters":[{"applied":6,"commit":6,"hash":"6e9e9eea7d76d828ebf7c91024b27167db539a332a2b6203800d12ea87c6970d","id":1,"role":"follower","term":2},{"applied":6,"commit":6,"hash":"6e9e9eea7d76d828ebf7c91024b27167db539a332a2b6203800d12ea87c6970d","id":2,"role":"follower","term":2},{"applied":6,"commit":6,"hash":"6e9e9eea7d76d828ebf7c91024b27167db539a332a2b6203800d12ea87c6970d","id":3,"role":"follower","term":2},{"applied":6,"commit":6,"hash":"6e9e9eea7d76d828ebf7c91024b27167db539a332a2b6203800d12ea87c6970d","id":4,"role":"follower","term":2},{"applied":6,"commit":6,"hash":"6e9e9eea7d76d828ebf7c91024b27167db539a332a2b6203800d12ea87c6970d","id":5,"role":"leader","term":2}]}
+{"kind":"complete","t_ns":10574064421005}

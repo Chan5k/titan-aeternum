@@ -73,12 +73,12 @@ def psql(docker,c):
     return [docker,"exec","-i",c,"psql","-X","-qAt","-v","ON_ERROR_STOP=1","-U","postgres","-d","postgres"]
 
 @contextmanager
-def cluster(docker,name,runid):
+def cluster(docker,name,runid,*,image=IMAGE):
     # No host mounts, no published ports, no external listener. Only OS-managed tmpfs data.
     run([docker,"run","-d","--pull","never","--network","none","--name",name,
          "--label","io.titan.convergence.fixture="+runid,"--tmpfs","/var/lib/postgresql/data:rw,mode=700",
          "--tmpfs","/var/run/postgresql:rw","-e","POSTGRES_HOST_AUTH_METHOD=trust",
-         "-e","POSTGRES_INITDB_ARGS=--locale=C --encoding=UTF8",IMAGE,
+         "-e","POSTGRES_INITDB_ARGS=--locale=C --encoding=UTF8",image,
          "postgres","-c","listen_addresses="])
     try:
         # Startup initdb runs a temporary PID as well. Wait for postgres PID 1 (not init shell).

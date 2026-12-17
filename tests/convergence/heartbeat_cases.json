@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "scope": "Synthetic exact integer microseconds for one known-ID heartbeat operation",
+  "rows": [
+    {
+      "id": 1,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 2,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 3,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 4,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 5,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 6,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 7,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 8,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 9,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 10,
+      "state": "queued",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 11,
+      "state": "failed",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "1760000000123456"
+    },
+    {
+      "id": 13,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "-9223372036854775808"
+    },
+    {
+      "id": 14,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "-9223372036854775808"
+    },
+    {
+      "id": 15,
+      "state": "running",
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "heartbeat_us": "9223372036824775807"
+    },
+    {
+      "id": 99,
+      "state": "running",
+      "owner": "fixture-sentinel",
+      "epoch": 0,
+      "fence": "fixture-sentinel",
+      "heartbeat_us": "1760000000123566"
+    }
+  ],
+  "attempts": [
+    {
+      "label": "valid_known_id",
+      "id": 1,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000000873457",
+      "expected": "applied"
+    },
+    {
+      "label": "same_timestamp_is_accepted",
+      "id": 2,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000000123456",
+      "expected": "applied"
+    },
+    {
+      "label": "ttl_minus_one_microsecond",
+      "id": 3,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000030123455",
+      "expected": "applied"
+    },
+    {
+      "label": "ttl_equality_is_accepted",
+      "id": 4,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000030123456",
+      "expected": "applied"
+    },
+    {
+      "label": "ttl_plus_one_microsecond",
+      "id": 5,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000030123457",
+      "expected": "stale"
+    },
+    {
+      "label": "earlier_than_current_heartbeat",
+      "id": 6,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000000123455",
+      "expected": "stale"
+    },
+    {
+      "label": "wrong_owner",
+      "id": 7,
+      "owner": "fixture-other-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000000123457",
+      "expected": "stale"
+    },
+    {
+      "label": "wrong_epoch",
+      "id": 8,
+      "owner": "fixture-holder",
+      "epoch": 8,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000000123457",
+      "expected": "stale"
+    },
+    {
+      "label": "wrong_fence",
+      "id": 9,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-other-fence",
+      "as_of_us": "1760000000123457",
+      "expected": "stale"
+    },
+    {
+      "label": "queued_not_running",
+      "id": 10,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000000123457",
+      "expected": "stale"
+    },
+    {
+      "label": "terminal_not_running",
+      "id": 11,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000000123457",
+      "expected": "stale"
+    },
+    {
+      "label": "unknown_known_id",
+      "id": 12,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "1760000000123457",
+      "expected": "stale"
+    },
+    {
+      "label": "arithmetic_underflow",
+      "id": 13,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "-9223372036854775801",
+      "expected": "arithmetic_refused"
+    },
+    {
+      "label": "lowest_representable_cutoff",
+      "id": 14,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "-9223372036824775808",
+      "expected": "applied"
+    },
+    {
+      "label": "highest_representable_as_of",
+      "id": 15,
+      "owner": "fixture-holder",
+      "epoch": 7,
+      "fence": "fixture-fence",
+      "as_of_us": "9223372036854775807",
+      "expected": "applied"
+    }
+  ]
+}

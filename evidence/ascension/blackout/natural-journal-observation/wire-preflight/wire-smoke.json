@@ -1,0 +1,161 @@
+{
+  "capture": [
+    {
+      "guest_scheduler": "disabled",
+      "journal_calls": 3,
+      "outcome": "recorded",
+      "phase_samples": 0,
+      "roundtrip_ns": 2093027,
+      "voter": 1
+    },
+    {
+      "guest_scheduler": "disabled",
+      "journal_calls": 3,
+      "outcome": "recorded",
+      "phase_samples": 0,
+      "roundtrip_ns": 2359008,
+      "voter": 2
+    },
+    {
+      "guest_scheduler": "disabled",
+      "journal_calls": 3,
+      "outcome": "recorded",
+      "phase_samples": 0,
+      "roundtrip_ns": 2401536,
+      "voter": 3
+    },
+    {
+      "guest_scheduler": "disabled",
+      "journal_calls": 3,
+      "outcome": "recorded",
+      "phase_samples": 0,
+      "roundtrip_ns": 2236420,
+      "voter": 4
+    },
+    {
+      "guest_scheduler": "disabled",
+      "journal_calls": 3,
+      "outcome": "recorded",
+      "phase_samples": 0,
+      "roundtrip_ns": 2549830,
+      "voter": 5
+    }
+  ],
+  "capture_retries": 0,
+  "elapsed_ns": 745391992,
+  "end_frontier": [
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 1,
+      "last_log_index": 1,
+      "role": "follower",
+      "term": 1
+    },
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 2,
+      "last_log_index": 1,
+      "role": "follower",
+      "term": 1
+    },
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 3,
+      "last_log_index": 1,
+      "role": "follower",
+      "term": 1
+    },
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 4,
+      "last_log_index": 1,
+      "role": "follower",
+      "term": 1
+    },
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 5,
+      "last_log_index": 1,
+      "role": "leader",
+      "term": 1
+    }
+  ],
+  "five_voters": 5,
+  "imports": {
+    "binary": "17973bdc5a78111d1a3ecda0f05e5ed65caee8e96daf525fa638271ffc7ad827",
+    "capture": "dab0f40874c5828c69878f01baf7d57a6b39d868e5d81e1a543f86cfda6a6d58",
+    "checkpoint_helper": "a2375ee74a59f1275cc66d482121a9a0675b6bc41704473b3a5138ff992dbfce",
+    "driver": "59fe480997c9c60fc69841a5dfb3a9f7baeda955161bd06842787e68deec897e",
+    "flight_validator": "6ab63c1bbfbb0d50b664aaab0d084c709baf1812182ed86e1c7948fa2a9683a7",
+    "launcher": "86842957be1f25ec21fc1becd4627b48902b2ce2e45b661907d8236eaf768ffa",
+    "qualification_helper": "5f42c4917f95747ab9788bf2447a1fa5e9d915bf1edac8bbefc9faa74aff6ccf",
+    "retention_helper": "eb1e1c27a90f29964b8f6209819ed1791c0b68ee6c2560837116fa4972097b4f",
+    "single_helper": "adba4e6cabbaef4ff5676f52ee0c86353e5657dafd1df742a00d9bed8adcce6a",
+    "tls_import_only": "f1563ee5c58e503bf503b416905cac24abfab512e11d2f12e640554a0b6a2682"
+  },
+  "no_injection": true,
+  "outcome": "passed",
+  "owned_children_reaped": 5,
+  "owned_synthetic_stores_disposed": true,
+  "repeat_refused": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "schema": 1,
+  "scope": "native loopback terminal wire smoke only",
+  "sql_reads": 0,
+  "sql_writes": 0,
+  "stable_noop_only_frontier": true,
+  "stage": "finished",
+  "startup_frontier": [
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 1,
+      "last_log_index": 1,
+      "role": "follower",
+      "term": 1
+    },
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 2,
+      "last_log_index": 1,
+      "role": "follower",
+      "term": 1
+    },
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 3,
+      "last_log_index": 1,
+      "role": "follower",
+      "term": 1
+    },
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 4,
+      "last_log_index": 1,
+      "role": "follower",
+      "term": 1
+    },
+    {
+      "applied_index": 1,
+      "commit_index": 1,
+      "id": 5,
+      "last_log_index": 1,
+      "role": "leader",
+      "term": 1
+    }
+  ],
+  "timing_claim": false
+}

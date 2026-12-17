@@ -1,0 +1,15 @@
+test_early_driver_exit_with_residual_child_never_passes (__main__.Supervision.test_early_driver_exit_with_residual_child_never_passes) ... {"child_returncode": 3, "deadline_expired": false, "elapsed_ns": 78255784, "fixture_deadline_seconds": 0.4, "grace_seconds": 0.35, "group_scope_verified": true, "hard_group_signal_sent": true, "mode": "residual", "normal_fixture_exit": false, "post_kill_seconds": 1, "remaining_running_owned_members": 0, "schema": 1, "separate_group_session_members": 0, "soft_interrupt_sent": false}
+ok
+test_hard_group_stops_uncooperative_driver_and_child (__main__.Supervision.test_hard_group_stops_uncooperative_driver_and_child) ... {"child_returncode": -9, "deadline_expired": true, "elapsed_ns": 802710616, "fixture_deadline_seconds": 0.4, "grace_seconds": 0.35, "group_scope_verified": true, "hard_group_signal_sent": true, "mode": "hard", "normal_fixture_exit": false, "post_kill_seconds": 1, "remaining_running_owned_members": 0, "schema": 1, "separate_group_session_members": 0, "soft_interrupt_sent": true}
+ok
+test_normal_exit_preserves_rc_and_no_signals (__main__.Supervision.test_normal_exit_preserves_rc_and_no_signals) ... {"child_returncode": 0, "deadline_expired": false, "elapsed_ns": 51481065, "fixture_deadline_seconds": 0.4, "grace_seconds": 0.35, "group_scope_verified": true, "hard_group_signal_sent": false, "mode": "normal", "normal_fixture_exit": true, "post_kill_seconds": 1, "remaining_running_owned_members": 0, "schema": 1, "separate_group_session_members": 0, "soft_interrupt_sent": false}
+ok
+test_soft_only_driver_can_stop_child_and_keep_failure (__main__.Supervision.test_soft_only_driver_can_stop_child_and_keep_failure) ... {"child_returncode": 73, "deadline_expired": true, "elapsed_ns": 451674152, "fixture_deadline_seconds": 0.4, "grace_seconds": 0.35, "group_scope_verified": true, "hard_group_signal_sent": false, "mode": "soft", "normal_fixture_exit": false, "post_kill_seconds": 1, "remaining_running_owned_members": 0, "schema": 1, "separate_group_session_members": 0, "soft_interrupt_sent": true}
+ok
+test_strict_failure_is_not_rewritten_as_success (__main__.Supervision.test_strict_failure_is_not_rewritten_as_success) ... {"child_returncode": 7, "deadline_expired": false, "elapsed_ns": 51464322, "fixture_deadline_seconds": 0.4, "grace_seconds": 0.35, "group_scope_verified": true, "hard_group_signal_sent": false, "mode": "failed", "normal_fixture_exit": true, "post_kill_seconds": 1, "remaining_running_owned_members": 0, "schema": 1, "separate_group_session_members": 0, "soft_interrupt_sent": false}
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.444s
+
+OK

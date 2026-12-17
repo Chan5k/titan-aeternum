@@ -1,0 +1,15 @@
+{
+  "child_returncode": 0,
+  "deadline_expired": false,
+  "elapsed_ns": 248968160020,
+  "fixture_deadline_seconds": 330,
+  "grace_seconds": 25,
+  "group_scope_verified": true,
+  "hard_group_signal_sent": false,
+  "normal_fixture_exit": true,
+  "post_kill_seconds": 3,
+  "remaining_running_owned_members": 0,
+  "schema": 1,
+  "separate_group_session_members": 0,
+  "soft_interrupt_sent": false
+}

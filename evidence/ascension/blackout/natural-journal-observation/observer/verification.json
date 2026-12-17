@@ -1,0 +1,74 @@
+{
+  "addon_hashes": {
+    "source/blackout-natural-phases-addon.patch": "9f488b0788a3e71b9be8eb613ea813a09dce2f8214ff6b897c4ea329e1417cdc",
+    "source/natural_phase_capture.py": "dab0f40874c5828c69878f01baf7d57a6b39d868e5d81e1a543f86cfda6a6d58",
+    "source/test_natural_phase_capture.py": "ba120f65e6a72d402faa8336ce5aac7cff29bba72a2283525ecab3587004ec3b"
+  },
+  "bounds": {
+    "capture_response_byte_cap": 524288,
+    "companion_probe_seconds_per_voter": 1.5,
+    "fresh_fixture_seed": "0xB10C05",
+    "longest_per_voter": 8,
+    "minimum_retained_normal_wall_ns": 100000000,
+    "planned_pacing_ms": 100,
+    "planned_world_seconds": 240,
+    "recent_per_voter": 128
+  },
+  "compatible_harness": "BLACKOUT v2 archive pinned from draft #11; apply v2 retention to its own exact harness baseline",
+  "exact_forward_and_reverse_apply_check": "passed",
+  "flight_prerequisite_sha256": "bdaa0e3c7dfc88eeb1e10ce6a3a428fef4d740a043beaadbbf38a6215347ff3e",
+  "latest_read_only_preflight": {
+    "block_trace_access": "not available to current user",
+    "kernel_schedstats": 0,
+    "perf_strace_pidstat_iostat": "not installed",
+    "thread_cpu_clock_supported": true,
+    "type": "WSL x86_64 ext4 fixture"
+  },
+  "native_or_paced_workload_runs": 0,
+  "production_changes": false,
+  "scope": "ordinary source and schema checks only; prospective observation, no spontaneous-stall attribution",
+  "source_base": "5b4bf4a1ef61514a93887a06670e369e253b8d22",
+  "unit_test_groups": {
+    "default-bin.log": {
+      "checks": [
+        "test protocol::natural_phase_snapshot_is_test_only_and_admin_local ... ok"
+      ],
+      "failed": 0,
+      "passed": 1,
+      "raw_local_log_sha256_only": "7e47a34c49af318f29949cd9ebff7ab9b754057505a91adf565eb15640c80a1d"
+    },
+    "natural-bin.log": {
+      "checks": [
+        "test node::natural_probe_is_off_and_refuses_nonfixture_arming ... ok",
+        "test protocol::natural_phase_snapshot_is_test_only_and_admin_local ... ok"
+      ],
+      "failed": 0,
+      "passed": 2,
+      "raw_local_log_sha256_only": "9a3b3b7037985788ad7f56da7e36d0d3aac4f306463d4aa35c9b4d1b260cc3bb"
+    },
+    "natural-collector.log": {
+      "checks": [
+        "test_early_failure_has_one_capture_and_stays_failure (test_natural_phase_capture.TerminalGating.test_early_failure_has_one_capture_and_stays_failure) ... ok",
+        "test_failure_after_end_does_not_repeat_terminal_probe (test_natural_phase_capture.TerminalGating.test_failure_after_end_does_not_repeat_terminal_probe) ... ok",
+        "test_no_periodic_status_capture (test_natural_phase_capture.TerminalGating.test_no_periodic_status_capture) ... ok",
+        "test_duplicate_keys_are_refused (test_natural_phase_capture.TerminalSchema.test_duplicate_keys_are_refused) ... ok",
+        "test_exact_typed_sample_and_known_missing_wait (test_natural_phase_capture.TerminalSchema.test_exact_typed_sample_and_known_missing_wait) ... ok",
+        "test_reject_inconsistent_cap_index_or_timing (test_natural_phase_capture.TerminalSchema.test_reject_inconsistent_cap_index_or_timing) ... ok",
+        "test_unknown_nested_field_is_never_retained (test_natural_phase_capture.TerminalSchema.test_unknown_nested_field_is_never_retained) ... ok"
+      ],
+      "failed": 0,
+      "passed": 7,
+      "raw_local_log_sha256_only": "e7373a0f6ccdc1853b5c6efc6dc70d50ee642ed023975d867f5df7ee70e88ff3"
+    },
+    "natural-lib.log": {
+      "checks": [
+        "test storage::natural_phase::tests::calling_result_and_closing_a_failed_phase_are_preserved ... ok",
+        "test storage::natural_phase::tests::missing_cpu_and_scheduler_cannot_be_read_as_no_wait ... ok",
+        "test storage::natural_phase::tests::exact_threshold_hard_caps_and_longest_survives_overwrite ... ok"
+      ],
+      "failed": 0,
+      "passed": 3,
+      "raw_local_log_sha256_only": "f8c353eacb36546f626bcf18780543fedb3bbef298c69fc55d816add3557ea5e"
+    }
+  }
+}

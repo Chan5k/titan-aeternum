@@ -139,7 +139,7 @@ fn untouched_legacy_kind_and_old_table_serialization() {
 fn physical_store_fallback_wal_reopen_checkpoint_and_snapshot() {
     let dir=tempdir().unwrap();
     let path=dir.path().join("engine");
-    let mut e=Engine::open(&path).unwrap();
+    let mut e=Engine::create_typed_lab(&path).unwrap();
     e.apply(1,&cmd(SCHEMA,vec![])).unwrap().unwrap();
     e.migrate_incremental().unwrap();
     assert_eq!(e.stats()["incremental_sql"],true);
@@ -162,7 +162,7 @@ fn physical_store_fallback_wal_reopen_checkpoint_and_snapshot() {
     e.checkpoint().unwrap(); drop(e);
     let e=Engine::open(&path).unwrap(); assert_eq!(e.export_snapshot().unwrap(),snap);
     let fresh=dir.path().join("fresh");
-    let mut dest=Engine::open(&fresh).unwrap();
+    let mut dest=Engine::create_typed_lab(&fresh).unwrap();
     dest.install_snapshot(4,&snap).unwrap(); drop(dest);
     let dest=Engine::open(&fresh).unwrap();
     assert_eq!(dest.export_snapshot().unwrap(),snap);
@@ -197,7 +197,7 @@ fn cross_build_decimal_store_and_snapshot() {
     #[cfg(feature="convergence-typed-sql-lab")]
     {
         assert!(!p.exists() && !s.exists());
-        let mut e=Engine::open(&p).unwrap();
+        let mut e=Engine::create_typed_lab(&p).unwrap();
         e.apply(1,&cmd(SCHEMA,vec![])).unwrap().unwrap();
         e.apply(2,&cmd("INSERT INTO wallet VALUES (1,DECIMAL($1),'x')",vec![json!(BIG)])).unwrap().unwrap();
         e.checkpoint().unwrap();
@@ -207,7 +207,7 @@ fn cross_build_decimal_store_and_snapshot() {
     {
         assert!(p.is_dir() && s.is_file());
         let msg=Engine::open(p).err().expect("ordinary open must refuse lab data").to_string();
-        assert!(msg.contains("Numeric38x12") && msg.contains("unknown variant"),"{msg}");
+        assert!(msg.contains("marked offline typed SQL lab"),"{msg}");
         let mut e=Engine::open(root.join("ordinary")).unwrap();
         e.apply(1,&cmd("CREATE TABLE other (id BIGINT PRIMARY KEY)",vec![])).unwrap().unwrap();
         let initial=e.export_snapshot().unwrap();
@@ -223,7 +223,7 @@ fn cross_build_decimal_store_and_snapshot() {
 fn catalog_and_snapshot_reject_semantically_invalid_exact_default() {
     use sha2::{Digest,Sha256};
     let temp=tempdir().unwrap();
-    let mut source=Engine::open(temp.path().join("source")).unwrap();
+    let mut source=Engine::create_typed_lab(temp.path().join("source")).unwrap();
     source.apply(1,&cmd(SCHEMA,vec![])).unwrap().unwrap();
     let good=source.export_snapshot().unwrap();
     let meta_len=u64::from_le_bytes(good[8..16].try_into().unwrap()) as usize;
@@ -244,7 +244,7 @@ fn catalog_and_snapshot_reject_semantically_invalid_exact_default() {
     let digest=Sha256::digest(&sealed);
     sealed.extend_from_slice(&digest);
 
-    let mut dest=Engine::open(temp.path().join("dest")).unwrap();
+    let mut dest=Engine::create_typed_lab(temp.path().join("dest")).unwrap();
     let before=dest.export_snapshot().unwrap();
     let err=dest.install_snapshot(1,&sealed).unwrap_err();
     assert!(err.to_string().contains("cannot have explicit defaults"),"{err}");

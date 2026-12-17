@@ -106,7 +106,7 @@ fn cmd(sql: &str,p:Vec<V>)->V { json!({"type":"sql","sql":sql,"params":p}) }
 fn actual_wal_restart_checkpoint_and_snapshot_install_recover_exact_uuid_values() {
     let root=tempdir().unwrap();
     let path=root.path().join("node");
-    let mut e=Engine::open(&path).unwrap();
+    let mut e=Engine::create_typed_lab(&path).unwrap();
     let mut i=0;
     for c in [
         cmd("create table asset (id UUID primary key, label text)",vec![]),
@@ -122,7 +122,7 @@ fn actual_wal_restart_checkpoint_and_snapshot_install_recover_exact_uuid_values(
     assert_eq!(e.read_committed(&read).unwrap()["rows"],json!([[A,"after"]]));
     e.checkpoint().unwrap(); drop(e);
     let e=Engine::open(&path).unwrap(); assert_eq!(e.export_snapshot().unwrap(),before);
-    let dest=root.path().join("target"); let mut target=Engine::open(&dest).unwrap();
+    let dest=root.path().join("target"); let mut target=Engine::create_typed_lab(&dest).unwrap();
     target.install_snapshot(i,&before).unwrap(); drop(target);
     let target=Engine::open(&dest).unwrap(); assert_eq!(target.export_snapshot().unwrap(),before);
     assert_eq!(target.read_committed(&read).unwrap()["rows"],json!([[A,"after"]]));
@@ -158,7 +158,7 @@ fn byte_order_and_indexed_range_match_independent_u128_oracle() {
 fn native_incremental_store_uses_full_image_fallback_and_reopens_correctly() {
     let root=tempdir().unwrap();
     let path=root.path().join("node");
-    let mut e=Engine::open(&path).unwrap();
+    let mut e=Engine::create_typed_lab(&path).unwrap();
     e.apply(1,&cmd("create table asset (id bigint primary key, key_uuid UUID unique)",vec![])).unwrap().unwrap();
     e.migrate_incremental().unwrap();
     assert_eq!(e.stats()["incremental_sql"],json!(true));

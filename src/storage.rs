@@ -37,6 +37,39 @@ const SNAPSHOT: &str = "titan.pages";
 const TEMP: &str = "titan.pages.next";
 const WAL: &str = "titan.wal";
 const FENCE: &str = "titan.meta";
+pub(crate) const TYPED_LAB_MARKER: &str = ".titan-offline-typed-lab-v1";
+const STANDALONE_FK_MARKER: &str = ".titan-offline-fk-lab-v1";
+#[cfg(feature = "convergence-typed-sql-lab")]
+pub(crate) const TYPED_LAB_MAGIC: &[u8] = b"TITAN-TYPED-OFFLINE-LAB-V1";
+
+fn refuse_marker(dir: &Path, marker: &str) -> io::Result<()> {
+    match fs::symlink_metadata(dir.join(marker)) {
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(err) => Err(err),
+        Ok(_) => Err(invalid("refusing a marked offline typed SQL lab directory")),
+    }
+}
+
+/// Do not create a lock, log, or data file in a marked experiment directory.
+#[cfg(not(feature = "convergence-typed-sql-lab"))]
+pub fn reject_offline_typed_lab_dir(dir: &Path) -> io::Result<()> {
+    refuse_marker(dir, TYPED_LAB_MARKER)?;
+    refuse_marker(dir, STANDALONE_FK_MARKER)
+}
+
+#[cfg(feature = "convergence-typed-sql-lab")]
+fn require_offline_typed_lab_dir(dir: &Path) -> io::Result<()> {
+    refuse_marker(dir, STANDALONE_FK_MARKER)?;
+    let marker = dir.join(TYPED_LAB_MARKER);
+    let meta = fs::symlink_metadata(&marker)
+        .map_err(|_| invalid("use a dedicated TITAN offline typed SQL lab directory"))?;
+    if !meta.file_type().is_file() || meta.len() != TYPED_LAB_MAGIC.len() as u64
+        || fs::read(marker)? != TYPED_LAB_MAGIC
+    {
+        return Err(invalid("invalid TITAN offline typed SQL lab marker"));
+    }
+    Ok(())
+}
 
 pub type BatchOp = (Vec<u8>, Option<Vec<u8>>);
 pub type Record = (Vec<u8>, Vec<u8>);
@@ -157,6 +190,10 @@ impl Store {
     }
 
     pub fn open_with_cache(dir: impl AsRef<Path>, cache_limit: usize) -> io::Result<Self> {
+        #[cfg(not(feature = "convergence-typed-sql-lab"))]
+        reject_offline_typed_lab_dir(dir.as_ref())?;
+        #[cfg(feature = "convergence-typed-sql-lab")]
+        require_offline_typed_lab_dir(dir.as_ref())?;
         if cache_limit == 0 {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,

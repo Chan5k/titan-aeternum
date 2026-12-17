@@ -163,6 +163,7 @@ async fn main() -> io::Result<()> {
             return Err(invalid("usage: titan {migrate-incremental|migrate-metadata} --data PATH"));
         }
         let data = PathBuf::from(data);
+        node::reject_typed_lab_node_dir(&data)?;
         let engine = data.join("engine");
         if !engine.is_dir() {
             return Err(invalid("existing node engine directory required"));
@@ -175,6 +176,7 @@ async fn main() -> io::Result<()> {
         &args,
         env::var("TITAN_ALLOW_PRIVATE_BIND").as_deref() == Ok("1"),
     )?;
+    node::reject_typed_lab_node_dir(&cfg.data)?;
     let credentials = Credentials::from_env(cfg.id, &cfg.peers)?;
     node::run(cfg, credentials).await
 }

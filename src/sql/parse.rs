@@ -291,8 +291,16 @@ impl Parser {
         self.need(")")?;
         Ok(c)
     }
-    fn reference(&mut self) -> R<(String, String)> {
-        Ok((self.id()?, self.parenthesized_id()?))
+    fn reference(&mut self) -> R<Reference> {
+        let parent = self.id()?;
+        let key = self.parenthesized_id()?;
+        #[cfg(feature = "convergence-typed-sql-lab")]
+        if self.take("on") {
+            self.need("delete")?;
+            self.need("cascade")?;
+            return Ok(Reference::Cascade { cascade: (parent, key) });
+        }
+        Ok(Reference::NoAction(parent, key))
     }
     fn column(&mut self) -> R<Column> {
         let name = self.id()?;
@@ -346,6 +354,10 @@ impl Parser {
             } else if self.take("unique") {
                 col.unique = true
             } else if self.take("references") {
+                #[cfg(feature = "convergence-typed-sql-lab")]
+                if col.reference.is_some() {
+                    return Err("multiple references on one column are not supported".into());
+                }
                 col.reference = Some(self.reference()?)
             } else if self.take("default") {
                 if kind == Kind::Numeric38x12 { return Err("explicit defaults unsupported on exact decimal lab columns".into()); }
@@ -415,6 +427,10 @@ impl Parser {
                 if pk {
                     col.primary = true
                 } else if fk.is_some() {
+                    #[cfg(feature = "convergence-typed-sql-lab")]
+                    if col.reference.is_some() {
+                        return Err("multiple references on one column are not supported".into());
+                    }
                     col.reference = fk
                 } else {
                     col.unique = true
@@ -433,7 +449,12 @@ impl Parser {
             let table = self.id()?;
             if self.take("add") {
                 self.take("column");
-                Ok(Add(table, self.column()?))
+                let col = self.column()?;
+                #[cfg(feature = "convergence-typed-sql-lab")]
+                if col.reference.as_ref().is_some_and(Reference::cascades) {
+                    return Err("FK lab ON DELETE CASCADE is supported at CREATE TABLE only".into());
+                }
+                Ok(Add(table, col))
             } else {
                 self.need("drop")?;
                 self.take("column");

@@ -570,6 +570,20 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// Provision a fresh disposable directory; never adopt an existing store.
+    #[cfg(feature = "convergence-typed-sql-lab")]
+    pub fn create_typed_lab(dir: impl AsRef<Path>) -> io::Result<Self> {
+        use crate::storage::{TYPED_LAB_MAGIC, TYPED_LAB_MARKER};
+        use std::io::Write;
+        let dir = dir.as_ref();
+        std::fs::create_dir(dir)?;
+        let mut marker = std::fs::OpenOptions::new().write(true).create_new(true)
+            .open(dir.join(TYPED_LAB_MARKER))?;
+        marker.write_all(TYPED_LAB_MAGIC)?;
+        marker.sync_all()?;
+        Self::open(dir)
+    }
+
     pub fn open(dir: impl AsRef<Path>) -> io::Result<Self> {
         let store = Store::open(dir)?;
         let (state, overlay, metadata) = incremental::read_meta(&store)?;

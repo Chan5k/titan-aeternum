@@ -10,6 +10,8 @@ mod decimal;
 mod typed;
 mod uuid;
 mod eval;
+#[cfg(feature = "convergence-typed-sql-lab")]
+mod fk_lab;
 mod parse;
 pub mod permissions;
 mod point;
@@ -48,8 +50,32 @@ struct Column {
     primary: bool,
     unique: bool,
     nullable: bool,
-    reference: Option<(String, String)>,
+    reference: Option<Reference>,
     default: V,
+}
+
+// NO ACTION keeps the legacy JSON pair ["parent","key"]. A cascade uses
+// a distinct object so an earlier reader cannot silently drop the action.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum Reference {
+    NoAction(String, String),
+    #[cfg(feature = "convergence-typed-sql-lab")]
+    Cascade { cascade: (String, String) },
+}
+impl Reference {
+    fn target(&self) -> (&str, &str) {
+        match self {
+            Self::NoAction(parent, column) => (parent, column),
+            #[cfg(feature = "convergence-typed-sql-lab")]
+            Self::Cascade { cascade: (parent, column) } => (parent, column),
+        }
+    }
+
+    #[cfg(feature = "convergence-typed-sql-lab")]
+    fn cascades(&self) -> bool {
+        matches!(self, Self::Cascade { .. })
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -133,7 +159,12 @@ impl Table {
             if !c.default.is_null() {
                 c.default = c.clean(c.default.clone())?;
             }
-            if let Some((parent, col)) = &c.reference {
+            if let Some(reference) = &c.reference {
+                let (parent, col) = reference.target();
+                #[cfg(feature = "convergence-typed-sql-lab")]
+                if reference.cascades() && !matches!(c.kind, Kind::Integer | Kind::Uuid) {
+                    return Err("FK lab ON DELETE CASCADE requires exactly matching BIGINT-family or UUID keys".into());
+                }
                 if parent == name {
                     return Err("self references not supported".into());
                 }
@@ -163,6 +194,8 @@ impl Database {
     /// trusting stored index contents. Intended for recovery or explicit audit,
     /// not the hot read path. Works on an immutable snapshot.
     pub fn check(&self) -> R<()> {
+        #[cfg(feature = "convergence-typed-sql-lab")]
+        fk_lab::check_catalog(self, None)?;
         for (name, t) in &self.tables {
             let schema = Table::make(self, name, t.cols.clone())?;
             if schema.cols != t.cols || !schema.unique.keys().eq(t.unique.keys()) {
@@ -192,7 +225,7 @@ impl Database {
                     if v.is_null() {
                         continue;
                     }
-                    if let Some((parent, _)) = &column.reference {
+                    if let Some((parent, _)) = column.reference.as_ref().map(Reference::target) {
                         if !self.table(parent)?.rows.contains_key(&encode(v)) {
                             return Err(format!("invalid foreign key in {name}"));
                         }
@@ -234,7 +267,7 @@ impl Database {
         }
         for (child, t) in &self.tables {
             for (i, c) in t.cols.iter().enumerate() {
-                if matches!(&c.reference,Some((p,_)) if p==name) {
+                if matches!(c.reference.as_ref().map(Reference::target),Some((p,_)) if p==name) {
                     if let Some(keys) = changed {
                         if !t
                             .rows
@@ -282,7 +315,10 @@ impl Database {
                 r.remove(i);
             }
         }
-        let mut table = Self::prepare(self, Table::make(self, name, cols)?, rows)?;
+        let definition = Table::make(self, name, cols)?;
+        #[cfg(feature = "convergence-typed-sql-lab")]
+        fk_lab::check_catalog(self, Some((name, &definition.cols)))?;
+        let mut table = Self::prepare(self, definition, rows)?;
         table.serial = table.serial.max(old.serial);
         self.tables.insert(name.to_owned(), Arc::new(table));
         Ok(())
@@ -309,7 +345,7 @@ impl Database {
             for (val, col) in row.iter_mut().zip(&t.cols) {
                 *val = col.clean(val.take())?;
                 if !val.is_null() {
-                    if let Some((p, _)) = &col.reference {
+                    if let Some((p, _)) = col.reference.as_ref().map(Reference::target) {
                         if !self.table(p)?.rows.contains_key(&encode(val)) {
                             return Err(format!("foreign key violation on {}", col.name));
                         }
@@ -427,6 +463,8 @@ struct Dml {
     affected: usize,
     remove: BTreeSet<String>,
     edits: Changes,
+    #[cfg(feature = "convergence-typed-sql-lab")]
+    cascade: fk_lab::DeletePlan,
 }
 
 // Both publication modes use the same binding, predicate evaluation,
@@ -436,6 +474,11 @@ fn prepare_dml(db: &Database, mut stmt: Stmt, params: &[V], point_only: bool) ->
     if cfg!(feature = "convergence-typed-sql-lab") {
         typed::dml_guard(&mut stmt, db, params)?;
     }
+    #[cfg(feature = "convergence-typed-sql-lab")]
+    let cascade_root =
+        matches!(&stmt, Stmt::Delete(name, _) if fk_lab::has_cascade(db, name));
+    #[cfg(feature = "convergence-typed-sql-lab")]
+    let mut cascade_inspections = 0;
     let (label, name, affected, remove, add) = match stmt {
         Stmt::Insert(name, fields, rows) => {
             let t = db.table(&name)?;
@@ -488,8 +531,18 @@ fn prepare_dml(db: &Database, mut stmt: Stmt, params: &[V], point_only: bool) ->
                 return Ok(None);
             }
             for (key, row) in access.open(t) {
+                #[cfg(feature = "convergence-typed-sql-lab")]
+                if cascade_root {
+                    fk_lab::charge_scan(&mut cascade_inspections)?;
+                }
                 if !passes(pred.as_ref(), row, None)? {
                     continue;
+                }
+                #[cfg(feature = "convergence-typed-sql-lab")]
+                if cascade_root {
+                    if remove.len() >= fk_lab::CASCADE_ROW_LIMIT {
+                        return Err("FK cascade exceeds the row budget".into());
+                    }
                 }
                 remove.insert(key.clone());
                 if !delete {
@@ -512,13 +565,26 @@ fn prepare_dml(db: &Database, mut stmt: Stmt, params: &[V], point_only: bool) ->
         }
         _ => return Ok(None),
     };
+    #[cfg(not(feature = "convergence-typed-sql-lab"))]
     let edits = db.prepare_change(&name, &remove, add)?;
+    #[cfg(feature = "convergence-typed-sql-lab")]
+    let (edits, cascade) = if cascade_root {
+        if point_only {
+            return Ok(None);
+        }
+        let plan = fk_lab::plan_delete(db, &name, &remove, cascade_inspections)?;
+        (db.stage(db.table(&name)?, &remove, add)?, plan)
+    } else {
+        (db.prepare_change(&name, &remove, add)?, Default::default())
+    };
     Ok(Some(Dml {
         label,
         name,
         affected,
         remove,
         edits,
+        #[cfg(feature = "convergence-typed-sql-lab")]
+        cascade,
     }))
 }
 
@@ -542,6 +608,8 @@ pub fn run(db: &mut Database, sql: &str, params: &[V]) -> R<V> {
                 }
             } else {
                 let t = Table::make(db, &name, cols)?;
+                #[cfg(feature = "convergence-typed-sql-lab")]
+                fk_lab::check_catalog(db, Some((&name, &t.cols)))?;
                 db.tables.insert(name.clone(), Arc::new(t));
             }
             ("Create Table", name, 0)
@@ -572,6 +640,8 @@ pub fn run(db: &mut Database, sql: &str, params: &[V]) -> R<V> {
             let dml = prepare_dml(db, stmt, params, false)?.ok_or("invalid DML")?;
             let table = db.tables.get_mut(&dml.name).ok_or("unknown table")?;
             dml.edits.apply(Arc::make_mut(table), &dml.remove);
+            #[cfg(feature = "convergence-typed-sql-lab")]
+            fk_lab::apply_children(db, dml.cascade);
             (dml.label, dml.name, dml.affected)
         }
     };

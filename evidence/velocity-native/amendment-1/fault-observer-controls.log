@@ -1,0 +1,1 @@
+{"mutations_rejected": ["remove_all_physical_witnesses", "empty_final_rows", "remove_debt_refusal", "move_proposal_frontier", "remove_proposal_frontier", "remove_retirement_shutdown", "duplicate_canonical_voter", "duplicate_overlap", "replace_retry_identity", "substitute_local_read"], "valid_trace": "passed"}

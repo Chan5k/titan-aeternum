@@ -855,6 +855,24 @@ impl Engine {
         self.store.publish_checkpoint_generation(prepared)
     }
 
+    pub fn checkpoint_status(&self) -> crate::storage::CheckpointStatus {
+        self.store.checkpoint_status()
+    }
+
+    pub fn note_checkpoint_cleanup_pending(&mut self) {
+        self.store.note_checkpoint_cleanup_pending();
+    }
+
+    pub fn publish_checkpoint_deferred(
+        &mut self,
+        prepared: crate::storage::PreparedCheckpoint,
+    ) -> (
+        io::Result<crate::storage::CheckpointResult>,
+        crate::storage::CheckpointRetirement,
+    ) {
+        self.store.publish_checkpoint_deferred(prepared)
+    }
+
     pub fn abort_checkpoint_generation(&mut self) -> io::Result<()> {
         self.store.abort_checkpoint_generation()
     }

@@ -1,0 +1,71 @@
+{
+  "approved_checkpoint_head": "1978b587e61c937490fb4667e0ba0b9f76a58eff",
+  "archive_sha256": "01ba389e8d5758bffd6044625e5a7cbe2b556180773ae0fc26f755dd85aba79d",
+  "baseline_commit": "542e0e8d7b35303e2bede1292307acbdac8d2dac",
+  "baseline_tree": "3753e4a74e84560bd12bc74a1b7b9abb01bd1fe4",
+  "native_baseline_10k": {
+    "digest": "f034478350f1884c908ba130d7eeed46b064e06ee4d56967d61d2560ce802962",
+    "event": "verified",
+    "pre_kill": 44,
+    "reopened": 45,
+    "stable_measured_term": 1,
+    "summary": {
+      "checkpoint_rpc": {
+        "max_ns": 16831586,
+        "n": 1,
+        "p50_ns": 16831586,
+        "p95_ns": 16831586,
+        "p99_9_ns": 16831586,
+        "p99_ns": 16831586
+      },
+      "drain_end_ns": 307790972012,
+      "foreground_end_ns": 307790963600,
+      "foreground_ops_per_s": 192.34036843956426,
+      "latency": {
+        "read": {
+          "ack": {
+            "max_ns": 4452061,
+            "n": 40,
+            "p50_ns": 2134038,
+            "p95_ns": 3308182,
+            "p99_9_ns": 4452061,
+            "p99_ns": 4452061
+          },
+          "acks_inside_checkpoint_rpc": 0,
+          "intersects_checkpoint_rpc": null
+        },
+        "write": {
+          "ack": {
+            "max_ns": 21815761,
+            "n": 40,
+            "p50_ns": 7880243,
+            "p95_ns": 10724212,
+            "p99_9_ns": 21815761,
+            "p99_ns": 21815761
+          },
+          "acks_inside_checkpoint_rpc": 0,
+          "intersects_checkpoint_rpc": {
+            "max_ns": 21815761,
+            "n": 1,
+            "p50_ns": 21815761,
+            "p95_ns": 21815761,
+            "p99_9_ns": 21815761,
+            "p99_ns": 21815761
+          }
+        }
+      },
+      "max_foreground_ack_gap_ns": 22457319,
+      "ops_per_s_including_drain": 192.336478513194,
+      "start_ns": 307375034273
+    },
+    "touched_keys": 41
+  },
+  "release_binary_sha256": "840bfb781915e1af25a172448e2fdcb8333d4a019e3326d7fc7299eabbd1cd96",
+  "test_aggregates": {
+    "failed": 0,
+    "ignored": 9,
+    "passed": 206
+  },
+  "tested_runner": "cargo test --locked --release --all-targets --no-fail-fast --jobs 5",
+  "tracked_files": 757
+}

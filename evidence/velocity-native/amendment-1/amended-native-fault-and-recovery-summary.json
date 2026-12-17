@@ -1,0 +1,119 @@
+{
+  "binary_sha256": "eea2d2d4f4280e460ce4b071becf1cded9002cb6fcfab9961c22520f8f4fb682",
+  "bytes": 618982,
+  "canonical_comparisons": 18,
+  "captures": [
+    {
+      "frames": 4,
+      "fresh_mutations": 2,
+      "name": "publish",
+      "quorum_reads": 11,
+      "voter": 2
+    },
+    {
+      "frames": 2,
+      "fresh_mutations": 2,
+      "name": "leader_loss",
+      "quorum_reads": 11,
+      "voter": 3
+    },
+    {
+      "frames": 2,
+      "fresh_mutations": 2,
+      "name": "cancel",
+      "quorum_reads": 11,
+      "voter": 1
+    },
+    {
+      "frames": 2,
+      "fresh_mutations": 2,
+      "name": "retry",
+      "quorum_reads": 11,
+      "voter": 1
+    },
+    {
+      "frames": 2,
+      "fresh_mutations": 2,
+      "name": "fail_publish",
+      "quorum_reads": 11,
+      "voter": 3
+    },
+    {
+      "frames": 2,
+      "fresh_mutations": 2,
+      "name": "fail_sync",
+      "quorum_reads": 11,
+      "voter": 3
+    },
+    {
+      "frames": 2,
+      "fresh_mutations": 2,
+      "name": "pause_sync",
+      "quorum_reads": 11,
+      "voter": 3
+    },
+    {
+      "frames": 2,
+      "fresh_mutations": 2,
+      "name": "pause",
+      "quorum_reads": 11,
+      "voter": 3
+    },
+    {
+      "frames": 2,
+      "fresh_mutations": 2,
+      "name": "pause_retire",
+      "quorum_reads": 11,
+      "voter": 3
+    }
+  ],
+  "events": {
+    "automatic_checkpoint": 3,
+    "begin": 1,
+    "cancelled": 1,
+    "canonical": 10,
+    "complete": 1,
+    "debt_refusal": 1,
+    "election": 5,
+    "idle_peer_traffic": 1,
+    "interruption": 5,
+    "killed_during_copy": 1,
+    "overlap": 9,
+    "paused": 9,
+    "pressure": 1,
+    "published": 2,
+    "retiring": 1,
+    "retry": 19,
+    "rpc": 531,
+    "state": 26,
+    "write": 226
+  },
+  "held_guarded_mutations": 18,
+  "held_quorum_reads": 99,
+  "index": 250,
+  "interruptions": {
+    "fail_publish": [
+      1,
+      null
+    ],
+    "fail_sync": [
+      1,
+      null
+    ],
+    "pause": [
+      0,
+      "SIGTERM"
+    ],
+    "pause_retire": [
+      0,
+      "SIGINT"
+    ],
+    "pause_sync": [
+      -9,
+      null
+    ]
+  },
+  "oracle_sha256": "1d6fdf36e2e1211c916d378655b4dc0175d2ac33f9ae3d41018279dbcdf844a3",
+  "physical_comparisons": 13,
+  "sha256": "a3b31aeabc3da320b996a369d5a1a560904103ce09da7db4257cdb3cd312f718"
+}

@@ -1,0 +1,44 @@
+    Blocking waiting for file lock on build directory
+   Compiling titan v0.1.0 (<workspace>/velocity-candidate)
+    Finished `release` profile [optimized] target(s) in 15.41s
+     Running unittests src/lib.rs (<workspace>/velocity-lab/candidate-target/release/build/titan/e747b9c090bf6e56/out/titan-e747b9c090bf6e56)
+
+running 35 tests
+test storage::generation_manifest::tests::invalid_but_checksummed_selectors_are_rejected ... ok
+test storage::generation_builder::tests::rejects_modified_stage_and_stale_drop_preserves_replacement ... ok
+test storage::generation_builder::tests::exact_replay_and_output_budgets_fail_without_partial_publication ... ok
+test storage::generation_manifest::tests::every_selected_dependency_is_required_before_recovery_or_publish ... ok
+test storage::generation_builder::tests::stream_merge_preserves_empty_binary_and_overflow_rows_at_s ... ok
+test storage::generation_manifest::tests::only_durable_selector_is_authoritative_and_fence_lock_survives ... ok
+test storage::generation_manifest::tests::no_implicit_fallback_with_ambiguous_authority ... ok
+test storage::generation_builder::tests::store_refuses_stage_substitution_and_retired_owner_cannot_unlink_reused_path ... ok
+test storage::generation_manifest::tests::selector_and_dependencies_cannot_be_symbolic_links ... ok
+test storage::generation_manifest::tests::v1_layout_roundtrip_and_bounds ... ok
+test storage::generation_runtime::retirement::tests::orphan_next_segment_prevents_unbounded_rotation_and_does_not_clobber ... ok
+test storage::generation_runtime::retirement::tests::recovery_cleanup_failure_is_sticky_but_does_not_block_foreground_writes ... ok
+test storage::generation_runtime::retirement::tests::staging_collision_and_unconfirmed_cleanup_are_sticky_not_retryable ... ok
+test storage::generation_runtime::retirement::tests::selected_input_loss_is_fatal_even_when_output_cleanup_succeeds ... ok
+test storage::generation_runtime::retirement::tests::selector_install_failure_never_authorizes_old_file_retirement ... ok
+test storage::phase5_failpoints::checkpoint_generation::generation_binding_rejects_valid_but_unselected_components ... ok
+test storage::phase5_failpoints::checkpoint_generation::fixed_image_and_acknowledged_writes_during_build_and_before_publication ... ok
+test storage::generation_runtime::retirement::tests::key_accounting_is_stable_across_updates_tombstones_and_tree_merges ... ok
+test storage::phase5_failpoints::checkpoint_generation::over_budget_worker_cannot_select_partial_pages_or_lose_the_durable_prefix ... ok
+test storage::generation_runtime::retirement::tests::typed_errors_distinguish_budget_stale_and_cancel_from_damage ... ok
+test storage::phase5_failpoints::checkpoint_generation::generations_reclaim_covered_files_and_reject_stale_or_other_store_jobs ... ok
+test storage::phase5_failpoints::checkpoint_generation::segment_cap_and_bounded_publication_leave_foreground_writes_available ... ok
+test storage::phase5_failpoints::checkpoint_generation::required_generation_corruption_fails_closed_but_uncommitted_active_tail_is_trimmed ... ok
+test storage::generation_builder::tests::seeded_mixed_prefix_matches_ordered_reference_at_every_cut ... ok
+test storage::wal::segment::tests::partial_lengths_can_have_zero_low_bytes ... ok
+test storage::wal::segment::tests::exact_header_required_and_create_never_clobbers ... ok
+test storage::wal::segment::tests::every_torn_prefix_is_read_only_active_only_and_never_visited ... ok
+test storage::wal::segment::tests::reject_corruption_even_without_a_complete_footer ... ok
+test storage::generation_runtime::retirement::tests::refused_publication_retains_partially_replayed_candidate_and_dirty_keys ... ok
+test storage::wal::tests::dropping_fence_releases_lock_despite_shared_description ... ok
+test storage::wal::segment::tests::sequence_continuity_caps_and_visitor_failure ... ok
+test storage::generation_runtime::retirement::tests::published_retirement_pins_old_files_across_owner_reopen_and_moves_off_actor ... ok
+test storage::phase5_failpoints::checkpoint_generation::interrupted_generations_preserve_suffix ... ok
+test storage::phase5_failpoints::kill_matrix ... ok
+test storage::phase5_failpoints::incremental_sql::sql_crash_matrix ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 51 filtered out; finished in 0.38s
+

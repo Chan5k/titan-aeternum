@@ -1,0 +1,12 @@
+{
+  "base": "542e0e8d7b35303e2bede1292307acbdac8d2dac",
+  "qualification_exit": 0,
+  "candidate_release_tests": {"passed": 225, "failed": 0, "preexisting_ignored": 9},
+  "candidate_feature_storage_only": {"passed": 35, "failed": 0, "ignored": 0},
+  "baseline_release_tests": {"passed": 206, "failed": 0, "preexisting_ignored": 9},
+  "baseline_release_sha256": "840bfb781915e1af25a172448e2fdcb8333d4a019e3326d7fc7299eabbd1cd96",
+  "pr2_release_sha256": "af38f85021de36ffe0bf0bb2de73990d2c1ceef606b88e8deee4748725cf5b75",
+  "candidate_release_sha256": "e1ad9b1598391ae4e77bdd73353c39ca09824fda3d006956d4e4d114e9f43d1c",
+  "candidate_feature_binary_sha256": "fc19610b5262ab37616dd456154b88f192e68294146f26725ed0849a284ceb18",
+  "feature_oracle_sha256": "91210f5cf645d47860efd3b1a49d8f3c9cd1c7b0f2356d9b7c44677ead75f892"
+}

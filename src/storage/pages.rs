@@ -93,7 +93,7 @@ impl Builder {
     pub(super) fn bounded(mut file: File, seq: u64, max_bytes: u64) -> io::Result<Self> {
         let max_pages = max_bytes / SIZE as u64;
         if max_pages == 0 {
-            return Err(invalid("checkpoint staging byte budget exceeded"));
+            return Err(super::checkpoint_error::budget("checkpoint staging byte budget exceeded"));
         }
         file.write_all(&[0; SIZE])?;
         Ok(Self {
@@ -113,7 +113,7 @@ impl Builder {
             return Ok(());
         }
         if self.page >= self.max_pages {
-            return Err(invalid("checkpoint staging byte budget exceeded"));
+            return Err(super::checkpoint_error::budget("checkpoint staging byte budget exceeded"));
         }
         seal(
             &mut self.current,
@@ -351,7 +351,7 @@ impl Snapshot {
                     return Err(invalid("invalid record length"));
                 }
                 if remaining > max_value as u64 {
-                    return Err(invalid("checkpoint value byte budget exceeded"));
+                    return Err(super::checkpoint_error::budget("checkpoint value byte budget exceeded"));
                 }
                 key.extend_from_slice(&cell[RECORD..RECORD + key_len]);
                 cell = &cell[RECORD + key_len..];

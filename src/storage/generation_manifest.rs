@@ -258,6 +258,14 @@ impl Manifest {
     /// and validated the transition. On error poison the owner, keep both
     /// recovery paths and reopen; the rename might already be visible.
     pub(super) fn publish(&self, dir: &Path) -> io::Result<()> {
+        self.publish_inner(dir, false)
+    }
+
+    pub(super) fn publish_checkpoint(&self, dir: &Path) -> io::Result<()> {
+        self.publish_inner(dir, true)
+    }
+
+    fn publish_inner(&self, dir: &Path, _checkpoint: bool) -> io::Result<()> {
         let bytes = self.encode()?;
         self.preflight(dir)?;
         sync_directory(dir)?; // make dependency names durable before the switch
@@ -271,6 +279,11 @@ impl Manifest {
         fs::rename(staging, dir.join(SNAPSHOT))?;
         #[cfg(test)]
         super::phase5_failpoints::at("selector.renamed");
+        #[cfg(feature = "velocity-checkpoint-test-hooks")]
+        if _checkpoint {
+            super::generation_test_hooks::pause("pause_sync", "paused_sync", || Ok(()))?;
+            super::generation_test_hooks::fail_if_set("fail_sync")?;
+        }
         sync_directory(dir)?;
         #[cfg(test)]
         super::phase5_failpoints::at("selector.published");

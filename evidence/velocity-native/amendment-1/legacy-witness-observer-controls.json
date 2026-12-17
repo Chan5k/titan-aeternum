@@ -1,0 +1,8 @@
+{
+  "blocked_published": "blocked attempt changed authority or scope",
+  "different_physical_pages": "physical or logical snapshot divergence",
+  "early_manual_ack": "missing synchronous pre-barrier observation",
+  "incomplete_orphan_cleanup": "incorrect reopen evidence",
+  "stale_quorum": "state witness mismatch",
+  "unqualified_success": "incorrect synchronous ACK"
+}

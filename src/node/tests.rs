@@ -10,7 +10,7 @@ const ADMIN: &str = "titan-test-admin-key";
 const PEER: &str = "titan-test-peer-key";
 const READER: &str = "titan-test-read-key";
 
-fn single(dir: &Path) -> (Config, Arc<Network>, mpsc::Receiver<Inbound>) {
+pub(super) fn single(dir: &Path) -> (Config, Arc<Network>, mpsc::Receiver<Inbound>) {
     let cfg = Config {
         id: 1,
         peers: [(1, "127.0.0.1:9411".into())].into_iter().collect(),

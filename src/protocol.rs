@@ -182,6 +182,8 @@ enum Request {
     },
     Status {},
     Checkpoint {},
+    MaintenanceStatus {},
+    EngineCheckpoint {},
     Partition {
         peer: u64,
         blocked: bool,
@@ -206,6 +208,8 @@ pub enum Command {
     Sql(Value),
     Status,
     Checkpoint,
+    MaintenanceStatus,
+    EngineCheckpoint,
     Partition {
         peer: u64,
         blocked: bool,
@@ -333,6 +337,8 @@ pub fn decode_authenticated(bytes: &[u8], credentials: &Credentials, identity:Id
         }
         Request::Status {} => Command::Status,
         Request::Checkpoint {} => Command::Checkpoint,
+        Request::MaintenanceStatus {} => Command::MaintenanceStatus,
+        Request::EngineCheckpoint {} => Command::EngineCheckpoint,
         Request::Partition {
             peer,
             blocked,
@@ -433,6 +439,25 @@ mod tests {
         else { panic!("legacy must still execute separately"); };
         assert_eq!(legacy["request_id"], id);
         assert!(legacy.get("guarded_request").is_none());
+    }
+
+    #[test]
+    fn maintenance_rpcs_authenticate_admin_and_accept_no_arguments() {
+        let writer = "test-dml-writer-secret";
+        let keys = Credentials::roles(
+            KEY.into(), PEER.into(), Some(READER.into()), Some(writer.into())
+        ).unwrap();
+        let decode_request = |v: Value| decode(&serde_json::to_vec(&v).unwrap(), &keys);
+        for kind in ["maintenance_status", "engine_checkpoint"] {
+            for other in [PEER, READER, writer, "wrong"] {
+                let Err(e) = decode_request(json!({"type":kind,"token":other})) else {
+                    panic!("unauthorized maintenance command accepted")
+                };
+                assert_eq!(e["code"], "UNAUTHORIZED");
+            }
+            assert!(decode_request(json!({"type":kind,"token":KEY,"force":true})).is_err());
+            assert!(decode_request(json!({"type":kind,"token":KEY})).is_ok());
+        }
     }
 
     #[test]

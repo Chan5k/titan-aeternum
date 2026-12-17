@@ -38,6 +38,8 @@ struct Header {
     length: u64,
     #[serde(default)]
     snapshot: Option<SnapshotMeta>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lab_scope: Option<String>,
 }
 
 impl Header {
@@ -127,6 +129,7 @@ impl Journal {
                     committed: 0,
                     length: 0,
                     snapshot: None,
+                    lab_scope: None,
                 };
                 store.apply(&[(META.to_vec(), Some(serde_json::to_vec(&h)?))])?;
                 h
@@ -138,7 +141,7 @@ impl Journal {
             ));
         }
         let base = header.base();
-        if !matches!(header.version, 1 | 2)
+        if header.lab_scope.is_some() || !matches!(header.version, 1 | 2)
             || (header.version == 1 && header.snapshot.is_some())
             || base > header.committed
             || header.committed > header.length
@@ -181,6 +184,10 @@ impl Journal {
     }
 
     pub fn persist(&mut self, stable: &Stable) -> io::Result<()> {
+        #[cfg(feature = "convergence-typed-one-voter-lab")]
+        if let Some(scope) = &self.header.lab_scope {
+            Self::validate_lab(stable, scope)?;
+        }
         let old = &self.header;
         let old_base = old.base();
         let base = stable.base_index();
@@ -251,7 +258,7 @@ impl Journal {
             batch.push((key(i), None));
         }
         let header = Header {
-            version: 2,
+            version: old.version.max(2),
             term: stable.current_term,
             vote: stable.voted_for,
             length: last,
@@ -432,5 +439,110 @@ mod tests {
         drop(j);
         let (_, s) = Journal::open(dir.path(), 1, voters).unwrap();
         assert_eq!(s, leader.stable);
+    }
+}
+#[cfg(feature = "convergence-typed-one-voter-lab")]
+impl Journal {
+    pub(crate) fn preflight_lab(probe: &titan::storage::LabProbe, scope: &str) -> io::Result<Stable> {
+        Self::read_lab(
+            probe.get(META).ok_or_else(|| invalid("typed lab native Journal header is missing"))?,
+            probe.len(),
+            |k| Ok(probe.get(k).map(<[u8]>::to_vec)),
+            scope,
+        ).map(|(_, stable)| stable)
+    }
+
+    fn read_lab(
+        bytes: &[u8],
+        keys: usize,
+        mut load: impl FnMut(&[u8]) -> io::Result<Option<Vec<u8>>>,
+        scope: &str,
+    ) -> io::Result<(Header, Stable)> {
+        let header: Header = serde_json::from_slice(bytes)?;
+        if header.version != 3 || header.id != 1 || header.members != [1] ||
+            header.lab_scope.as_deref() != Some(scope) || header.snapshot.is_some() ||
+            header.length > crate::typed_lab::protocol::MAX_ENTRIES as u64 ||
+            header.committed != header.length || keys != header.length as usize + 1 ||
+            serde_json::to_vec(&header)? != bytes
+        {
+            return Err(invalid("typed lab native Journal header scope or bounds mismatch"));
+        }
+        let mut stable = Stable {
+            current_term: header.term,
+            voted_for: header.vote,
+            commit_index: header.committed,
+            log: Vec::new(),
+            snapshot: None,
+        };
+        for index in 1..=header.length {
+            let item = load(&key(index))?.ok_or_else(|| invalid("typed lab Journal entry missing"))?;
+            let entry = serde_json::from_slice(&item)?;
+            if serde_json::to_vec(&entry)? != item {
+                return Err(invalid("noncanonical typed lab Journal entry"));
+            }
+            stable.log.push(entry);
+        }
+        Self::validate_lab(&stable, scope)?;
+        Ok((header, stable))
+    }
+
+    pub(crate) fn open_lab(dir: &Path, scope: &str, init: bool) -> io::Result<(Self, Stable)> {
+        let mut store = Store::open(dir)?;
+        if init {
+            if store.stats().keys != 0 {
+                return Err(invalid("typed lab Journal initialization requires fresh physical storage"));
+            }
+            let h = Header {
+                version: 3, id: 1, members: vec![1], term: 0, vote: None,
+                committed: 0, length: 0, snapshot: None, lab_scope: Some(scope.into()),
+            };
+            store.apply(&[(META.to_vec(), Some(serde_json::to_vec(&h)?))])?;
+        }
+        let bytes = store.try_get(META)?.ok_or_else(|| invalid("typed lab native Journal header is missing"))?;
+        let (header, stable) = Self::read_lab(&bytes, store.stats().keys, |k| store.try_get(k), scope)?;
+        let terms = stable.log.iter().map(|e| e.term).collect();
+        Ok((Self { store, dir: dir.canonicalize()?, header, terms }, stable))
+    }
+
+    fn validate_lab(stable: &Stable, scope: &str) -> io::Result<()> {
+        stable.validate(&[1]).map_err(invalid)?;
+        if stable.snapshot.is_some() || stable.log.len() > crate::typed_lab::protocol::MAX_ENTRIES ||
+            stable.commit_index != stable.log.len() as u64
+        {
+            return Err(invalid("typed lab prohibits snapshots and uncommitted suffixes"));
+        }
+        let mut term: u64 = 0;
+        for entry in &stable.log {
+            if entry.term != term {
+                if term.checked_add(1) != Some(entry.term) || !entry.command.is_null() {
+                    return Err(invalid("typed lab Journal term must start with an endogenous election no-op"));
+                }
+                term = entry.term;
+            } else {
+                if entry.command.is_null() {
+                    return Err(invalid("typed lab Journal unexpected election no-op"));
+                }
+                crate::typed_lab::protocol::open_entry(&entry.command, scope)?;
+            }
+        }
+        if stable.current_term != term || stable.voted_for != (term > 0).then_some(1) {
+            return Err(invalid("typed lab Journal term or voter does not match local elections"));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(all(test, feature = "convergence-typed-one-voter-lab"))]
+mod typed_format_tests {
+    use super::*;
+
+    #[test]
+    fn current_ordinary_journal_refuses_even_empty_typed_header() {
+        let temp = tempfile::tempdir().unwrap();
+        let lab = Journal::open_lab(temp.path(), "synthetic-typed-header", true).unwrap();
+        assert_eq!(lab.1.commit_index, 0);
+        drop(lab);
+        let error = Journal::open(temp.path(), 1, &[1]).err().expect("typed header must not become an ordinary log");
+        assert!(error.to_string().contains("invalid Raft journal version"));
     }
 }

@@ -417,6 +417,7 @@ impl Engine {
     /// records, image reachability and any extant V3 net row/index overlay.
     /// No Raft index or FIFO slot consumed; never downgrade on reanchor.
     pub fn migrate_metadata(&mut self) -> io::Result<()> {
+        self.unsupported_in_lab()?;
         if self.metadata.is_some() {
             return Ok(());
         }

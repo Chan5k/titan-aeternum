@@ -39,31 +39,9 @@ impl Fence {
             .truncate(false)
             .open(path)?;
         file.try_lock().map_err(io::Error::from)?;
-        let mut fence = Self { file, sequence: 0 };
-        let len = fence.file.metadata()?.len();
-        if len == 0 {
-            return Ok(fence);
-        }
-        if len > (SECTOR * 2) as u64 {
-            return Err(invalid("invalid commit fence size"));
-        }
-        let mut bytes = vec![0; len as usize];
-        fence.file.read_exact(&mut bytes)?;
-        let mut sequence = None;
-        for (i, slot) in bytes.chunks_exact(SECTOR).enumerate() {
-            if &slot[..4] == b"TFNC"
-                && u16_at(slot, 4) == VERSION
-                && u32_at(slot, SECTOR - 4) == crc32fast::hash(&slot[..SECTOR - 4])
-            {
-                let seq = u64_at(slot, 8);
-                if (seq % 2) as usize != i {
-                    return Err(invalid("misplaced commit fence"));
-                }
-                sequence = Some(sequence.unwrap_or(0).max(seq));
-            }
-        }
-        fence.sequence = sequence.ok_or_else(|| invalid("no valid commit fence"))?;
-        Ok(fence)
+        let mut file = file;
+        let sequence = read_fence(&mut file)?.unwrap_or(0);
+        Ok(Self { file, sequence })
     }
 
     pub fn advance(&mut self, sequence: u64) -> io::Result<()> {
@@ -90,6 +68,34 @@ impl Fence {
     pub fn empty(&self) -> io::Result<bool> {
         Ok(self.file.metadata()?.len() == 0)
     }
+}
+
+// Parse the exact same physical fence for normal recovery and read-only lab
+// admission. Admission never creates or advances this file.
+fn read_fence(file: &mut File) -> io::Result<Option<u64>> {
+    let len = file.metadata()?.len();
+    if len == 0 {
+        return Ok(None);
+    }
+    if len > (SECTOR * 2) as u64 {
+        return Err(invalid("invalid commit fence size"));
+    }
+    let mut bytes = vec![0; len as usize];
+    file.read_exact(&mut bytes)?;
+    let mut sequence = None;
+    for (i, slot) in bytes.chunks_exact(SECTOR).enumerate() {
+        if &slot[..4] == b"TFNC"
+            && u16_at(slot, 4) == VERSION
+            && u32_at(slot, SECTOR - 4) == crc32fast::hash(&slot[..SECTOR - 4])
+        {
+            let seq = u64_at(slot, 8);
+            if (seq % 2) as usize != i {
+                return Err(invalid("misplaced commit fence"));
+            }
+            sequence = Some(sequence.unwrap_or(0).max(seq));
+        }
+    }
+    sequence.map(Some).ok_or_else(|| invalid("no valid commit fence"))
 }
 
 pub(super) fn payload_size(ops: &[BatchOp]) -> io::Result<usize> {
@@ -239,9 +245,11 @@ pub(super) struct Recovery {
     pub bytes: u64,
 }
 
-pub(super) fn recover(
+// Shared physical validation and in-memory replay. All filesystem repair is
+// kept in recover(), not in this read-only scanner.
+fn scan_replay(
     file: &mut File,
-    fence: &mut Fence,
+    fence_sequence: u64,
     checkpoint: u64,
     index: &mut Tree<Entry>,
     dirty: &mut HashSet<Vec<u8>>,
@@ -309,16 +317,47 @@ pub(super) fn recover(
     }
     #[cfg(test)]
     super::phase5_failpoints::at("recover.scanned");
-    if sequence < fence.sequence {
+    if sequence < fence_sequence {
         return Err(invalid(format!(
             "missing committed data: found {sequence}, expected at least {}",
-            fence.sequence
+            fence_sequence
         )));
     }
     // A published checkpoint can coexist with only a *prefix* of its old
     // WAL if the truncate was interrupted. Drop that prefix entirely so a
     // later append cannot leave a permanent sequence gap on the next boot.
     let retained = if sequence == checkpoint { 0 } else { offset };
+    Ok(Recovery {
+        sequence,
+        batches: sequence - checkpoint,
+        torn: len - offset,
+        bytes: retained,
+    })
+}
+
+#[cfg(feature = "convergence-typed-one-voter-lab")]
+pub(super) fn inspect_lab(
+    mut fence: File,
+    wal: &mut File,
+    index: &mut Tree<Entry>,
+    dirty: &mut HashSet<Vec<u8>>,
+) -> io::Result<()> {
+    let sequence = read_fence(&mut fence)?.ok_or_else(|| invalid("typed lab fence is empty"))?;
+    scan_replay(wal, sequence, 0, index, dirty)?;
+    Ok(())
+}
+
+pub(super) fn recover(
+    file: &mut File,
+    fence: &mut Fence,
+    checkpoint: u64,
+    index: &mut Tree<Entry>,
+    dirty: &mut HashSet<Vec<u8>>,
+) -> io::Result<Recovery> {
+    let len = file.metadata()?.len();
+    let report = scan_replay(file, fence.sequence, checkpoint, index, dirty)?;
+    let retained = report.bytes;
+
     if retained < len {
         #[cfg(test)]
         super::phase5_failpoints::at("recover.before_trim");
@@ -330,20 +369,15 @@ pub(super) fn recover(
     #[cfg(test)]
     super::phase5_failpoints::at("recover.log_ready");
     file.seek(SeekFrom::Start(retained))?;
-    if sequence > fence.sequence {
+    if report.sequence > fence.sequence {
         file.sync_all()?;
         #[cfg(test)]
         super::phase5_failpoints::at("recover.log_synced");
-        fence.advance(sequence)?;
+        fence.advance(report.sequence)?;
         #[cfg(test)]
         super::phase5_failpoints::at("recover.refenced");
     }
-    Ok(Recovery {
-        sequence,
-        batches: sequence - checkpoint,
-        torn: len - offset,
-        bytes: retained,
-    })
+    Ok(report)
 }
 
 // flock is tied to the open file description on Linux. An inherited

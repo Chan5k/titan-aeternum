@@ -16,6 +16,8 @@ use std::sync::{Arc, OnceLock};
 
 pub mod history;
 mod incremental;
+#[cfg(feature = "convergence-typed-one-voter-lab")]
+pub(crate) mod lab;
 mod metadata;
 mod group;
 use incremental::Overlay;
@@ -554,6 +556,8 @@ struct ApplyProfile {
 /// may concurrently hold many transactions, never references to this object.
 pub struct Engine {
     store: Store,
+    #[cfg(feature = "convergence-typed-one-voter-lab")]
+    lab_scope: Option<String>,
     state: State,
     images: Images,
     blocks: Blocks,
@@ -569,10 +573,48 @@ pub struct Engine {
     prepared_reads: Option<sql::ReadPlans>,
 }
 
+enum EngineMode {
+    Ordinary,
+    #[cfg(feature = "convergence-typed-one-voter-lab")]
+    Lab { scope: String, init: bool },
+}
+
 impl Engine {
     pub fn open(dir: impl AsRef<Path>) -> io::Result<Self> {
+        Self::open_mode(dir, EngineMode::Ordinary)
+    }
+
+    fn open_mode(dir: impl AsRef<Path>, mode: EngineMode) -> io::Result<Self> {
         let store = Store::open(dir)?;
-        let (state, overlay, metadata) = incremental::read_meta(&store)?;
+        let ordinary = matches!(&mode, EngineMode::Ordinary);
+        #[cfg(feature = "convergence-typed-one-voter-lab")]
+        let lab_scope = match &mode {
+            EngineMode::Ordinary => None,
+            EngineMode::Lab { scope, .. } => Some(scope.clone()),
+        };
+        let (state, overlay, metadata) = match mode {
+            EngineMode::Ordinary => incremental::read_meta(&store)?,
+            #[cfg(feature = "convergence-typed-one-voter-lab")]
+            EngineMode::Lab { scope, init } => {
+                let mut store = store;
+                let state = lab::boot(&mut store, &scope, init)?;
+                return Self::load(store, state, None, None, ordinary, lab_scope);
+            }
+        };
+        #[cfg(feature = "convergence-typed-one-voter-lab")]
+        return Self::load(store, state, overlay, metadata, ordinary, lab_scope);
+        #[cfg(not(feature = "convergence-typed-one-voter-lab"))]
+        return Self::load(store, state, overlay, metadata, ordinary);
+    }
+
+    fn load(
+        store: Store,
+        state: State,
+        overlay: Option<Overlay>,
+        metadata: Option<metadata::Inventory>,
+        ordinary: bool,
+        #[cfg(feature = "convergence-typed-one-voter-lab")] lab_scope: Option<String>,
+    ) -> io::Result<Self> {
         state.check()?;
         for r in &state.receipts {
             let _ = validate_receipt(r, &required(&store, &result_key(r.index))?)?;
@@ -600,6 +642,8 @@ impl Engine {
         }
         Ok(Self {
             store,
+            #[cfg(feature = "convergence-typed-one-voter-lab")]
+            lab_scope,
             state,
             images,
             blocks,
@@ -610,14 +654,30 @@ impl Engine {
             metadata,
             overlay,
             status_digest: OnceLock::new(),
-            prepared_reads: (std::env::var("TITAN_PREPARED_READS").as_deref() == Ok("1"))
+            prepared_reads: (ordinary && std::env::var("TITAN_PREPARED_READS").as_deref() == Ok("1"))
                 .then(sql::ReadPlans::default),
         })
     }
+
+    fn is_lab(&self) -> bool {
+        #[cfg(feature = "convergence-typed-one-voter-lab")]
+        { self.lab_scope.is_some() }
+        #[cfg(not(feature = "convergence-typed-one-voter-lab"))]
+        { false }
+    }
+
+    fn unsupported_in_lab(&self) -> io::Result<()> {
+        if self.is_lab() {
+            Err(bad("this physical or snapshot operation is unavailable in typed one-voter mode"))
+        } else {
+            Ok(())
+        }
+    }
+
     /// Enable the experimental physical row projection on this local voter.
     /// This changes no replicated decisions or logical snapshot bytes.
     pub fn enable_incremental(&mut self) {
-        self.incremental_enabled = true;
+        if !self.is_lab() { self.incremental_enabled = true; }
     }
 
     fn read_args(command: &Value) -> Result<(&str, &[Value]), String> {
@@ -681,6 +741,7 @@ impl Engine {
     /// Preflight pinned image lengths without encoding/copying those images.
     /// All unexpected encode, storage, and integrity errors remain errors.
     pub fn export_snapshot_with_limit(&self, max_bytes: usize) -> io::Result<Option<Vec<u8>>> {
+        self.unsupported_in_lab()?;
         self.state.check()?;
         let limit = max_bytes.min(SNAP_LIMIT);
         let versions = self.state.reachable();
@@ -754,6 +815,7 @@ impl Engine {
     /// must persist its snapshot first, then retry this step during recovery
     /// when its snapshot index exceeds the engine's durable applied index.
     pub fn install_snapshot(&mut self, index: u64, data: &[u8]) -> io::Result<()> {
+        self.unsupported_in_lab()?;
         if index < self.state.applied {
             return Err(bad("snapshot predates applied index"));
         }
@@ -853,7 +915,7 @@ impl Engine {
             if let Some(overlay) = &next_overlay {
                 overlay.write_meta(&state, &mut batch)?;
             } else {
-                self.write_meta(&state, meta.to_vec(), &mut batch);
+                self.write_meta(&state, meta.to_vec(), &mut batch)?;
             }
             None
         };
@@ -874,6 +936,7 @@ impl Engine {
         self.state.applied
     }
     pub fn enable_checkpoint_generations(&mut self) -> io::Result<()> {
+        self.unsupported_in_lab()?;
         self.store.enable_checkpoint_generations()
     }
 
@@ -914,10 +977,12 @@ impl Engine {
     }
 
     pub fn checkpoint(&mut self) -> io::Result<()> {
+        self.unsupported_in_lab()?;
         self.store.checkpoint()
     }
 
     pub fn checkpoint_if_needed(&mut self, max_wal_bytes: u64) -> io::Result<bool> {
+        self.unsupported_in_lab()?;
         self.store.checkpoint_if_needed(max_wal_bytes)
     }
 
@@ -968,7 +1033,11 @@ impl Engine {
 
     // Publish the format marker in the same atomic batch as the first guarded
     // result and its effects. Old readers see no v1 metadata and fail closed.
-    fn write_meta(&self, state: &State, data: Vec<u8>, batch: &mut Batch) {
+    fn write_meta(&self, state: &State, data: Vec<u8>, batch: &mut Batch) -> io::Result<()> {
+        #[cfg(feature = "convergence-typed-one-voter-lab")]
+        if let Some(scope) = &self.lab_scope {
+            return lab::push(scope, state, batch);
+        }
         if state.guarded_format && !self.state.guarded_format {
             batch.push((META.to_vec(), None));
         }
@@ -978,6 +1047,7 @@ impl Engine {
             META
         };
         batch.push((key.to_vec(), Some(data)));
+        Ok(())
     }
 
     fn plan_incremental(
@@ -1028,6 +1098,10 @@ impl Engine {
     /// The outer error is fatal: stop serving, reopen storage and reconcile with
     /// the committed log. The inner error is a durable logical rejection.
     pub fn apply(&mut self, index: u64, command: &Value) -> io::Result<Outcome> {
+        #[cfg(feature = "convergence-typed-one-voter-lab")]
+        if self.is_lab() && !command.is_null() {
+            crate::typed_lab::protocol::validate_engine_command(command)?;
+        }
         let guarded = command.get("guarded_request").and_then(Value::as_bool) == Some(true);
         let id = optional_id(command, "request_id");
         let window = if guarded {
@@ -1260,7 +1334,7 @@ impl Engine {
             if let Some(overlay) = &overlay {
                 overlay.write_meta(&state, &mut batch)?;
             } else {
-                self.write_meta(&state, encode(&state)?, &mut batch);
+                self.write_meta(&state, encode(&state)?, &mut batch)?;
             }
             None
         };

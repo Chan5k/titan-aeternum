@@ -569,10 +569,31 @@ pub struct Engine {
     prepared_reads: Option<sql::ReadPlans>,
 }
 
+#[cfg(feature = "convergence-fk-lab")]
+use crate::storage::{FK_LAB_MAGIC, FK_LAB_MARKER};
+
 impl Engine {
+    /// Create a new dedicated local experiment directory. Never adopts an
+    /// existing directory; a normal TITAN store is not an implicit lab.
+    #[cfg(feature = "convergence-fk-lab")]
+    pub fn create_fk_lab(dir: impl AsRef<Path>) -> io::Result<Self> {
+        let dir = dir.as_ref();
+        std::fs::create_dir(dir)?;
+        let marker = dir.join(FK_LAB_MARKER);
+        use std::io::Write;
+        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(marker)?;
+        file.write_all(FK_LAB_MAGIC)?;
+        file.sync_all()?;
+        Self::open(dir)
+    }
+
     pub fn open(dir: impl AsRef<Path>) -> io::Result<Self> {
         let store = Store::open(dir)?;
         let (state, overlay, metadata) = incremental::read_meta(&store)?;
+        #[cfg(feature = "convergence-fk-lab")]
+        if overlay.is_some() || metadata.is_some() {
+            return Err(bad("incremental stores are not supported by the TITAN offline FK lab"));
+        }
         state.check()?;
         for r in &state.receipts {
             let _ = validate_receipt(r, &required(&store, &result_key(r.index))?)?;
@@ -616,8 +637,15 @@ impl Engine {
     }
     /// Enable the experimental physical row projection on this local voter.
     /// This changes no replicated decisions or logical snapshot bytes.
+    #[cfg(not(feature = "convergence-fk-lab"))]
     pub fn enable_incremental(&mut self) {
         self.incremental_enabled = true;
+    }
+
+    /// The lab only qualifies full local images, not physical projections.
+    #[cfg(feature = "convergence-fk-lab")]
+    pub fn enable_incremental(&mut self) -> io::Result<()> {
+        Err(bad("incremental mode is disabled in offline FK lab"))
     }
 
     fn read_args(command: &Value) -> Result<(&str, &[Value]), String> {

@@ -417,6 +417,9 @@ impl Engine {
     /// records, image reachability and any extant V3 net row/index overlay.
     /// No Raft index or FIFO slot consumed; never downgrade on reanchor.
     pub fn migrate_metadata(&mut self) -> io::Result<()> {
+        if cfg!(feature = "convergence-fk-lab") {
+            return Err(bad("physical migration is disabled in offline FK lab"));
+        }
         if self.metadata.is_some() {
             return Ok(());
         }
@@ -432,6 +435,7 @@ impl Engine {
         let metadata = replace(&self.store, &self.state, self.overlay.as_ref(), &mut batch)?;
         self.store.apply(&batch)?;
         self.metadata = Some(metadata);
+        #[cfg(not(feature = "convergence-fk-lab"))]
         self.enable_incremental();
         Ok(())
     }

@@ -5,6 +5,8 @@ edition = "2021"
 license = "UNLICENSED"
 
 [features]
+# Offline-only SQL FK experiment; this binary omits all node-serving modules.
+convergence-fk-lab = []
 # Filesystem barriers for isolated integration-test binaries only.
 velocity-checkpoint-test-hooks = []
 velocity-group-test-hooks = []

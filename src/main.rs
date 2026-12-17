@@ -1,15 +1,25 @@
 //! TITAN node executable. All mutation happens in a single consensus actor.
+#[cfg(not(feature = "convergence-fk-lab"))]
 mod node;
+#[cfg(not(feature = "convergence-fk-lab"))]
 mod protocol;
+#[cfg(not(feature = "convergence-fk-lab"))]
 mod security;
 
+#[cfg(not(feature = "convergence-fk-lab"))]
 use protocol::Credentials;
+#[cfg(not(feature = "convergence-fk-lab"))]
 use std::collections::{BTreeMap, BTreeSet};
+#[cfg(not(feature = "convergence-fk-lab"))]
 use std::env;
+#[cfg(not(feature = "convergence-fk-lab"))]
 use std::io::{self, ErrorKind};
+#[cfg(not(feature = "convergence-fk-lab"))]
 use std::net::{IpAddr, SocketAddr};
+#[cfg(not(feature = "convergence-fk-lab"))]
 use std::path::PathBuf;
 
+#[cfg(not(feature = "convergence-fk-lab"))]
 const HELP: &str = "\
 titan --id 1 --peers 1=127.0.0.1:9411,2=127.0.0.1:9412 --data /path/to/node1
       [--bind 127.0.0.1:9411]
@@ -25,10 +35,12 @@ TITAN_INCREMENTAL_SQL=1 enables experimental local point SQL persistence.
 With the node stopped: titan migrate-incremental --data PATH.
 For experimental V4 metadata: titan migrate-metadata --data PATH.";
 
+#[cfg(not(feature = "convergence-fk-lab"))]
 fn invalid(reason: &str) -> io::Error {
     io::Error::new(ErrorKind::InvalidInput, reason)
 }
 
+#[cfg(not(feature = "convergence-fk-lab"))]
 fn allowed(ip: IpAddr, internal: bool) -> bool {
     ip.is_loopback()
         || (internal
@@ -38,6 +50,7 @@ fn allowed(ip: IpAddr, internal: bool) -> bool {
             })
 }
 
+#[cfg(not(feature = "convergence-fk-lab"))]
 struct Config {
     id: u64,
     peers: BTreeMap<u64, String>,
@@ -46,6 +59,7 @@ struct Config {
     internal: bool,
 }
 
+#[cfg(not(feature = "convergence-fk-lab"))]
 impl Config {
     fn parse(args: &[String], internal: bool) -> io::Result<Self> {
         let mut options = BTreeMap::new();
@@ -132,6 +146,7 @@ impl Config {
     }
 }
 
+#[cfg(not(feature = "convergence-fk-lab"))]
 #[tokio::main(worker_threads = 2)]
 async fn main() -> io::Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
@@ -148,6 +163,7 @@ async fn main() -> io::Result<()> {
             return Err(invalid("usage: titan {migrate-incremental|migrate-metadata} --data PATH"));
         }
         let data = PathBuf::from(data);
+        node::reject_fk_lab_node_dir(&data)?;
         let engine = data.join("engine");
         if !engine.is_dir() {
             return Err(invalid("existing node engine directory required"));
@@ -160,6 +176,7 @@ async fn main() -> io::Result<()> {
         &args,
         env::var("TITAN_ALLOW_PRIVATE_BIND").as_deref() == Ok("1"),
     )?;
+    node::reject_fk_lab_node_dir(&cfg.data)?;
     let credentials = Credentials::from_env(cfg.id, &cfg.peers)?;
     node::run(cfg, credentials).await
 }
@@ -187,4 +204,10 @@ mod tests {
         assert!(config("1=127.0.0.1:1,2=127.0.0.1:1", "127.0.0.1:1", false).is_err());
         assert!(config("2=127.0.0.1:1", "127.0.0.1:1", false).is_err());
     }
+}
+
+#[cfg(feature = "convergence-fk-lab")]
+fn main() -> std::process::ExitCode {
+    eprintln!("TITAN FK lab is offline-only; this binary does not serve or open a store");
+    std::process::ExitCode::from(78)
 }

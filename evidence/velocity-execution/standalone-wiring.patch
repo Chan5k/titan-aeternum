@@ -1,0 +1,80 @@
+diff --git a/src/sql.rs b/src/sql.rs
+index f816cb5ffdd30c295d8afbaba71caba0793d6c70..deb43efc5fdaf144e4fadaa6b42cddc3559973ac 100644
+--- a/src/sql.rs
++++ b/src/sql.rs
+@@ -16,6 +16,7 @@ mod sort;
+ use eval::*;
+ use parse::*;
+ use query::*;
++pub(crate) use query::ReadPlans;
+ 
+ type R<T> = Result<T, String>;
+ type Row = Vec<V>;
+diff --git a/src/sql/query.rs b/src/sql/query.rs
+index 5b37c42c09fa9753f1a61c14773714e54f3f2641..9f531db74584c105338fefe1fbfe6e821b1421c1 100644
+--- a/src/sql/query.rs
++++ b/src/sql/query.rs
+@@ -2,6 +2,8 @@
+ //! counts and times are absent rather than guessed for EXPLAIN.
+ use super::*;
+ use std::ops::Bound::{self, Excluded, Included, Unbounded};
++mod prepared;
++pub(crate) use prepared::ReadPlans;
+ 
+ // Each physical primary index has a single type; range bounds here have
+ // already passed the same-type guard in choose, so encoded order is exact.
+@@ -224,6 +226,10 @@ pub(super) fn read(db: &Database, q: Query, params: &[V], mode: Mode) -> R<V> {
+         }
+         result => result?,
+     };
++    result_json(r, mode)
++}
++
++fn result_json(r: Relation, mode: Mode) -> R<V> {
+     let mut plan = Vec::new();
+     r.plan.emit(None, &mut plan);
+     let columns: Vec<V> = r.fields.into_iter().map(|c| V::String(c.1)).collect();
+diff --git a/src/tx.rs b/src/tx.rs
+index 6e4fa318cd4e8914be3f5edfc0b8a83fa38e0543..877191c0745983762ca6652d9f24bf8fa58698ce 100644
+--- a/src/tx.rs
++++ b/src/tx.rs
+@@ -560,6 +560,8 @@ pub struct Engine {
+     overlay: Option<Overlay>,
+     incremental_enabled: bool,
+     status_digest: OnceLock<[u8; 32]>,
++    // Volatile, serial-quorum reads only. Never serialized or shared with apply.
++    prepared_reads: Option<sql::ReadPlans>,
+ }
+ 
+ impl Engine {
+@@ -602,6 +604,8 @@ impl Engine {
+             incremental_enabled: overlay.is_some(),
+             overlay,
+             status_digest: OnceLock::new(),
++            prepared_reads: (std::env::var("TITAN_PREPARED_READS").as_deref() == Ok("1"))
++                .then(sql::ReadPlans::default),
+         })
+     }
+     /// Enable the experimental physical row projection on this local voter.
+@@ -636,8 +640,11 @@ impl Engine {
+             Some(Value::Array(v)) => v.as_slice(),
+             _ => return Err("params must be an array".into()),
+         };
+-        let mut db = self.images[&self.state.head].as_ref().clone();
+-        sql::run(&mut db, text, params)
++        let db = self.images[&self.state.head].as_ref();
++        if let Some(cache) = &self.prepared_reads {
++            return cache.read(db, text, params);
++        }
++        sql::run(&mut db.clone(), text, params)
+     }
+ 
+     /// Canonical logical image, independent of physical page placement,
+@@ -918,6 +925,7 @@ impl Engine {
+         json!({
+             "data_sha256":hash,"data_hash_error":hash_error,
+             "incremental_sql":self.incremental_enabled,
++            "prepared_reads":self.prepared_reads.as_ref().map(sql::ReadPlans::stats),
+             "incremental_overlay":self.overlay.as_ref().map(|o| json!({"anchor":o.anchor,"rows":o.rows,"indexes":o.indexes,"payload_bytes":o.payload_bytes})),
+             "applied_index":s.applied,"version":s.version,"versions":self.images.len(),
+             "committed":s.committed,"aborted":s.aborted,"expired":s.expired,"conflicts":s.conflicts,

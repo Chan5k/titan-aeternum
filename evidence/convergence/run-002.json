@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "started": "2026-12-17T13:55:40.776974+00:00",
+  "cases": [
+    {
+      "case": "empty_schema",
+      "pg": [],
+      "titan": [],
+      "expected": [],
+      "outcome": "pass"
+    },
+    {
+      "case": "bigint_over_js_safe",
+      "pg": 1,
+      "titan": 1,
+      "expected": 1,
+      "outcome": "pass"
+    },
+    {
+      "case": "nullable_text",
+      "pg": 1,
+      "titan": 1,
+      "expected": 1,
+      "outcome": "pass"
+    },
+    {
+      "case": "initial_typed_rows",
+      "pg": [
+        [
+          7,
+          null
+        ],
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "titan": [
+        [
+          7,
+          null
+        ],
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "expected": [
+        [
+          7,
+          null
+        ],
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "outcome": "pass"
+    },
+    {
+      "case": "duplicate_constraint_class",
+      "pg": "23505",
+      "titan": "23505",
+      "expected": "23505",
+      "outcome": "pass"
+    },
+    {
+      "case": "duplicate_does_not_change_table",
+      "pg": [
+        [
+          7,
+          null
+        ],
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "titan": [
+        [
+          7,
+          null
+        ],
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "expected": [
+        [
+          7,
+          null
+        ],
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "outcome": "pass"
+    },
+    {
+      "case": "update_existing",
+      "pg": 1,
+      "titan": 1,
+      "expected": 1,
+      "outcome": "pass"
+    },
+    {
+      "case": "update_missing",
+      "pg": 0,
+      "titan": 0,
+      "expected": 0,
+      "outcome": "pass"
+    },
+    {
+      "case": "delete_missing",
+      "pg": 0,
+      "titan": 0,
+      "expected": 0,
+      "outcome": "pass"
+    },
+    {
+      "case": "explicit_native_tx_rollback_not_pg_poolclient",
+      "pg": [
+        "temporary",
+        "mutable"
+      ],
+      "titan": [
+        "temporary",
+        "mutable"
+      ],
+      "expected": [
+        "temporary",
+        "mutable"
+      ],
+      "outcome": "pass"
+    },
+    {
+      "case": "delete_existing",
+      "pg": 1,
+      "titan": 1,
+      "expected": 1,
+      "outcome": "pass"
+    },
+    {
+      "case": "before_close",
+      "pg": [
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "titan": [
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "expected": [
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "outcome": "pass"
+    },
+    {
+      "case": "after_cold_reopens",
+      "pg": [
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "titan": [
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "expected": [
+        [
+          9007199254740993,
+          "O'Brien"
+        ]
+      ],
+      "outcome": "pass"
+    }
+  ],
+  "passed": true,
+  "titan_sha256": "9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d",
+  "pg_image": "sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b",
+  "source_reference": "5b4bf4a1ef61514a93887a06670e369e253b8d22",
+  "route": "TITAN native JSON vs PostgreSQL psql",
+  "topology": "single voter, two independent disposable data directories, no production data",
+  "pg_server_version_num": "160015",
+  "duplicate_raw_native": {
+    "code": "SQL_ERROR",
+    "error": "duplicate primary key"
+  },
+  "not_qualified": [
+    "PostgreSQL wire protocol and pg.PoolClient/session-pinned BEGIN/ROLLBACK",
+    "Bastion routes and migration/rollback cutover",
+    "multivoter durability or crash-safety",
+    "CITEXT, NUMERIC, foreign keys/cascades",
+    "application timestamps, bytea, JSONB, ORM or concurrency"
+  ],
+  "capability_probes_not_counted_as_parity": [
+    {
+      "capability": "citext_casefold_uniqueness",
+      "postgres16": {
+        "duplicate_sqlstate": "23505"
+      },
+      "titan": {
+        "failed_statement": "CREATE TABLE ci_gate (id BIGINT PRIMARY KEY, label CITEXT UNIQUE)",
+        "response": {
+          "code": "SQL_ERROR",
+          "error": "unsupported type citext"
+        }
+      },
+      "gate": "blocked_not_equivalent"
+    },
+    {
+      "capability": "numeric20_2_exact_arithmetic",
+      "postgres16": "9007199254740993.13",
+      "titan": {
+        "failed_statement": "CREATE TABLE money_gate (id BIGINT PRIMARY KEY, amount NUMERIC(20,2))",
+        "response": {
+          "code": "SQL_ERROR",
+          "error": "type parameters unsupported; use TEXT or integer minor units"
+        }
+      },
+      "gate": "blocked_not_equivalent"
+    },
+    {
+      "capability": "foreign_key_and_cascade",
+      "postgres16": {
+        "orphan_sqlstate": "23503",
+        "after_delete": []
+      },
+      "titan": {
+        "failed_statement": "CREATE TABLE children_gate (id BIGINT PRIMARY KEY, pid BIGINT REFERENCES parents_gate(id) ON DELETE CASCADE)",
+        "response": {
+          "code": "SQL_ERROR",
+          "error": "expected ) at token 17"
+        }
+      },
+      "gate": "blocked_not_equivalent"
+    }
+  ],
+  "scope_result": "verified_native_subset_only",
+  "fixtures_cleaned": true,
+  "finished": "2026-12-17T13:55:51.368554+00:00",
+  "runner_sha256": "ce605ec23e6c047f127126486c307df645b6de43e9dbfa3ec45e5e5ee0f74295"
+}

@@ -416,6 +416,9 @@ impl Engine {
     /// lock excludes a running server. Back up the stopped data directory
     /// before upgrading; an active overlay is not readable by V1/V2 binaries.
     pub fn migrate_incremental(&mut self) -> io::Result<()> {
+        if cfg!(feature = "convergence-fk-lab") {
+            return Err(bad("physical migration is disabled in offline FK lab"));
+        }
         if self.metadata.is_some() {
             // V4 already implies incremental SQL, including across pins.
             return Ok(());
@@ -437,6 +440,7 @@ impl Engine {
             self.store.apply(&batch)?;
             self.overlay = Some(overlay);
         }
+        #[cfg(not(feature = "convergence-fk-lab"))]
         self.enable_incremental();
         Ok(())
     }

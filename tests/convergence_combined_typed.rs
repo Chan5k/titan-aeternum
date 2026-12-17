@@ -115,7 +115,7 @@ fn mixed_statement_constraints_are_atomic_at_exact_bounds() {
 
 #[cfg(feature="convergence-typed-sql-lab")]
 fn engine_fixture(path: &std::path::Path) -> Engine {
-    let mut e=Engine::open(path).unwrap();
+    let mut e=Engine::create_typed_lab(path).unwrap();
     e.apply(1,&cmd(SCHEMA,vec![])).unwrap().unwrap();
     e.migrate_incremental().unwrap();
     e.apply(2,&cmd("INSERT INTO wallet VALUES ($1,$2,DECIMAL($3),DECIMAL('1'),'before'),($4,NULL,DECIMAL('0'),DECIMAL('0'),'gone')",
@@ -151,7 +151,7 @@ fn mixed_wal_cold_reopen_checkpoint_and_snapshot() {
     e.checkpoint().unwrap(); drop(e);
     let e=Engine::open(&p).unwrap(); assert_eq!(e.export_snapshot().unwrap(),snap);
     assert_eq!(mixed_rows(&e),expected);
-    let p2=d.path().join("two"); let mut dest=Engine::open(&p2).unwrap();
+    let p2=d.path().join("two"); let mut dest=Engine::create_typed_lab(&p2).unwrap();
     dest.install_snapshot(4,&snap).unwrap(); drop(dest);
     let dest=Engine::open(&p2).unwrap(); assert_eq!(dest.export_snapshot().unwrap(),snap);
     assert_eq!(mixed_rows(&dest),expected);
@@ -204,7 +204,7 @@ fn cross_build_rejects_mixed_store_and_snapshot() {
     {
         assert!(store.is_dir() && path.is_file());
         let err=Engine::open(store).err().expect("ordinary open must refuse lab data").to_string();
-        assert!(err.contains("unknown variant") && err.contains("Uuid"),"{err}");
+        assert!(err.contains("marked offline typed SQL lab"),"{err}");
         let mut dest=Engine::open(p.join("ordinary")).unwrap();
         dest.apply(1,&cmd("CREATE TABLE old (id BIGINT PRIMARY KEY)",vec![])).unwrap().unwrap();
         let before=dest.export_snapshot().unwrap();

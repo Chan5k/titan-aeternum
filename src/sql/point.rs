@@ -30,7 +30,7 @@ impl Database {
                 other.cols.iter().any(|c| {
                     c.reference
                         .as_ref()
-                        .is_some_and(|(parent, _)| parent == name)
+                        .is_some_and(|reference| reference.target().0 == name)
                 })
             })
         {

@@ -587,8 +587,7 @@ pub(crate) fn typed_serving_statement(text: &str, params: &[V], write: bool) -> 
     }
     validate_params(params)?;
     match parse::parse(text)? {
-        Stmt::Read(q, Mode::Run) if !write && q.from.len() == 1
-            && matches!(q.from[0].source, Source::Table(_)) && q.ctes.is_empty() => Ok(()),
+        Stmt::Read(q, Mode::Run) if !write && typed_serving_select(&q) => Ok(()),
         Stmt::Create(name, cols, false) if write && name.len() <= 64 && cols.len() <= 8
             && cols.iter().any(|c| matches!(c.kind, Kind::Uuid | Kind::Numeric38x12))
             && cols.iter().all(|c| c.name.len() <= 64 && c.kind != Kind::Real
@@ -596,5 +595,23 @@ pub(crate) fn typed_serving_statement(text: &str, params: &[V], write: bool) -> 
         Stmt::Insert(_, _, rows) if write && rows.len() <= 8 => Ok(()),
         Stmt::Update(..) | Stmt::Delete(..) if write => Ok(()),
         _ => Err("statement is outside the typed one-voter serving lab subset".into()),
+    }
+}
+
+#[cfg(feature = "convergence-typed-one-voter-lab")]
+fn typed_serving_select(q: &parse::Query) -> bool {
+    q.from.len() == 1 && matches!(q.from[0].source, Source::Table(_)) && q.ctes.is_empty()
+}
+
+#[cfg(feature = "convergence-typed-one-voter-lab")]
+pub(crate) fn typed_serving_read(db: &Database, text: &str, params: &[V]) -> R<V> {
+    if text.is_empty() || text.len() > 4096 || params.len() > 64 {
+        return Err("typed serving lab statement bounds exceeded".into());
+    }
+    validate_params(params)?;
+    match parse::parse(text)? {
+        Stmt::Read(q, Mode::Run) if typed_serving_select(&q) =>
+            query::read_without_spill(db, *q, params),
+        _ => Err("statement is outside the typed one-voter serving lab read subset".into()),
     }
 }

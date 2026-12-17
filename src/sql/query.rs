@@ -212,19 +212,28 @@ struct Reader<'a> {
     spill: bool,
 }
 
-pub(super) fn read(db: &Database, mut q: Query, params: &[V], mode: Mode) -> R<V> {
+pub(super) fn read(db: &Database, q: Query, params: &[V], mode: Mode) -> R<V> {
+    read_with_spill(db, q, params, mode, true)
+}
+
+#[cfg(feature = "convergence-typed-one-voter-lab")]
+pub(super) fn read_without_spill(db: &Database, q: Query, params: &[V]) -> R<V> {
+    read_with_spill(db, q, params, Mode::Run, false)
+}
+
+fn read_with_spill(db: &Database, mut q: Query, params: &[V], mode: Mode, spill: bool) -> R<V> {
     let exact = cfg!(feature = "convergence-typed-sql-lab") && typed::read_guard(&mut q, db, params)?;
     let reader = Reader {
         db,
         params,
         active: mode != Mode::Explain,
-        spill: true,
+        spill,
     };
     // Local temporary I/O must not change transaction success on a replica.
     // Retry an immutable snapshot in memory after a failed spill; return no
     // unverified bytes from the failed sort and mark the retry in the plan.
     let r = match reader.execute(q.clone(), &Ctes::new()) {
-        Err(err) if err.starts_with("sort run I/O:") => {
+        Err(err) if spill && err.starts_with("sort run I/O:") => {
             let mut r = Reader {
                 spill: false,
                 ..reader

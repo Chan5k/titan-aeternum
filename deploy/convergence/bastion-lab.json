@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "name": "bastion-lab",
+  "profile": "replicated-three",
+  "base_port": 27140
+}

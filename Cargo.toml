@@ -1,5 +1,6 @@
 [package]
 name = "titan"
+default-run = "titan"
 version = "0.1.0"
 edition = "2021"
 license = "UNLICENSED"
@@ -7,6 +8,7 @@ license = "UNLICENSED"
 [features]
 # In-process SQL/Engine experiment only; the native server binary is disabled.
 convergence-typed-sql-lab = []
+convergence-typed-one-voter-lab = ["convergence-typed-sql-lab", "dep:rustix"]
 # Filesystem barriers for isolated integration-test binaries only.
 velocity-checkpoint-test-hooks = []
 velocity-group-test-hooks = []
@@ -20,6 +22,14 @@ subtle = "2"
 sha2 = "0.10"
 tokio-rustls = { version = "=0.26.4", default-features = false, features = ["ring", "tls12"] }
 rand = "0.8"
+
+[[bin]]
+name = "titan-typed-lab"
+path = "src/bin/titan-typed-lab.rs"
+required-features = ["convergence-typed-one-voter-lab"]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "=1.1.6", optional = true, features = ["fs", "process", "net"] }
 
 [dev-dependencies]
 tempfile = "3"

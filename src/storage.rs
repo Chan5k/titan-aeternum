@@ -473,3 +473,46 @@ impl Store {
             .map_or_else(|| Ok(Vec::new()), |s| s.layout(limit))
     }
 }
+
+// In V1 the private typed lab uses only legacy physical WAL (no checkpoint
+// or generation files). Admission passes pre-opened, read-only inode handles.
+#[cfg(feature = "convergence-typed-one-voter-lab")]
+pub(crate) struct LabProbe {
+    index: Tree<Entry>,
+}
+
+#[cfg(feature = "convergence-typed-one-voter-lab")]
+impl LabProbe {
+    pub(crate) fn inspect(fence: File, mut log: File) -> io::Result<Self> {
+        if log.metadata()?.len() > 64 * 1024 * 1024 {
+            return Err(invalid("typed lab WAL exceeds read-only admission bound"));
+        }
+        let mut index = Tree::new();
+        let mut dirty = HashSet::new();
+        wal::inspect_lab(fence, &mut log, &mut index, &mut dirty)?;
+        Ok(Self { index })
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.index.len
+    }
+
+    pub(crate) fn get(&self, key: &[u8]) -> Option<&[u8]> {
+        match self.index.get(key)? {
+            Entry::Dirty(bytes) => Some(bytes),
+            Entry::Clean(_) => None,
+        }
+    }
+
+    pub(crate) fn prefix(&self, prefix: &[u8]) -> io::Result<Vec<Record>> {
+        let mut records = Vec::new();
+        self.index.visit(prefix, Store::prefix_end(prefix).as_deref(), |k, v| {
+            match v {
+                Entry::Dirty(bytes) => records.push((k.to_vec(), bytes.clone())),
+                Entry::Clean(_) => return Err(invalid("read-only lab probe found a page record")),
+            }
+            Ok(())
+        })?;
+        Ok(records)
+    }
+}

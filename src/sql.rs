@@ -577,3 +577,24 @@ pub fn run(db: &mut Database, sql: &str, params: &[V]) -> R<V> {
     };
     write_result(label, &name, affected, start)
 }
+
+// Narrow front door for the serving lab. The ordinary and offline SQL APIs
+// are deliberately unchanged. Value semantics remain in the native binder.
+#[cfg(feature = "convergence-typed-one-voter-lab")]
+pub(crate) fn typed_serving_statement(text: &str, params: &[V], write: bool) -> R<()> {
+    if text.is_empty() || text.len() > 4096 || params.len() > 64 {
+        return Err("typed serving lab statement bounds exceeded".into());
+    }
+    validate_params(params)?;
+    match parse::parse(text)? {
+        Stmt::Read(q, Mode::Run) if !write && q.from.len() == 1
+            && matches!(q.from[0].source, Source::Table(_)) && q.ctes.is_empty() => Ok(()),
+        Stmt::Create(name, cols, false) if write && name.len() <= 64 && cols.len() <= 8
+            && cols.iter().any(|c| matches!(c.kind, Kind::Uuid | Kind::Numeric38x12))
+            && cols.iter().all(|c| c.name.len() <= 64 && c.kind != Kind::Real
+                && c.reference.is_none()) => Ok(()),
+        Stmt::Insert(_, _, rows) if write && rows.len() <= 8 => Ok(()),
+        Stmt::Update(..) | Stmt::Delete(..) if write => Ok(()),
+        _ => Err("statement is outside the typed one-voter serving lab subset".into()),
+    }
+}

@@ -416,6 +416,7 @@ impl Engine {
     /// lock excludes a running server. Back up the stopped data directory
     /// before upgrading; an active overlay is not readable by V1/V2 binaries.
     pub fn migrate_incremental(&mut self) -> io::Result<()> {
+        self.unsupported_in_lab()?;
         if self.metadata.is_some() {
             // V4 already implies incremental SQL, including across pins.
             return Ok(());

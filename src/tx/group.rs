@@ -15,6 +15,7 @@ impl Engine {
         commands: &[&Value],
         frame_bytes: usize,
     ) -> io::Result<(Self, Vec<Outcome>)> {
+        self.unsupported_in_lab()?;
         if !(2..=128).contains(&commands.len())
             || self.applied_index().checked_add(1) != Some(first)
             || first.checked_add(commands.len() as u64 - 1).is_none()

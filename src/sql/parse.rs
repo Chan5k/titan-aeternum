@@ -305,6 +305,8 @@ impl Parser {
             }
             "text" | "string" | "varchar" | "char" => Kind::Text,
             "boolean" | "bool" => Kind::Boolean,
+            #[cfg(feature = "convergence-uuid-lab")]
+            "uuid" => Kind::Uuid,
             other => return Err(format!("unsupported type {other}")),
         };
         if self.take("(") {

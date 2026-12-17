@@ -24,7 +24,7 @@ impl Database {
     fn point_table(&self, name: &str) -> Option<(&Table, usize)> {
         let table = self.tables.get(name)?.as_ref();
         let pk = table.pk()?;
-        if table.cols[pk].kind != Kind::Integer
+        if uuid::present(table) || table.cols[pk].kind != Kind::Integer
             || table.cols.iter().any(|c| c.reference.is_some())
             || self.tables.values().any(|other| {
                 other.cols.iter().any(|c| {

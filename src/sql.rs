@@ -14,6 +14,7 @@ pub(crate) use point::PointWrite;
 mod query;
 pub use query::IndexedView;
 mod sort;
+mod uuid;
 use eval::*;
 use parse::*;
 use query::*;
@@ -55,6 +56,8 @@ enum Kind {
     Real,
     Text,
     Boolean,
+    #[cfg_attr(not(feature = "convergence-uuid-lab"), serde(skip))]
+    Uuid,
 }
 
 impl Column {
@@ -71,6 +74,7 @@ impl Column {
             Kind::Real if v.is_number() => real(number(&v)?),
             Kind::Text if v.is_string() => Ok(v),
             Kind::Boolean if v.is_boolean() => Ok(v),
+            Kind::Uuid => uuid::clean(v),
             _ => Err(format!("expected {:?} for {}", self.kind, self.name)),
         }
     }
@@ -415,7 +419,10 @@ struct Dml {
 // Both publication modes use the same binding, predicate evaluation,
 // assignment semantics and complete constraint validation. A point plan
 // declines unsupported statements before enumerating a range or table.
-fn prepare_dml(db: &Database, stmt: Stmt, params: &[V], point_only: bool) -> R<Option<Dml>> {
+fn prepare_dml(db: &Database, mut stmt: Stmt, params: &[V], point_only: bool) -> R<Option<Dml>> {
+    if cfg!(feature = "convergence-uuid-lab") {
+        uuid::dml_guard(&mut stmt, db, params)?;
+    }
     let (label, name, affected, remove, add) = match stmt {
         Stmt::Insert(name, fields, rows) => {
             let t = db.table(&name)?;

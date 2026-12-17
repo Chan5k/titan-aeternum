@@ -298,6 +298,18 @@ impl Parser {
         let name = self.id()?;
         let kind = match self.id()?.as_str() {
             "int" | "integer" | "bigint" | "smallint" | "int64" => Kind::Integer,
+            #[cfg(feature = "convergence-decimal-lab")]
+            "numeric" if self.take("(") => {
+                for (i, n) in [38, 12].into_iter().enumerate() {
+                    if i != 0 { self.need(",")?; }
+                    if !matches!(self.peek(), Some(Token::Value(v)) if v.as_i64() == Some(n)) {
+                        return Err("only NUMERIC(38,12) is supported by the exact decimal lab".into());
+                    }
+                    self.i += 1;
+                }
+                self.need(")")?;
+                Kind::Numeric38x12
+            }
             "real" | "float" | "numeric" | "decimal" => Kind::Real,
             "double" => {
                 self.take("precision");
@@ -334,6 +346,7 @@ impl Parser {
             } else if self.take("references") {
                 col.reference = Some(self.reference()?)
             } else if self.take("default") {
+                if kind == Kind::Numeric38x12 { return Err("explicit defaults unsupported on exact decimal lab columns".into()); }
                 let neg = self.take("-");
                 if neg && matches!(self.peek(), Some(Token::MinMagnitude)) {
                     self.i += 1;
@@ -701,6 +714,12 @@ impl Parser {
             _ => {
                 let name = self.id()?;
                 if self.take("(") {
+                    #[cfg(feature = "convergence-decimal-lab")]
+                    if name == "decimal" {
+                        let arg = self.pratt(0)?;
+                        self.need(")")?;
+                        return Ok(Op(decimal::CONSTRUCTOR.into(), vec![arg]));
+                    }
                     if !matches!(name.as_str(), "sum" | "count" | "min" | "max" | "avg") {
                         return Err(format!("unknown function {name}"));
                     }

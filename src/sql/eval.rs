@@ -32,6 +32,9 @@ pub(super) fn arith(op: &str, a: &V, b: &V) -> R<V> {
         };
         return n.map(V::from).ok_or("integer overflow".into());
     }
+    if cfg!(feature = "convergence-decimal-lab") && (a.is_object() || b.is_object()) {
+        return decimal::arithmetic(op, a, b);
+    }
     let (x, y) = (number(a)?, number(b)?);
     if y == 0.0 && matches!(op, "/" | "%") {
         return Err("division by zero".into());
@@ -66,6 +69,11 @@ pub(super) fn cmp(a: &V, b: &V) -> R<Ordering> {
         (_, V::Null) => Ok(Less),
         (V::Bool(x), V::Bool(y)) => Ok(x.cmp(y)),
         (V::String(x), V::String(y)) => Ok(x.cmp(y)),
+        #[cfg(feature = "convergence-decimal-lab")]
+        (V::Object(_), V::Object(_)) => match (decimal::get(a), decimal::get(b)) {
+            (Some(x), Some(y)) => Ok(x.cmp(&y)),
+            _ => Err("incompatible comparison".into()),
+        },
         (V::Number(_), V::Number(_)) => match (a.as_i64(), b.as_i64()) {
             (Some(i), Some(j)) => Ok(i.cmp(&j)),
             (Some(i), None) => Ok(int_float(i, number(b)?)),
@@ -233,6 +241,7 @@ pub(super) fn eval(e: &Expr, row: &[V], group: Option<&[Row]>) -> R<V> {
         Op(op, args) => {
             let a = eval(&args[0], row, group)?;
             match op.as_str() {
+                decimal::CONSTRUCTOR => return Err("unbound exact decimal constructor".into()),
                 "isnull" => return Ok(a.is_null().into()),
                 "notnull" => return Ok((!a.is_null()).into()),
                 "not" => return Ok(boolean(&a)?.map(|x| V::Bool(!x)).unwrap_or(V::Null)),

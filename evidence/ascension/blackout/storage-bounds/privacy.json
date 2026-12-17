@@ -1,0 +1,20 @@
+{
+  "phase5_failpoints.json": {
+    "bytes": 9907,
+    "lines": 421,
+    "screen_exemption": "exact kernel release value in host",
+    "sha256": "ef52ce06fb1460a04d0f702ddea90f61b60325d5c93535e8f24c39210b023ef9"
+  },
+  "phase5_failpoints.txt": {
+    "bytes": 161737,
+    "lines": 99,
+    "screen_exemption": "exact kernel release value in P5HOST",
+    "sha256": "abfdaa40c7bb9f3c826fdf74fef645a852dad25c48ffb662ed11a0c254fe84df"
+  },
+  "serving_staging_budget.py": {
+    "bytes": 5445,
+    "lines": 101,
+    "screen_exemption": "exact two environment variable names referencing ephemeral fixture attributes; no values",
+    "sha256": "10af55fafd33d6568ef32718ceb21730c4d875b82a05e61f2611350f42a69221"
+  }
+}

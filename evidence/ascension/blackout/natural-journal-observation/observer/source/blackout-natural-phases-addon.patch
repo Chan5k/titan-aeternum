@@ -1,0 +1,656 @@
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -10,12 +10,14 @@
+ velocity-group-test-hooks = []
+ # Payload-free timing diagnostics for a separate, isolated native test binary.
+ blackout-flight-recorder = []
++blackout-natural-phases = ["blackout-flight-recorder", "dep:libc"]
+ 
+ [dependencies]
+ tokio = { version = "1", features = ["full"] }
+ serde = { version = "1", features = ["derive", "rc"] }
+ serde_json = { version = "1", features = ["float_roundtrip"] }
+ crc32fast = "1"
++libc = { version = "0.2", optional = true }
+ subtle = "2"
+ sha2 = "0.10"
+ tokio-rustls = { version = "=0.26.4", default-features = false, features = ["ring", "tls12"] }
+diff --git a/Cargo.lock b/Cargo.lock
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -678,6 +678,7 @@
+ version = "0.1.0"
+ dependencies = [
+  "crc32fast",
++ "libc",
+  "proptest",
+  "rand 0.8.8",
+  "serde",
+diff --git a/src/storage.rs b/src/storage.rs
+--- a/src/storage.rs
++++ b/src/storage.rs
+@@ -7,6 +7,9 @@
+ mod pages;
+ #[cfg(test)]
+ mod phase5_failpoints;
++#[cfg(feature = "blackout-natural-phases")]
++#[doc(hidden)]
++pub mod natural_phase;
+ mod wal;
+ mod group;
+ 
+@@ -319,7 +322,11 @@
+             return Ok(());
+         }
+         let start = std::time::Instant::now();
++        #[cfg(feature = "blackout-natural-phases")]
++        let encode = natural_phase::begin(natural_phase::Phase::WalEncode);
+         let data = wal::serialize(ops)?;
++        #[cfg(feature = "blackout-natural-phases")]
++        drop(encode);
+         let seq = self
+             .recovery
+             .sequence
+@@ -331,6 +338,8 @@
+         let appended = std::time::Instant::now();
+         self.fence.advance(seq)?;
+         let fenced = std::time::Instant::now();
++        #[cfg(feature = "blackout-natural-phases")]
++        let publish = natural_phase::begin(natural_phase::Phase::IndexPublish);
+         #[cfg(test)]
+         phase5_failpoints::at("index.before_publish");
+         self.recovery.sequence = seq;
+@@ -342,6 +351,8 @@
+         }
+         #[cfg(test)]
+         phase5_failpoints::at("index.published");
++        #[cfg(feature = "blackout-natural-phases")]
++        drop(publish);
+         // A disposable native harness may stop at this *physical* generation
+         // WAL sequence, including on the ordinary startup replay path.
+         #[cfg(all(feature = "velocity-checkpoint-test-hooks", feature = "velocity-group-test-hooks"))]
+diff --git a/src/storage/wal.rs b/src/storage/wal.rs
+--- a/src/storage/wal.rs
++++ b/src/storage/wal.rs
+@@ -67,6 +67,8 @@
+     }
+ 
+     pub fn advance(&mut self, sequence: u64) -> io::Result<()> {
++        #[cfg(feature = "blackout-natural-phases")]
++        let prep = super::natural_phase::begin(super::natural_phase::Phase::FencePrepareSeek);
+         let mut buf = [0; SECTOR];
+         buf[..4].copy_from_slice(b"TFNC");
+         buf[4..6].copy_from_slice(&VERSION.to_le_bytes());
+@@ -75,12 +77,22 @@
+         buf[SECTOR - 4..].copy_from_slice(&hash.to_le_bytes());
+         self.file
+             .seek(SeekFrom::Start((sequence % 2) * SECTOR as u64))?;
++        #[cfg(feature = "blackout-natural-phases")]
++        drop(prep);
+         #[cfg(test)]
+         super::phase5_failpoints::at("fence.before_write");
++        #[cfg(feature = "blackout-natural-phases")]
++        let write = super::natural_phase::begin(super::natural_phase::Phase::FenceWrite);
+         self.file.write_all(&buf)?;
++        #[cfg(feature = "blackout-natural-phases")]
++        drop(write);
+         #[cfg(test)]
+         super::phase5_failpoints::at("fence.written");
++        #[cfg(feature = "blackout-natural-phases")]
++        let sync = super::natural_phase::begin(super::natural_phase::Phase::FenceSync);
+         self.file.sync_all()?;
++        #[cfg(feature = "blackout-natural-phases")]
++        drop(sync);
+         #[cfg(test)]
+         super::phase5_failpoints::at("fence.synced");
+         self.sequence = sequence;
+@@ -147,11 +159,17 @@
+ }
+ 
+ pub(super) fn append(file: &mut File, sequence: u64, data: &[u8]) -> io::Result<u64> {
++    #[cfg(feature = "blackout-natural-phases")]
++    let frame = super::natural_phase::begin(super::natural_phase::Phase::WalFrame);
+     let crc = crc32fast::hash(data);
+     let header = frame_header(sequence, data.len() as u64, crc);
+     let footer = frame_footer(sequence, crc);
++    #[cfg(feature = "blackout-natural-phases")]
++    drop(frame);
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.before_append");
++    #[cfg(feature = "blackout-natural-phases")]
++    let write = super::natural_phase::begin(super::natural_phase::Phase::WalWrite);
+     file.write_all(&header)?;
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.header");
+@@ -159,9 +177,15 @@
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.payload");
+     file.write_all(&footer)?;
++    #[cfg(feature = "blackout-natural-phases")]
++    drop(write);
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.appended");
++    #[cfg(feature = "blackout-natural-phases")]
++    let sync = super::natural_phase::begin(super::natural_phase::Phase::WalSync);
+     file.sync_all()?;
++    #[cfg(feature = "blackout-natural-phases")]
++    drop(sync);
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.synced");
+     Ok((HEADER + data.len() + FOOTER) as u64)
+diff --git a/src/node.rs b/src/node.rs
+--- a/src/node.rs
++++ b/src/node.rs
+@@ -141,6 +141,8 @@
+ struct Node {
+     raft: Raft,
+     journal: Journal,
++    #[cfg(feature = "blackout-natural-phases")]
++    natural: Option<Box<titan::storage::natural_phase::Recorder>>,
+     // Drop order matters: Engine cancels outstanding captures, worker joins,
+     // then (last field) the directory ownership lock is released.
+     engine: group::EngineSlot,
+@@ -175,8 +177,31 @@
+     Ok(lock)
+ }
+ 
++#[cfg(feature = "blackout-natural-phases")]
++fn natural_probe_armed(raw: Option<&str>, bind_loopback: bool, peer_count: usize,
++                       peer_loopback: bool, linux: bool) -> io::Result<bool> {
++    match raw {
++        None | Some("0") => Ok(false),
++        Some("1") if bind_loopback && peer_count==5 && peer_loopback && linux => Ok(true),
++        _ => Err(crate::invalid("natural phase recording requires explicit Linux five-voter loopback fixture")),
++    }
++}
++
+ impl Node {
+     fn open(cfg: &Config, network: Arc<Network>) -> io::Result<Self> {
++        #[cfg(feature = "blackout-natural-phases")]
++        let natural = {
++            let raw = match std::env::var("TITAN_LAB_NATURAL_PHASES") {
++                Ok(v) => Some(v),
++                Err(std::env::VarError::NotPresent) => None,
++                Err(_) => return Err(crate::invalid("invalid natural phase flag")),
++            };
++            let peers = cfg.peers.values().all(|v| v.parse::<std::net::SocketAddr>()
++                .is_ok_and(|a| a.ip().is_loopback()));
++            natural_probe_armed(raw.as_deref(), cfg.bind.ip().is_loopback(), cfg.peers.len(),
++                                peers, cfg!(target_os = "linux"))?
++                .then(|| Box::new(titan::storage::natural_phase::Recorder::open()))
++        };
+         let parallel = parallel::Reads::open()?;
+         fs::create_dir_all(&cfg.data)?;
+         let lock = lock_data_dir(&cfg.data)?;
+@@ -211,6 +236,8 @@
+         let mut node = Self {
+             raft,
+             journal,
++            #[cfg(feature = "blackout-natural-phases")]
++            natural,
+             engine: group::EngineSlot::new(engine),
+             group,
+             maintenance,
+@@ -288,7 +315,7 @@
+             "maintenance":maintenance, "storage":self.journal.store.stats(),
+             "group_commit":self.group
+         });
+-        #[cfg(feature = "blackout-flight-recorder")]
++        #[cfg(all(feature = "blackout-flight-recorder", not(feature = "blackout-natural-phases")))]
+         let status = {
+             let mut status = status;
+             status["blackout_diagnostics"] = self.raft.blackout.status();
+@@ -308,6 +335,19 @@
+         }
+         let result = match command {
+             Command::Status => ok(self.status()),
++            #[cfg(feature = "blackout-natural-phases")]
++            Command::BlackoutPhaseSnapshot => self.natural.as_mut()
++                .and_then(|recorder| recorder.terminal_snapshot())
++                .map_or_else(|| error("LAB_DIAGNOSTICS_OFF", "not armed or already captured"), |journal| {
++                    let before = titan::storage::natural_phase::monotonic_ns();
++                    let flight = self.raft.blackout.status();
++                    let after = titan::storage::natural_phase::monotonic_ns();
++                    ok(json!({
++                        "journal":journal, "flight":flight,
++                        "flight_anchor_mono_start_ns":before,
++                        "flight_anchor_mono_end_ns":after,
++                    }))
++                }),
+             Command::MaintenanceStatus => ok(self.maintenance_status()),
+             Command::EngineCheckpoint => self.engine_checkpoint()?,
+             Command::Checkpoint => return self.manual_checkpoint(reply),
+@@ -648,10 +688,23 @@
+         Ok(())
+     }
+ 
++    #[cfg(feature = "blackout-natural-phases")]
++    fn persist_with_natural_probe(&mut self) -> io::Result<()> {
++        if let Some(recorder) = &mut self.natural {
++            let attempt = self.journal.timing_attempt(&self.raft.stable, self.raft.role);
++            recorder.time(attempt, || self.journal.persist(&self.raft.stable))
++        } else {
++            self.journal.persist(&self.raft.stable)
++        }
++    }
++
+     fn flush(&mut self, actions: Actions) -> io::Result<()> {
+         if self.raft.take_dirty() {
+             let started = Instant::now();
++            #[cfg(not(feature = "blackout-natural-phases"))]
+             blackout_io!(self, JournalPersist, self.journal.persist(&self.raft.stable))?;
++            #[cfg(feature = "blackout-natural-phases")]
++            blackout_io!(self, JournalPersist, self.persist_with_natural_probe())?;
+             self.metrics.journal_persist.record(started.elapsed());
+         }
+         // Install the durably published snapshot before acknowledging it or applying a suffix.
+@@ -856,3 +909,16 @@
+ 
+ #[cfg(test)]
+ mod phase3_consistency;
++
++#[cfg(all(test, feature = "blackout-natural-phases"))]
++#[test]
++fn natural_probe_is_off_and_refuses_nonfixture_arming() {
++    assert!(!natural_probe_armed(None, true, 5, true, true).unwrap());
++    assert!(!natural_probe_armed(Some("0"), false, 1, false, false).unwrap());
++    assert!(natural_probe_armed(Some("1"), true, 5, true, true).unwrap());
++    for (bind, n, peers, linux) in [(false, 5, true, true), (true, 3, true, true),
++                                    (true, 5, false, true), (true, 5, true, false)] {
++        assert!(natural_probe_armed(Some("1"), bind, n, peers, linux).is_err());
++    }
++    assert!(natural_probe_armed(Some("other"), true, 5, true, true).is_err());
++}
+diff --git a/src/node/durable.rs b/src/node/durable.rs
+--- a/src/node/durable.rs
++++ b/src/node/durable.rs
+@@ -180,7 +180,23 @@
+         self.header.committed
+     }
+ 
++    #[cfg(feature = "blackout-natural-phases")]
++    pub(super) fn timing_attempt(&self, stable: &Stable, role: titan::raft::Role)
++        -> titan::storage::natural_phase::Attempt {
++        use titan::storage::natural_phase::{Attempt, Frontier};
++        Attempt {
++            previous: Frontier { term:self.header.term, last:self.header.length,
++                                 commit:self.header.committed, snapshot:self.header.base() },
++            proposed: Frontier { term:stable.current_term, last:stable.last_index(),
++                                 commit:stable.commit_index, snapshot:stable.base_index() },
++            role,
++            vote_changed:self.header.vote != stable.voted_for,
++        }
++    }
++
+     pub fn persist(&mut self, stable: &Stable) -> io::Result<()> {
++        #[cfg(feature = "blackout-natural-phases")]
++        let prepare = titan::storage::natural_phase::begin(titan::storage::natural_phase::Phase::JournalPrepare);
+         let old = &self.header;
+         let old_base = old.base();
+         let base = stable.base_index();
+@@ -260,7 +276,11 @@
+             ..old.clone()
+         };
+         batch.push((META.to_vec(), Some(serde_json::to_vec(&header)?)));
++        #[cfg(feature = "blackout-natural-phases")]
++        drop(prepare);
+         if advanced {
++            #[cfg(feature = "blackout-natural-phases")]
++            let _waiting = titan::storage::natural_phase::begin(titan::storage::natural_phase::Phase::SnapshotStage);
+             stage(
+                 &self.dir,
+                 stable
+@@ -273,6 +293,8 @@
+         // Only after the new descriptor and log changes are durable may
+         // the previously referenced image be reclaimed.
+         if advanced {
++            #[cfg(feature = "blackout-natural-phases")]
++            let _retire = titan::storage::natural_phase::begin(titan::storage::natural_phase::Phase::SnapshotRetire);
+             if let Some(previous) = old.snapshot {
+                 if let Err(e) = fs::remove_file(image_path(&self.dir, previous)) {
+                     eprintln!("Raft snapshot retirement deferred: {e}");
+diff --git a/src/protocol.rs b/src/protocol.rs
+--- a/src/protocol.rs
++++ b/src/protocol.rs
+@@ -181,6 +181,8 @@
+         timeout_entries: Option<u64>,
+     },
+     Status {},
++    #[cfg(feature = "blackout-natural-phases")]
++    BlackoutPhaseSnapshot {},
+     Checkpoint {},
+     MaintenanceStatus {},
+     EngineCheckpoint {},
+@@ -207,6 +209,8 @@
+     Query(Value),
+     Sql(Value),
+     Status,
++    #[cfg(feature = "blackout-natural-phases")]
++    BlackoutPhaseSnapshot,
+     Checkpoint,
+     MaintenanceStatus,
+     EngineCheckpoint,
+@@ -336,6 +340,13 @@
+             Command::Sql(query)
+         }
+         Request::Status {} => Command::Status,
++        #[cfg(feature = "blackout-natural-phases")]
++        Request::BlackoutPhaseSnapshot {} => {
++            if role != Principal::Admin || identity != Identity::Local {
++                return Err(denied());
++            }
++            Command::BlackoutPhaseSnapshot
++        }
+         Request::Checkpoint {} => Command::Checkpoint,
+         Request::MaintenanceStatus {} => Command::MaintenanceStatus,
+         Request::EngineCheckpoint {} => Command::EngineCheckpoint,
+@@ -582,3 +593,21 @@
+         }
+     }
+ }
++
++#[cfg(test)]
++#[test]
++fn natural_phase_snapshot_is_test_only_and_admin_local() {
++    let c=Credentials::new("synthetic_admin_test".into(),"synthetic_peer_test".into(),
++                           Some("synthetic_reader_test".into())).unwrap();
++    let request=br#"{"type":"blackout_phase_snapshot","token":"synthetic_admin_test"}"#;
++    #[cfg(feature = "blackout-natural-phases")]
++    {
++        assert!(matches!(decode(request,&c),Ok(Command::BlackoutPhaseSnapshot)));
++        assert!(matches!(decode_authenticated(request,&c,Identity::Role(Principal::Admin)),Err(e)
++                        if e["code"]=="UNAUTHORIZED"));
++        let reader=br#"{"type":"blackout_phase_snapshot","token":"synthetic_reader_test"}"#;
++        assert!(matches!(decode(reader,&c),Err(e) if e["code"]=="UNAUTHORIZED"));
++    }
++    #[cfg(not(feature = "blackout-natural-phases"))]
++    assert!(matches!(decode(request,&c),Err(e) if e["code"]=="BAD_REQUEST"));
++}
+diff --git a/src/storage/natural_phase.rs b/src/storage/natural_phase.rs
+new file mode 100644
+--- /dev/null
++++ b/src/storage/natural_phase.rs
+@@ -0,0 +1,282 @@
++//! Fixed-size observational Journal timing for an explicitly armed, isolated lab.
++//! No I/O, allocation, sleeps, sync order, or admission changes on the observed path.
++use serde::Serialize;
++use serde_json::{json, Value};
++use std::cell::{Cell, RefCell};
++use std::time::Instant;
++
++pub const SLOW_NS: u64 = 100_000_000;
++pub const RING: usize = 128;
++pub const TOP: usize = 8;
++
++#[derive(Clone, Copy, Serialize)]
++#[repr(usize)]
++#[serde(rename_all = "snake_case")]
++#[doc(hidden)]
++pub enum Phase {
++    JournalPrepare, SnapshotStage, WalEncode, WalFrame, WalWrite, WalSync,
++    FencePrepareSeek, FenceWrite, FenceSync, IndexPublish, SnapshotRetire,
++}
++const PHASES: [Phase; 11] = [
++    Phase::JournalPrepare, Phase::SnapshotStage, Phase::WalEncode, Phase::WalFrame,
++    Phase::WalWrite, Phase::WalSync, Phase::FencePrepareSeek, Phase::FenceWrite,
++    Phase::FenceSync, Phase::IndexPublish, Phase::SnapshotRetire,
++];
++
++impl Phase {
++    fn cpu(self) -> bool {
++        matches!(self, Self::JournalPrepare | Self::SnapshotStage | Self::WalEncode |
++            Self::WalFrame | Self::IndexPublish | Self::WalWrite | Self::WalSync | Self::FenceSync)
++    }
++}
++
++#[derive(Clone, Copy, Default, Serialize)]
++struct Measurement {
++    wall_ns: u64,
++    thread_cpu_ns: Option<u64>,
++}
++
++#[derive(Clone, Copy)]
++struct Stamp {
++    wall: Instant,
++    cpu_ns: Option<u64>,
++}
++impl Stamp {
++    fn new(cpu: bool) -> Self {
++        Self { wall: Instant::now(), cpu_ns: cpu.then(thread_cpu_ns).flatten() }
++    }
++    fn finish(self) -> Measurement {
++        let wall_ns = ns(self.wall.elapsed().as_nanos());
++        let thread_cpu_ns = self.cpu_ns.and_then(|start| thread_cpu_ns()?.checked_sub(start));
++        // Preserve the measured CPU delta, even if sampling skew puts it
++        // slightly above wall time. Neither delta encodes wait classification.
++        Measurement { wall_ns, thread_cpu_ns }
++    }
++}
++
++fn ns(val: u128) -> u64 {
++    val.min(u64::MAX as u128) as u64
++}
++#[cfg(target_os = "linux")]
++fn clock_ns(clock: libc::clockid_t) -> Option<u64> {
++    let mut stamp = libc::timespec { tv_sec: 0, tv_nsec: 0 };
++    // SAFETY: Linux assigns the timespec only to this valid stack pointer.
++    if unsafe { libc::clock_gettime(clock, &mut stamp) } != 0 || stamp.tv_sec < 0 ||
++        !(0..1_000_000_000).contains(&stamp.tv_nsec) {
++        return None;
++    }
++    (stamp.tv_sec as u64).checked_mul(1_000_000_000)?.checked_add(stamp.tv_nsec as u64)
++}
++#[cfg(target_os = "linux")]
++fn thread_cpu_ns() -> Option<u64> { clock_ns(libc::CLOCK_THREAD_CPUTIME_ID) }
++#[cfg(not(target_os = "linux"))]
++fn thread_cpu_ns() -> Option<u64> { None }
++#[cfg(target_os = "linux")]
++pub fn monotonic_ns() -> Option<u64> { clock_ns(libc::CLOCK_MONOTONIC) }
++#[cfg(not(target_os = "linux"))]
++pub fn monotonic_ns() -> Option<u64> { None }
++
++type Measurements = [Option<Measurement>; PHASES.len()];
++thread_local! {
++    static ACTIVE: Cell<bool> = const { Cell::new(false) };
++    static MEASURED: RefCell<Measurements> = const { RefCell::new([None; PHASES.len()]) };
++}
++struct CaptureScope;
++impl Drop for CaptureScope {
++    fn drop(&mut self) { ACTIVE.with(|state| state.set(false)); }
++}
++
++/// Library stage hooks are scoped to only the actor's current Journal persist.
++#[doc(hidden)]
++pub struct Mark(Phase, Option<Stamp>);
++#[doc(hidden)]
++pub fn begin(phase: Phase) -> Mark {
++    let start = ACTIVE.with(|active| active.get().then(|| Stamp::new(phase.cpu())));
++    Mark(phase, start)
++}
++impl Drop for Mark {
++    fn drop(&mut self) {
++        if let Some(stamp) = self.1 {
++            MEASURED.with(|cells| cells.borrow_mut()[self.0 as usize] = Some(stamp.finish()));
++        }
++    }
++}
++
++#[derive(Clone, Copy, Serialize)]
++#[doc(hidden)]
++pub struct Frontier {
++    pub term: u64,
++    pub last: u64,
++    pub commit: u64,
++    pub snapshot: u64,
++}
++#[derive(Clone, Copy, Serialize)]
++#[doc(hidden)]
++pub struct Attempt {
++    pub previous: Frontier,
++    pub proposed: Frontier,
++    pub role: crate::raft::Role,
++    pub vote_changed: bool,
++}
++#[derive(Clone, Copy, Serialize)]
++struct Record {
++    serial: u64,
++    start_mono_ns: Option<u64>,
++    total: Measurement,
++    attempt: Attempt,
++    success: bool,
++    measured: Measurements,
++}
++
++#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
++#[serde(rename_all = "snake_case")]
++#[doc(hidden)]
++pub enum GuestScheduler {
++    Disabled,
++    EnabledNotCollected,
++    Unavailable,
++}
++
++#[doc(hidden)]
++pub struct Recorder {
++    count: u64,
++    retained_events: u64,
++    overwritten: u64,
++    ring: [Option<Record>; RING],
++    top: [Option<Record>; TOP],
++    taken: bool,
++    sched: GuestScheduler,
++}
++impl Recorder {
++    pub fn from_sched_setting(raw: Option<&str>) -> Self {
++        let sched = match raw.map(str::trim) {
++            Some("0") => GuestScheduler::Disabled,
++            Some("1") => GuestScheduler::EnabledNotCollected,
++            _ => GuestScheduler::Unavailable,
++        };
++        Self { count: 0, retained_events: 0, overwritten: 0, ring: [None; RING],
++               top: [None; TOP], taken: false, sched }
++    }
++    pub fn open() -> Self {
++        // Once at startup; never sample procfs per phase. A configured knob
++        // is not a measurement and even enabled is explicitly not collected.
++        let raw = std::fs::read_to_string("/proc/sys/kernel/sched_schedstats").ok();
++        Self::from_sched_setting(raw.as_deref())
++    }
++    pub fn time(&mut self, attempt: Attempt, operation: impl FnOnce() -> std::io::Result<()>)
++        -> std::io::Result<()> {
++        if self.taken {
++            return operation();
++        }
++        let already_active = ACTIVE.with(|state| state.replace(true));
++        if already_active {
++            // Diagnostics must not change caller results if ever nested.
++            return operation();
++        }
++        let scope = CaptureScope;
++        MEASURED.with(|cells| cells.borrow_mut().fill(None));
++        let start_mono_ns = monotonic_ns();
++        let start = Stamp::new(true);
++        let result = operation();
++        let total = start.finish();
++        let measured = MEASURED.with(|cells| *cells.borrow());
++        drop(scope);
++        self.observe(Record { serial: 0, start_mono_ns, total, attempt, success:result.is_ok(), measured });
++        result
++    }
++    fn observe(&mut self, mut record: Record) {
++        self.count = self.count.saturating_add(1);
++        record.serial = self.count;
++        if record.total.wall_ns < SLOW_NS && record.success {
++            return;
++        }
++        let slot = (self.retained_events % RING as u64) as usize;
++        if self.ring[slot].is_some() { self.overwritten = self.overwritten.saturating_add(1); }
++        self.ring[slot] = Some(record);
++        self.retained_events = self.retained_events.saturating_add(1);
++        if let Some(slot) = self.top.iter().position(|event| event.is_none()) {
++            self.top[slot] = Some(record);
++        } else if let Some((slot, slow)) = self.top.iter().enumerate()
++            .min_by_key(|(_, event)| event.map_or(0, |row| row.total.wall_ns)) {
++            if slow.is_some_and(|row| row.total.wall_ns < record.total.wall_ns) {
++                self.top[slot] = Some(record);
++            }
++        }
++    }
++
++    pub fn terminal_snapshot(&mut self) -> Option<Value> {
++        if self.taken { return None; }
++        self.taken = true;
++        let mut recent = self.ring.iter().flatten().copied().collect::<Vec<_>>();
++        let mut top = self.top.iter().flatten().copied().collect::<Vec<_>>();
++        recent.sort_unstable_by_key(|v| v.serial);
++        top.sort_unstable_by_key(|v| std::cmp::Reverse(v.total.wall_ns));
++        Some(json!({
++            "version":1,"timebase":"linux_monotonic_ns", "captured_mono_ns":monotonic_ns(),
++            "thread_cpu_clock":"linux_clock_thread_cputime",
++            "guest_scheduler":self.sched, "guest_runqueue_ns":null,
++            "slow_threshold_ns":SLOW_NS,"ring_capacity":RING,"top_capacity":TOP,
++            "total_journal_calls":self.count,"recorded_slow_or_failed":self.retained_events,
++            "overwritten":self.overwritten, "phase_order":PHASES,
++            "recent":recent,"top":top,
++        }))
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    fn row(wall_ns:u64, success:bool) -> Record {
++        let front = Frontier { term:1, last:4, commit:3, snapshot:0 };
++        Record { serial:0,start_mono_ns:Some(1),
++                 total:Measurement{wall_ns,thread_cpu_ns:None},success,
++                 attempt:Attempt{previous:front,proposed:front,role:crate::raft::Role::Leader,vote_changed:false},
++                 measured:[None;PHASES.len()] }
++    }
++    #[test]
++    fn exact_threshold_hard_caps_and_longest_survives_overwrite() {
++        let mut r = Recorder::from_sched_setting(Some("0\n"));
++        r.observe(row(SLOW_NS-1,true));
++        r.observe(row(1,false));
++        r.observe(row(SLOW_NS*10,true));
++        for n in 0..(RING+10) {
++            r.observe(row(SLOW_NS+n as u64,true));
++        }
++        let out=r.terminal_snapshot().unwrap();
++        assert_eq!(out["total_journal_calls"], RING+13);
++        assert_eq!(out["recorded_slow_or_failed"], RING+12);
++        assert_eq!(out["overwritten"], 12);
++        assert_eq!(out["recent"].as_array().unwrap().len(), RING);
++        assert_eq!(out["top"].as_array().unwrap().len(), TOP);
++        assert_eq!(out["top"][0]["total"]["wall_ns"], SLOW_NS*10);
++        assert_eq!(out["guest_scheduler"], "disabled");
++        assert!(out["guest_runqueue_ns"].is_null());
++        assert!(r.terminal_snapshot().is_none());
++    }
++    #[test]
++    fn missing_cpu_and_scheduler_cannot_be_read_as_no_wait() {
++        let mut r=Recorder::from_sched_setting(Some("1"));
++        r.observe(row(SLOW_NS,true));
++        let v=r.terminal_snapshot().unwrap();
++        assert_eq!(v["guest_scheduler"],"enabled_not_collected");
++        assert!(v["guest_runqueue_ns"].is_null());
++        assert!(v["recent"][0]["total"]["thread_cpu_ns"].is_null());
++        let mut r=Recorder::from_sched_setting(None);
++        assert_eq!(r.terminal_snapshot().unwrap()["guest_scheduler"],"unavailable");
++    }
++    #[test]
++    fn calling_result_and_closing_a_failed_phase_are_preserved() {
++        let mut r=Recorder::from_sched_setting(None);
++        let a=row(0,false).attempt;
++        let original = r.time(a, || {
++            let _marker = begin(Phase::WalSync);
++            Err(std::io::Error::other("synthetic original failure"))
++        });
++        assert_eq!(original.unwrap_err().to_string(),"synthetic original failure");
++        let v=r.terminal_snapshot().unwrap();
++        assert_eq!(v["recent"][0]["success"], false);
++        assert!(v["recent"][0]["measured"][Phase::WalSync as usize].is_object());
++        assert!(v["recent"][0]["measured"][Phase::IndexPublish as usize].is_null());
++        assert!(!ACTIVE.with(Cell::get));
++    }
++}

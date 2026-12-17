@@ -1,0 +1,42 @@
+{
+  "base_blobs": {
+    "single.py": "98c387e0892d8fc6d4e1ea1370396be7fe339ee1",
+    "soak_raft.py": "7b3e0ee37b2961f04d7ac85a90b9e39f802f9e41"
+  },
+  "base_commit": "a439177be254d400b5e46ba9e526770d3ff14261",
+  "earlier_packet": {
+    "manifest_sha256": "5ffa7837b64a96b5236c9a8d435c1002742b3ebaa310060b17a36ccd56781e67",
+    "scope": "original v1 native verification only; does not qualify revised v2 file copying; superseded implementation"
+  },
+  "exact_pinned_forward_reverse_apply_check": "passed",
+  "native_run_v2": false,
+  "ordinary_test_log_sha256": "87fc0cae7c5029cbf1d40325013edbbd710c024ef8a43c1483c0d27117382dc1",
+  "patch_sha256": "f0a4e85eb6b617b2373da1557507eeab4f923fe8a0884f60b5bf79497bfc60fd",
+  "private_review_only": true,
+  "published_datastores": false,
+  "race_demo": false,
+  "retention": {
+    "actual_streamed_byte_cap": 536870912,
+    "default": false,
+    "entry_cap": 12000,
+    "manual_disposal": true,
+    "prior_five_original_guarded_writes": "still unresolved",
+    "requires_supported_linux_dirfd": true
+  },
+  "sustained_run_v2": false,
+  "test_case_lines": [
+    "test_failed_opt_in_preserves_only_private_capped_voter_data_and_guard (__main__.HarnessTests.test_failed_opt_in_preserves_only_private_capped_voter_data_and_guard) ... ok",
+    "test_final_reverification_rejects_stale_file_metadata (__main__.HarnessTests.test_final_reverification_rejects_stale_file_metadata) ... ok",
+    "test_refuses_links_hardlinks_caps_and_arbitrary_request_fields (__main__.HarnessTests.test_refuses_links_hardlinks_caps_and_arbitrary_request_fields) ... ok",
+    "test_streamed_cap_is_combined_and_removes_incomplete_destination (__main__.HarnessTests.test_streamed_cap_is_combined_and_removes_incomplete_destination) ... ok",
+    "test_strict_redirect_fails_without_keyerror_and_never_completes (__main__.HarnessTests.test_strict_redirect_fails_without_keyerror_and_never_completes) ... ok",
+    "test_success_opt_in_always_disposes (__main__.HarnessTests.test_success_opt_in_always_disposes) ... ok",
+    "test_unreaped_work_is_not_archived_or_removed (__main__.HarnessTests.test_unreaped_work_is_not_archived_or_removed) ... ok",
+    "test_unsupported_platform_quarantines_without_copy_or_removal (__main__.HarnessTests.test_unsupported_platform_quarantines_without_copy_or_removal) ... ok"
+  ],
+  "test_counts": {
+    "fail": 0,
+    "pass": 8
+  },
+  "test_source_sha256": "8841373960a2a1dc357241a010e6061a8a3c55104d4e0d872b4ec0d09d22666e"
+}

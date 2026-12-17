@@ -1,0 +1,597 @@
+diff --git a/tools/ascension/blackout/raft/soak_raft.py b/tools/ascension/blackout/raft/soak_raft.py
+--- a/tools/ascension/blackout/raft/soak_raft.py
++++ b/tools/ascension/blackout/raft/soak_raft.py
+@@ -14,6 +14,7 @@
+ 
+ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"runner"))
+ import single
++import failure_evidence as failures
+ from single import ADD, CREATE, INSERT, RETAG, digest, req, require, room
+ 
+ # Deliberately NOT the one-voter group commit configuration.
+@@ -29,8 +30,9 @@
+         self.phase, self.leader = "seed", None
+         self.index = self.seq = self.batch = self.boot_id = self.nonce = self.term = 0
+         self.expected = {}
++        self.unresolved_guarded, self.unscreened_guarded = [], 0
+         self.hashes = {str(f.name):digest(f) for f in [
+-            Path(__file__),Path(single.__file__),args.tests_dir/"velocity_pipeline_live.py",
++            Path(__file__),Path(single.__file__),Path(failures.__file__),args.tests_dir/"velocity_pipeline_live.py",
+             args.tests_dir/"core_qualification_guarded_live.py", args.binary]}
+ 
+     def call(self, item):
+@@ -50,6 +52,21 @@
+             evidence = dict(response=None, outcome="ambiguous", error=type(exc).__name__)
+         return dict(voter=self.leader, label=label, request=request, start_ns=start, end_ns=end,
+                     **evidence)
++
++    def validate_wire_batch(self, timed):
++        self.unresolved_guarded, self.unscreened_guarded = [], 0
++        if not any(event["outcome"]=="ambiguous" or
++                   (isinstance(event.get("response"),dict) and event["response"].get("code")=="NOT_LEADER")
++                   for event in timed):
++            return
++        redirects, self.unresolved_guarded, self.unscreened_guarded = failures.analyze_wire_batch(
++            timed, self.seq-len(timed)+1, self.batch, self.term, tuple(self.c.ports),
++            self.args.seed, self.nonce,
++        )
++        if redirects:
++            for redirect in redirects:
++                self.emit("availability", **redirect)
++            raise failures.StrictRedirect(f"strict steady-leader redirect in batch {self.batch}")
+ 
+     def boot(self):
+         self.boot_id += 1
+@@ -200,6 +217,55 @@
+                   binary_sha256=digest(self.args.binary), applied_index=self.index, data_sha256=expected)
+ 
+ 
++def drive_fixture(args, cluster_factory, campaign_factory=Replicated):
++    """Fresh private working directory and failure-only, post-reap retention."""
++    args.out.mkdir(mode=0o700, exist_ok=False)
++    out = args.out.resolve(strict=True)
++    if not failures.owner_directory(out):
++        raise ValueError("fixture output directory must be owner-only")
++    work = Path(tempfile.mkdtemp(dir=out, prefix="voters-"))
++    children = []
++    cluster = run = None
++    failed = False
++    try:
++        with gzip.open(out/"events.jsonl.gz","xt",encoding="utf-8",compresslevel=3) as sink, \
++             ThreadPoolExecutor(max_workers=8) as workers:
++            cluster = cluster_factory(work, children)
++            run = campaign_factory(args, cluster, sink, workers)
++            try:
++                run.run()
++            except BaseException as e:
++                try:
++                    run.emit("failure", error=type(e).__name__, detail=str(e), operations=run.seq)
++                except OSError as write_error:
++                    print("failure trace unavailable: "+type(write_error).__name__, file=sys.stderr)
++                if run.unresolved_guarded or run.unscreened_guarded:
++                    try:
++                        failures.write_private_json(out/"private-unresolved-guarded.json", {
++                            "version":1, "synthetic":True, "retry_performed":False,
++                            "withheld_unscreened":run.unscreened_guarded,
++                            "requests":run.unresolved_guarded,
++                        })
++                    except OSError as write_error:
++                        print("guarded evidence unavailable: "+type(write_error).__name__, file=sys.stderr)
++                raise
++    except BaseException:
++        failed = True
++        raise
++    finally:
++        try:
++            meta = failures.finalize_work(work,out,tuple(range(1,args.voters+1)),cluster,children,
++                                          failed=failed,preserve=args.preserve_failed_voters)
++            if (failed and args.preserve_failed_voters) or meta["state"].endswith("_quarantined"):
++                failures.write_private_json(out/"private-retention-disposition.json",meta)
++            if not failed and meta["state"]!="disposed":
++                raise RuntimeError("fixture teardown was not confirmed")
++        except Exception as teardown_error:
++            if not failed:
++                raise
++            print("fixture teardown evidence unavailable: "+type(teardown_error).__name__,file=sys.stderr)
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--source-root",required=True,type=Path)
+@@ -208,6 +274,8 @@
+     parser.add_argument("--voters",required=True,type=int,choices=(3,5))
+     parser.add_argument("--seconds",required=True,type=int)
+     parser.add_argument("--seed",type=int,default=4301)
++    parser.add_argument("--preserve-failed-voters",action="store_true",
++                        help="copy only this fixture's stopped voter data on failure (owner-private, manual disposal)")
+     args = parser.parse_args()
+     require(sys.platform.startswith("linux") and 0 <= args.seed < 2**64 and 0 < args.seconds <= 86400,
+             "Linux, u64 seed, 1..86400 seconds required")
+@@ -215,22 +283,13 @@
+     args.tests_dir = args.source_root.resolve(strict=True)/"tests"
+     sys.path.insert(0,str(args.tests_dir))
+     from velocity_pipeline_live import Cluster, launch
+-    class Streaming(Cluster):
+-        def start(self,i):
+-            launch(self,i,**{k:v for k,v in OPTIONS.items() if k != "TITAN_INCREMENTAL_SQL"})
+-    args.out.mkdir(mode=0o700,exist_ok=False)
+-    with tempfile.TemporaryDirectory(dir=args.out,prefix="voters-") as work, \
+-         gzip.open(args.out/"events.jsonl.gz","xt",encoding="utf-8",compresslevel=3) as sink, \
+-         ThreadPoolExecutor(max_workers=8) as workers:
+-        c = Streaming(args.binary,Path(work),size=args.voters,tls=False,pipeline=True)
+-        run = Replicated(args,c,sink,workers)
+-        try:
+-            run.run()
+-        except BaseException as e:
+-            run.emit("failure", error=type(e).__name__, detail=str(e), operations=run.seq)
+-            raise
+-        finally:
+-            c.dispose()
++    def cluster_factory(work, children):
++        class Streaming(Cluster):
++            def start(self,i):
++                launch(self,i,**{k:v for k,v in OPTIONS.items() if k != "TITAN_INCREMENTAL_SQL"})
++                children.append(self.processes[i])
++        return Streaming(args.binary,work,size=args.voters,tls=False,pipeline=True)
++    drive_fixture(args,cluster_factory)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tools/ascension/blackout/runner/single.py b/tools/ascension/blackout/runner/single.py
+--- a/tools/ascension/blackout/runner/single.py
++++ b/tools/ascension/blackout/runner/single.py
+@@ -148,12 +148,17 @@
+             result = dict(response=None, outcome="ambiguous", error=type(exc).__name__)
+         return dict(label=label, request=request, start_ns=start, end_ns=end, **result)
+ 
++    def validate_wire_batch(self, timed):
++        """Subclass-only checks after exact wire observations have been emitted."""
++        pass
++
+     def apply(self, jobs):
+         self.batch += 1
+         timed = [self.call(jobs[0])] if len(jobs) == 1 else list(self.workers.map(self.call, jobs))
+         for event in sorted(timed, key=lambda x: x["end_ns"]):
+             self.seq += 1
+             self.emit("op", seq=self.seq, batch=self.batch, **event)
++        self.validate_wire_batch(timed)
+         require(all(e["outcome"] != "ambiguous" for e in timed), f"ambiguous batch {self.batch}")
+         prior = 0
+         for e in sorted(timed, key=lambda x: x["response"]["index"]):
+diff --git a/tools/ascension/blackout/raft/failure_evidence.py b/tools/ascension/blackout/raft/failure_evidence.py
+new file mode 100644
+--- /dev/null
++++ b/tools/ascension/blackout/raft/failure_evidence.py
+@@ -0,0 +1,432 @@
++"""Failure-only private retention and screened synthetic BLACKOUT evidence."""
++from contextlib import ExitStack, contextmanager
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import stat
++import subprocess
++import sys
++from time import monotonic
++
++MAX_BYTES = 512 * 1024 * 1024
++MAX_FILES = 12000
++LABELS = {"add", "delete", "insert", "retag", "unique", "retry", "retry_unique", "expired"}
++RESPONSES = {"TIMEOUT", "LEADERSHIP_CHANGED"}
++SQL_ADD = "UPDATE ledger SET balance=balance+? WHERE id=?"
++SQL_RETAG = "UPDATE ledger SET tag=? WHERE id=?"
++SQL_INSERT = "INSERT INTO ledger VALUES (?,?,?)"
++SQL_DELETE = "DELETE FROM ledger WHERE id=?"
++TAG = re.compile(r"(?:t(?:[1-9]|1[0-6])|[mq](?:0|[1-9][0-9]{0,7}))")
++
++
++class StrictRedirect(RuntimeError):
++    """The steady leader contract failed; the workload must not silently follow."""
++
++
++def uint(x):
++    return type(x) is int and 0 <= x < (1 << 64)
++
++
++def belongs(value, members):
++    return type(value) is int and value in members
++
++
++def synthetic_request(request, seed, max_nonce):
++    """Return exact known request fields; never project arbitrary input or credentials."""
++    if type(request) is not dict or request.keys() != {"type", "sql", "params", "guarded_request_id"}:
++        return None
++    if request["type"] != "sql" or type(request["sql"]) is not str or type(request["params"]) is not list:
++        return None
++    ident = request["guarded_request_id"]
++    pattern = rf"r1\.([1-9][0-9]{{0,19}})\.{seed:016x}([0-9a-f]{{16}})"
++    m = re.fullmatch(pattern, ident) if type(ident) is str else None
++    if m is None or not uint(int(m[1])) or not 1 <= int(m[2], 16) <= max_nonce:
++        return None
++    sql, params = request["sql"], request["params"]
++    rowid = lambda x: type(x) is int and 1 <= x <= 20
++    integer = lambda x: type(x) is int and -100_000_000 <= x <= 100_000_000
++    tag = lambda x: type(x) is str and TAG.fullmatch(x) is not None
++    if sql == SQL_ADD:
++        ok = len(params) == 2 and integer(params[0]) and rowid(params[1])
++    elif sql == SQL_RETAG:
++        ok = len(params) == 2 and tag(params[0]) and rowid(params[1])
++    elif sql == SQL_INSERT:
++        ok = len(params) == 3 and rowid(params[0]) and integer(params[1]) and tag(params[2])
++    elif sql == SQL_DELETE:
++        ok = len(params) == 1 and rowid(params[0])
++    else:
++        ok = False
++    return dict(request, params=list(params)) if ok else None
++
++
++def analyze_wire_batch(timed, first_seq, batch, expected_term, voters, seed, max_nonce):
++    """Process only observed replies; do not send, replay or reclassify client requests."""
++    redirects, guarded, skipped = [], [], 0
++    for i, event in enumerate(sorted(timed, key=lambda x: x["end_ns"])):
++        reply = event.get("response")
++        reply = reply if type(reply) is dict else {}
++        code, term, leader, index = (reply.get(k) for k in ("code", "term", "leader_id", "index"))
++        voter = event.get("voter")
++        if reply.get("ok") is False and code == "NOT_LEADER":
++            redirects.append(dict(op_seq=first_seq+i, batch=batch, targeted_voter=voter if belongs(voter,voters) else None,
++                                  expected_term=expected_term, observed_term=term if uint(term) else None,
++                                  observed_leader=leader if belongs(leader,voters) else None,
++                                  index_present="index" in reply, index_usable=uint(index),
++                                  evidence="higher_term_redirect" if uint(term) and term > expected_term else "leader_redirect"))
++        request = event.get("request")
++        if event.get("outcome") != "ambiguous" or type(request) is not dict or "guarded_request_id" not in request:
++            continue
++        screened = synthetic_request(request, seed, max_nonce)
++        if screened is None or event.get("label") not in LABELS or not belongs(voter, voters):
++            skipped += 1
++            continue
++        body = json.dumps(screened, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
++        guarded.append(dict(op_seq=first_seq+i, batch=batch, targeted_voter=voter,
++                            request=screened, body_sha256=hashlib.sha256(body).hexdigest(),
++                            disposition="unresolved", observed_term=term if uint(term) else None,
++                            observed_index=index if uint(index) else None,
++                            evidence=code if type(code) is str and code in RESPONSES else "unconfirmed_reply"))
++    return redirects, guarded, skipped
++
++
++def write_private_json(path, value):
++    """Create an owner-only file; never follow or replace an existing path."""
++    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
++    fd = os.open(path, flags, 0o600)
++    with os.fdopen(fd, "w", encoding="utf-8") as dst:
++        json.dump(value, dst, sort_keys=True, separators=(",", ":"), allow_nan=False)
++        dst.write("\n")
++
++
++def confirmed_stopped(cluster, children):
++    """Own handles only, including starts removed from Cluster.processes by stop()."""
++    if cluster is not None:
++        try:
++            cluster.dispose()
++        except (OSError, RuntimeError, subprocess.SubprocessError):
++            # Explicitly check/reap every tracked child after a partial helper cleanup.
++            pass
++    for child in children:
++        if child.poll() is None:
++            try:
++                child.kill()
++            except ProcessLookupError:
++                pass
++            except OSError:
++                return False
++    bound = monotonic() + 3
++    for child in children:
++        try:
++            child.wait(timeout=max(0, bound-monotonic()))
++        except (subprocess.TimeoutExpired, OSError):
++            return False
++    return all(child.poll() is not None for child in children)
++
++
++MAX_DEPTH = 32
++COPY_CHUNK = 1024 * 1024
++
++
++def _safe_platform():
++    dir_functions = {os.open, os.mkdir, os.stat, os.unlink, os.rmdir}
++    return (sys.platform.startswith("linux") and
++            all(hasattr(os, x) for x in ("O_DIRECTORY", "O_NOFOLLOW", "O_CLOEXEC", "O_NONBLOCK", "fstatvfs")) and
++            dir_functions <= os.supports_dir_fd and
++            os.scandir in os.supports_fd and os.stat in os.supports_follow_symlinks)
++
++
++def _require_platform():
++    if not _safe_platform():
++        raise ValueError("safe descriptor-relative fixture operations unsupported")
++
++
++def _private_directory_stat(info):
++    return (stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid()
++            and stat.S_IMODE(info.st_mode) & 0o077 == 0)
++
++
++def owner_directory(path):
++    return _private_directory_stat(path.lstat())
++
++
++def _identity(info):
++    return info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode), info.st_uid
++
++
++def _signature(info):
++    # Reading may legitimately update atime; reject changes to identity, size,
++    # user/group, link count, mode, mtime and ctime instead.
++    return (_identity(info), info.st_gid, info.st_mode, info.st_nlink,
++            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
++
++
++def _name(name):
++    if not isinstance(name, str) or name in ("", ".", "..") or "/" in name:
++        raise ValueError("not a single directory entry")
++    return name
++
++
++@contextmanager
++def _dir_at(parent, name, *, owned=False, private=False, expected=None):
++    if name != "/" or parent is not None:
++        _name(name)
++    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++    fd = os.open(name, flags, dir_fd=parent)
++    try:
++        info = os.fstat(fd)
++        if (not stat.S_ISDIR(info.st_mode) or
++                (owned and info.st_uid != os.getuid()) or
++                (private and not _private_directory_stat(info)) or
++                (expected is not None and _signature(info) != _signature(expected))):
++            raise ValueError("directory ownership, privacy or source identity changed")
++        yield fd
++    finally:
++        os.close(fd)
++
++
++@contextmanager
++def _private_out(path):
++    """Walk even the initial path from held descriptors; don't follow ancestors."""
++    _require_platform()
++    if not path.is_absolute() or path.anchor != "/":
++        raise ValueError("absolute Linux fixture output required")
++    with ExitStack() as stack:
++        fd = stack.enter_context(_dir_at(None, "/"))
++        for part in path.parts[1:]:
++            fd = stack.enter_context(_dir_at(fd, part))
++        if not _private_directory_stat(os.fstat(fd)):
++            raise ValueError("not an owner-private fixture output")
++        yield fd
++
++
++def _named_stat(fd, name):
++    return os.stat(_name(name), dir_fd=fd, follow_symlinks=False)
++
++
++def _unchanged(fd, name, original):
++    if _signature(_named_stat(fd, name)) != _signature(original):
++        raise ValueError("source entry changed")
++
++
++def _write_all(fd, data):
++    while data:
++        count = os.write(fd, data)
++        if count <= 0:
++            raise OSError("zero-length evidence write")
++        data = data[count:]
++
++
++def _write_json_at(dst_dir, name, metadata):
++    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
++    fd = os.open(_name(name), flags, 0o600, dir_fd=dst_dir)
++    try:
++        data = json.dumps(metadata, sort_keys=True, separators=(",", ":"), allow_nan=False)
++        _write_all(fd, memoryview((data + "\n").encode()))
++    finally:
++        os.close(fd)
++
++
++def _copy_regular(src_dir, name, expected, dst_dir, budget, byte_cap):
++    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
++    source = os.open(_name(name), flags, dir_fd=src_dir)
++    try:
++        before = os.fstat(source)
++        if (not stat.S_ISREG(before.st_mode) or before.st_uid != os.getuid() or
++                before.st_nlink != 1 or _signature(before) != _signature(expected)):
++            raise ValueError("source regular file changed before streaming")
++        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
++        target = os.open(name, flags, 0o600, dir_fd=dst_dir)
++        try:
++            budget["files"] += 1
++            streamed = 0
++            while True:
++                chunk = os.read(source, min(COPY_CHUNK, byte_cap-budget["bytes"]+1))
++                if not chunk:
++                    break
++                if len(chunk) > byte_cap-budget["bytes"]:
++                    raise ValueError("actual streamed fixture byte cap exceeded")
++                _write_all(target, memoryview(chunk))
++                streamed += len(chunk)
++                budget["bytes"] += len(chunk)
++            if (streamed != before.st_size or _signature(os.fstat(source)) != _signature(before)
++                    or os.fstat(target).st_size != streamed):
++                raise ValueError("source or destination changed during copy")
++            _unchanged(src_dir, name, before)
++        finally:
++            os.close(target)
++    finally:
++        os.close(source)
++
++
++def _copy_tree(src, dst, rel, inventory, budget, byte_cap, file_cap):
++    if len(rel) > MAX_DEPTH:
++        raise ValueError("fixture tree exceeds depth cap")
++    before = os.fstat(src)
++    inventory[rel] = _signature(before)
++    with os.scandir(src) as entries:
++        for record in entries:
++            name = _name(record.name)
++            entry = _named_stat(src, name)
++            budget["entries"] += 1
++            if budget["entries"] > file_cap or entry.st_uid != os.getuid():
++                raise ValueError("fixture entry cap or ownership exceeded")
++            child_rel = (*rel, name)
++            if stat.S_ISDIR(entry.st_mode):
++                with _dir_at(src, name, owned=True, expected=entry) as child:
++                    os.mkdir(name, 0o700, dir_fd=dst)
++                    with _dir_at(dst, name, private=True) as copied:
++                        _copy_tree(child, copied, child_rel, inventory, budget, byte_cap, file_cap)
++                _unchanged(src, name, entry)
++            elif stat.S_ISREG(entry.st_mode) and entry.st_nlink == 1:
++                _copy_regular(src, name, entry, dst, budget, byte_cap)
++                inventory[child_rel] = _signature(entry)
++            else:
++                raise ValueError("source links and special files are not retained")
++    if _signature(os.fstat(src)) != _signature(before):
++        raise ValueError("source directory changed while streaming")
++
++
++def _verify_tree(src, rel, remaining):
++    """Revalidate all observed metadata after the copy, still via held descriptors."""
++    before = os.fstat(src)
++    if remaining.pop(rel, None) != _signature(before):
++        raise ValueError("source directory changed since copy")
++    with os.scandir(src) as entries:
++        for record in entries:
++            name = _name(record.name)
++            info = _named_stat(src, name)
++            child_rel = (*rel, name)
++            if child_rel not in remaining:
++                raise ValueError("unexpected source entry after copy")
++            if stat.S_ISDIR(info.st_mode):
++                with _dir_at(src, name, owned=True, expected=info) as child:
++                    _verify_tree(child, child_rel, remaining)
++                _unchanged(src, name, info)
++            elif remaining.pop(child_rel, None) != _signature(info):
++                raise ValueError("source file changed since copy")
++    if _signature(os.fstat(src)) != _signature(before):
++        raise ValueError("source directory changed during final validation")
++
++
++def _remove_tree_at(parent, name, expected=None, depth=0):
++    """Cleanup only held, own fixture nodes, without following a link."""
++    if depth > MAX_DEPTH + 4:
++        raise ValueError("fixture cleanup exceeds depth cap")
++    with _dir_at(parent, name, owned=True) as directory:
++        identity = _identity(os.fstat(directory))
++        if expected is not None and identity != expected:
++            raise ValueError("cleanup target no longer matches owned directory")
++        with os.scandir(directory) as entries:
++            for record in entries:
++                child = _name(record.name)
++                current = _named_stat(directory, child)
++                if current.st_uid != os.getuid():
++                    raise ValueError("fixture cleanup encountered foreign ownership")
++                if stat.S_ISDIR(current.st_mode):
++                    _remove_tree_at(directory, child, _identity(current), depth+1)
++                else:
++                    # Removing a link entry itself is safe; it is never opened.
++                    if _identity(_named_stat(directory, child)) != _identity(current):
++                        raise ValueError("fixture cleanup input changed")
++                    os.unlink(child, dir_fd=directory)
++        if _identity(_named_stat(parent, name)) != identity:
++            raise ValueError("cleanup target changed")
++        os.rmdir(name, dir_fd=parent)
++
++
++def retain_private_voters(work, out, voters, *, byte_cap=MAX_BYTES, file_cap=MAX_FILES):
++    """Copy only reaped fixture data; the completed manifest is the commit marker."""
++    if work.parent != out or not work.name.startswith("voters-"):
++        raise ValueError("not a fresh owner-private fixture work directory")
++    if (type(byte_cap) is not int or not 0 <= byte_cap <= MAX_BYTES or
++            type(file_cap) is not int or not 0 <= file_cap <= MAX_FILES or
++            any(type(v) is not int or not 1 <= v <= 5 for v in voters) or len(set(voters)) != len(voters)):
++        raise ValueError("invalid bounded fixture retention configuration")
++    with _private_out(out) as parent, _dir_at(parent, work.name, private=True) as src:
++        src_before = os.fstat(src)
++        sources = {}
++        for voter in voters:
++            name = f"voter-{voter}"
++            try:
++                entry = _named_stat(src, name)
++            except FileNotFoundError:
++                continue
++            if not stat.S_ISDIR(entry.st_mode) or entry.st_uid != os.getuid():
++                raise ValueError("non-owned voter data root")
++            sources[voter] = entry
++        if not sources:
++            return dict(state="no_voter_data", retained_voters=[], bytes=0, files=0)
++        free = os.fstatvfs(parent)
++        if free.f_bavail * free.f_frsize < 8 * 1024 * 1024:
++            raise ValueError("insufficient free space for private fixture copy")
++
++        name = "private-failed-voters"
++        # This is its own exclusive, owner-only scratch root. It is not marked
++        # retained evidence until the final per-directory revalidation succeeds.
++        os.mkdir(name, 0o700, dir_fd=parent)
++        created = _identity(_named_stat(parent, name))
++        try:
++            with _dir_at(parent, name, private=True) as dst:
++                if _identity(os.fstat(dst)) != created:
++                    raise ValueError("private retention destination changed")
++                budget = dict(bytes=0, files=0, entries=0)
++                inventories = {}
++                for voter, entry in sources.items():
++                    leaf = f"voter-{voter}"
++                    os.mkdir(leaf, 0o700, dir_fd=dst)
++                    inventory = {}
++                    with _dir_at(src, leaf, owned=True, expected=entry) as voter_src, \
++                         _dir_at(dst, leaf, private=True) as voter_dst:
++                        _copy_tree(voter_src, voter_dst, (), inventory, budget, byte_cap, file_cap)
++                    inventories[voter] = inventory
++                    _unchanged(src, leaf, entry)
++                for voter, inventory in inventories.items():
++                    leaf = f"voter-{voter}"
++                    entry = sources[voter]
++                    with _dir_at(src, leaf, owned=True, expected=entry) as voter_src:
++                        _verify_tree(voter_src, (), inventory)
++                    if inventory:
++                        raise ValueError("source entries disappeared since copy")
++                    _unchanged(src, leaf, entry)
++                if (_signature(os.fstat(src)) != _signature(src_before) or
++                        _identity(_named_stat(parent, name)) != created):
++                    raise ValueError("fixture root changed during retention")
++                _unchanged(parent, work.name, src_before)
++                meta = dict(state="retained_private", retained_voters=list(sources),
++                            missing_voters=[v for v in voters if v not in sources],
++                            bytes=budget["bytes"], files=budget["files"], entries=budget["entries"],
++                            byte_cap=byte_cap, entry_cap=file_cap, manual_disposal=True,
++                            publish_datastores=False)
++                _write_json_at(dst, "RETENTION.json", meta)
++                return meta
++        except BaseException:
++            _remove_tree_at(parent, name, created)
++            raise
++
++
++def finalize_work(work, out, voters, cluster, children, *, failed, preserve):
++    # An unconfirmed live datastore is never inspected or archived.
++    if not confirmed_stopped(cluster, children):
++        return dict(state="teardown_unconfirmed_work_quarantined", work_basename=work.name,
++                    manual_disposal=True, publish_datastores=False)
++    if not _safe_platform():
++        return dict(state="unsupported_platform_work_quarantined", work_basename=work.name,
++                    manual_disposal=True, publish_datastores=False)
++    try:
++        if work.parent != out or not work.name.startswith("voters-"):
++            raise ValueError("not the owned fixture work root")
++        with _private_out(out) as parent, _dir_at(parent, work.name, private=True) as owned:
++            original = _identity(os.fstat(owned))
++            try:
++                result = retain_private_voters(work, out, voters) if failed and preserve else dict(state="disposed")
++            except (OSError, ValueError) as exc:
++                result = dict(state="retention_failed", reason=type(exc).__name__)
++            _remove_tree_at(parent, work.name, original)
++            return result
++    except (OSError, ValueError) as exc:
++        # Cleanup failure never overwrites the original failure or guesses that
++        # a potentially named replacement belongs to this fixture.
++        return dict(state="cleanup_unconfirmed_work_quarantined", work_basename=work.name,
++                    reason=type(exc).__name__, manual_disposal=True, publish_datastores=False)

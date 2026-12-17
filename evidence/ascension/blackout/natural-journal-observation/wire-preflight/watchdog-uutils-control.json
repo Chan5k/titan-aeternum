@@ -1,0 +1,8 @@
+{
+  "elapsed_ns": 515192649,
+  "exit_code": 137,
+  "owned_processes_not_running": 1,
+  "soft_child": true,
+  "soft_parent": false,
+  "tool": "timeout (uutils coreutils) 0.10.0"
+}

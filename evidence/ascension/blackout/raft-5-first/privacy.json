@@ -1,0 +1,1 @@
+{"safe_files": [{"lines": 7957, "path": "capture/events.jsonl.gz", "sha256": "956d722599ed6b2eec50f4c9dc1c0e35647dae6d4e5860f79a354fe9be6ba37b"}, {"lines": 1, "path": "start.utc", "sha256": "60f8bd1bc4755ea6f815bd70c700b9214ff1effc87d6c2b610beb5bf2c5e834b"}], "scan": "bounded text checks; review raw fields before sharing"}

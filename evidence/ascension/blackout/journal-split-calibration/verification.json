@@ -1,0 +1,42 @@
+{
+  "base_commit": "5b4bf4a1ef61514a93887a06670e369e253b8d22",
+  "build_command": "cargo build --release --locked --offline --jobs 2 --features blackout-journal-split --bin titan",
+  "build_log_sha256": "d0279d4dc1310074813cf4272d7ce6d9cce321a9855ab3dbd25c83038f5dc1ae",
+  "default_feature_changed": false,
+  "exit": {
+    "v1": 1,
+    "v2": 1,
+    "v3": 0
+  },
+  "final_canonical_sha256": "0804a633297ee10fdf3d125e8ed6fc11151d5d5082d92de694c7419479c340d9",
+  "fixture_packet_scan": {
+    "checks": [
+      "common_admin_privacy",
+      "credential_prefix",
+      "personal_path",
+      "network_address",
+      "email"
+    ],
+    "no_raw_server_or_shell_logs_executables_or_datastore": true,
+    "raw_structured_synthetic_evidence": [
+      "v1.jsonl",
+      "v2.jsonl",
+      "v3.jsonl"
+    ]
+  },
+  "original_five_guarded_writes": "not reused and remain unresolved",
+  "previous_diagnostic_binary_sha256": "7df2ca3ddc45ba8485b3d0079bd636c22e42c1c9c89336b44392e9ad83a25316",
+  "qualification": "both final calibration arms and their cold reopens passed; not sustained liveness, not root cause of spontaneous trial",
+  "scheduler_stat": {
+    "kernel.sched_schedstats": 0,
+    "runqueue_counter_zero_is_not_evidence_of_no_scheduling_delay": true,
+    "syscall_wall_and_thread_cpu_not_device_or_host_attribution": true
+  },
+  "v1_failure": "pause-arm strict expected-response/leadership assertion; only control summary retained on stdout",
+  "v1_v2_internal_stderr_hashes": {
+    "v1": "a609f16178fb98e6b6ae757665f19b7b57326530a61f2e0582310d0e4d43a4c4",
+    "v2": "22ba851b12486023a97e07d2a31194ec020173b7cd19455e9c5b9bcbc8eeaef3"
+  },
+  "v2_failure": "pause observed, but duplicate reply result comparison included elapsed_us; strict gate failed; probe could also repeatedly arm on replacement no-op",
+  "v3_release_instrumented_binary_sha256": "4ebfb873318e1750853133c13ee8cb477721b41093908478f0775abc71e015c4"
+}

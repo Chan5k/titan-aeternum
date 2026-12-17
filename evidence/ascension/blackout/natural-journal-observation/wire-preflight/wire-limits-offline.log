@@ -1,0 +1,8 @@
+test_a_second_frame_is_not_admitted (__main__.TerminalTransport.test_a_second_frame_is_not_admitted) ... ok
+test_exact_cap_without_newline_is_rejected_and_never_overshoots (__main__.TerminalTransport.test_exact_cap_without_newline_is_rejected_and_never_overshoots) ... ok
+test_timeout_has_no_second_connection (__main__.TerminalTransport.test_timeout_has_no_second_connection) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

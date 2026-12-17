@@ -1,0 +1,5 @@
+*.py text eol=lf
+*.md text eol=lf
+
+blackout/raft/raft_capture.py -text !eol -whitespace
+blackout/worker-deadline/** -text !eol -whitespace

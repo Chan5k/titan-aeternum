@@ -1,0 +1,14 @@
+{
+  "events.jsonl.gz": {
+    "bytes": 10108988,
+    "lines": 209430,
+    "sha256": "b852c0261bc48b5d0fb8fb1e6a5b6d522b7df8f4dba7a6a6b52bfa2d56ae3f50",
+    "uncompressed_sha256": "8d4ae85d41db8b74ba3ab87f4a273bc38dbc6919e2321d7b5315d28f830f0a58"
+  },
+  "native.log": {
+    "bytes": 14694056,
+    "lines": 120004,
+    "sha256": "da143159eae2d74d372c7e83530f1b088fcceb7f98f46f966d1d3219722028b4",
+    "uncompressed_sha256": "da143159eae2d74d372c7e83530f1b088fcceb7f98f46f966d1d3219722028b4"
+  }
+}

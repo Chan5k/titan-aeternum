@@ -1,0 +1,55 @@
+{
+  "all_fresh_receipts": 87897,
+  "all_group_sizes": {
+    "2": 1,
+    "4": 9750,
+    "6": 1,
+    "7": 1,
+    "8": 9764
+  },
+  "binary_sha256": "9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d",
+  "final_index": 119765,
+  "first_quorum_ns": {
+    "migration": 484394658,
+    "restart": 542105237
+  },
+  "load_labels": {
+    "add": 48750,
+    "aggregate": 19500,
+    "begin": 610,
+    "commit": 305,
+    "create_aux": 77,
+    "delete": 9750,
+    "drop_aux": 77,
+    "expired": 9750,
+    "insert": 9750,
+    "point": 40220,
+    "private_add": 610,
+    "private_read": 610,
+    "retag": 9750,
+    "retry": 9750,
+    "retry_unique": 9750,
+    "rollback": 305,
+    "secondary": 29250,
+    "snapshot": 610,
+    "unique": 9750
+  },
+  "native_events": {
+    "checkpoint": 114,
+    "commit": 119765,
+    "listen": 3,
+    "role": 3,
+    "snapshot-compacted": 116,
+    "startup": 3
+  },
+  "operation_counts_by_phase": {
+    "baseline": 34,
+    "drain": 2,
+    "load": 209174,
+    "migration": 4,
+    "restart": 4,
+    "warmup": 135
+  },
+  "runner_sha256": "f07e91c5195ec4bba68870c81c4276b80656227cb3583b5df8acab7a858ef11a",
+  "status_observations": 68
+}

@@ -1,0 +1,307 @@
+{
+  "complete_rows": 1,
+  "completed": {
+    "applied_index": 4979,
+    "cycles": 393,
+    "elapsed_load_ns": 240060660896,
+    "operations": 8593
+  },
+  "event_counts": {
+    "complete": 1,
+    "election": 3,
+    "fault": 2,
+    "frontier": 5,
+    "migration": 5,
+    "op": 8593,
+    "recovery": 1,
+    "run": 1,
+    "sample": 26,
+    "window": 1
+  },
+  "evidence_hashes": {
+    "events.jsonl.gz": "3aac7fa5e5f1459a77753595c81caa6c4a6a6ca3f4e35a99d5d072a24b96d386",
+    "natural-phase-terminal.json": "5bce9c0a29208953f8f94456acbdfdea3aa52deadc92ff1915b90e28d5f8003d"
+  },
+  "failure_rows": 0,
+  "load_ops_with_logged_outcome": 8436,
+  "qualification": "single observation, no cause or performance qualification",
+  "recorded_elections": [
+    {
+      "boot_id": 1,
+      "index": 1,
+      "leader": 1,
+      "term": 1
+    },
+    {
+      "boot_id": 2,
+      "index": 21,
+      "leader": 2,
+      "term": 2
+    },
+    {
+      "boot_id": 3,
+      "index": 4977,
+      "leader": 4,
+      "term": 3
+    }
+  ],
+  "recorded_redirect_witnesses": 0,
+  "recorded_runs": 1,
+  "run": {
+    "cycle_floor_ms": 100,
+    "seconds": 240,
+    "voter_count": 5
+  },
+  "scope": "single natural observer; not a benchmark, no prior ID reconciliation",
+  "strict_failure": null,
+  "terminal_capture": {
+    "reason": "timed-window-ended-before-cold-restart",
+    "voters": [
+      {
+        "flight_records_overwritten": 1281,
+        "flight_records_retained": 256,
+        "journal_calls": 4607,
+        "outcome": "recorded",
+        "overwritten": 0,
+        "peak_actor_tick_gap_ns": 218276950,
+        "phases_for_top_spans": [],
+        "recent_bands": {
+          "1000ms_plus": 0,
+          "100_249ms": 0,
+          "250_499ms": 0,
+          "500_999ms": 0,
+          "sub100ms_failed": 0
+        },
+        "retained_all": 0,
+        "roundtrip_ns": 2189778,
+        "scheduler": "disabled",
+        "scheduler_runqueue_measured": false,
+        "terminal_flight_event_counts": {
+          "slow_or_failed_actor_span": 178,
+          "tick_gap": 78
+        },
+        "voter": 1
+      },
+      {
+        "flight_records_overwritten": 877,
+        "flight_records_retained": 256,
+        "journal_calls": 8607,
+        "outcome": "recorded",
+        "overwritten": 0,
+        "peak_actor_tick_gap_ns": 212926286,
+        "phases_for_top_spans": [
+          {
+            "measured": {
+              "fence_prepare_seek": {
+                "thread_cpu_ns": null,
+                "wall_ns": 4559
+              },
+              "fence_sync": {
+                "thread_cpu_ns": 52259,
+                "wall_ns": 5920512
+              },
+              "fence_write": {
+                "thread_cpu_ns": null,
+                "wall_ns": 18536
+              },
+              "index_publish": {
+                "thread_cpu_ns": 5420,
+                "wall_ns": 5431
+              },
+              "journal_prepare": {
+                "thread_cpu_ns": 3837,
+                "wall_ns": 3817
+              },
+              "wal_encode": {
+                "thread_cpu_ns": 962,
+                "wall_ns": 952
+              },
+              "wal_frame": {
+                "thread_cpu_ns": 1102,
+                "wall_ns": 1103
+              },
+              "wal_sync": {
+                "thread_cpu_ns": 81705,
+                "wall_ns": 102790839
+              },
+              "wal_write": {
+                "thread_cpu_ns": 13776,
+                "wall_ns": 13717
+              }
+            },
+            "record": 7372,
+            "role": "Leader",
+            "success": true,
+            "total": {
+              "thread_cpu_ns": 195440,
+              "wall_ns": 108775054
+            }
+          }
+        ],
+        "recent_bands": {
+          "1000ms_plus": 0,
+          "100_249ms": 1,
+          "250_499ms": 0,
+          "500_999ms": 0,
+          "sub100ms_failed": 0
+        },
+        "retained_all": 1,
+        "roundtrip_ns": 3381784,
+        "scheduler": "disabled",
+        "scheduler_runqueue_measured": false,
+        "terminal_flight_event_counts": {
+          "check_quorum": 48,
+          "slow_or_failed_actor_span": 109,
+          "tick_gap": 99
+        },
+        "voter": 2
+      },
+      {
+        "flight_records_overwritten": 1250,
+        "flight_records_retained": 256,
+        "journal_calls": 4562,
+        "outcome": "recorded",
+        "overwritten": 0,
+        "peak_actor_tick_gap_ns": 262622393,
+        "phases_for_top_spans": [
+          {
+            "measured": {
+              "fence_prepare_seek": {
+                "thread_cpu_ns": null,
+                "wall_ns": 2023
+              },
+              "fence_sync": {
+                "thread_cpu_ns": 32002,
+                "wall_ns": 8120646
+              },
+              "fence_write": {
+                "thread_cpu_ns": null,
+                "wall_ns": 9057
+              },
+              "index_publish": {
+                "thread_cpu_ns": 11392,
+                "wall_ns": 11422
+              },
+              "journal_prepare": {
+                "thread_cpu_ns": 6953,
+                "wall_ns": 6973
+              },
+              "wal_encode": {
+                "thread_cpu_ns": 901,
+                "wall_ns": 901
+              },
+              "wal_frame": {
+                "thread_cpu_ns": 662,
+                "wall_ns": 661
+              },
+              "wal_sync": {
+                "thread_cpu_ns": 37521,
+                "wall_ns": 104529907
+              },
+              "wal_write": {
+                "thread_cpu_ns": 10630,
+                "wall_ns": 10611
+              }
+            },
+            "record": 3909,
+            "role": "Follower",
+            "success": true,
+            "total": {
+              "thread_cpu_ns": 119086,
+              "wall_ns": 112701422
+            }
+          }
+        ],
+        "recent_bands": {
+          "1000ms_plus": 0,
+          "100_249ms": 1,
+          "250_499ms": 0,
+          "500_999ms": 0,
+          "sub100ms_failed": 0
+        },
+        "retained_all": 1,
+        "roundtrip_ns": 11484253,
+        "scheduler": "disabled",
+        "scheduler_runqueue_measured": false,
+        "terminal_flight_event_counts": {
+          "slow_or_failed_actor_span": 168,
+          "tick_gap": 88
+        },
+        "voter": 3
+      },
+      {
+        "flight_records_overwritten": 1291,
+        "flight_records_retained": 256,
+        "journal_calls": 4554,
+        "outcome": "recorded",
+        "overwritten": 0,
+        "peak_actor_tick_gap_ns": 234981949,
+        "phases_for_top_spans": [],
+        "recent_bands": {
+          "1000ms_plus": 0,
+          "100_249ms": 0,
+          "250_499ms": 0,
+          "500_999ms": 0,
+          "sub100ms_failed": 0
+        },
+        "retained_all": 0,
+        "roundtrip_ns": 15060038,
+        "scheduler": "disabled",
+        "scheduler_runqueue_measured": false,
+        "terminal_flight_event_counts": {
+          "slow_or_failed_actor_span": 169,
+          "tick_gap": 87
+        },
+        "voter": 4
+      },
+      {
+        "flight_records_overwritten": 1290,
+        "flight_records_retained": 256,
+        "journal_calls": 4570,
+        "outcome": "recorded",
+        "overwritten": 0,
+        "peak_actor_tick_gap_ns": 257771242,
+        "phases_for_top_spans": [],
+        "recent_bands": {
+          "1000ms_plus": 0,
+          "100_249ms": 0,
+          "250_499ms": 0,
+          "500_999ms": 0,
+          "sub100ms_failed": 0
+        },
+        "retained_all": 0,
+        "roundtrip_ns": 3198248,
+        "scheduler": "disabled",
+        "scheduler_runqueue_measured": false,
+        "terminal_flight_event_counts": {
+          "slow_or_failed_actor_span": 173,
+          "tick_gap": 83
+        },
+        "voter": 5
+      }
+    ]
+  },
+  "watchdog": {
+    "body": {
+      "child_returncode": 0,
+      "deadline_expired": false,
+      "elapsed_ns": 248968160020,
+      "fixture_deadline_seconds": 330,
+      "grace_seconds": 25,
+      "group_scope_verified": true,
+      "hard_group_signal_sent": false,
+      "normal_fixture_exit": true,
+      "post_kill_seconds": 3,
+      "remaining_running_owned_members": 0,
+      "schema": 1,
+      "separate_group_session_members": 0,
+      "soft_interrupt_sent": false
+    },
+    "sha256": "045a6deb89cc56459281da672583194aef7ae3538e3fa931bda52117d1c32390"
+  },
+  "window": {
+    "cycles": 393,
+    "elapsed_ns": 240060660896
+  },
+  "window_rows": 1
+}

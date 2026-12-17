@@ -1,0 +1,421 @@
+{
+  "scope": "RecordStore single writer; process SIGKILL only. Not a power loss or consensus test.",
+  "host": {
+    "arch": "x86_64",
+    "command": [
+      "cargo",
+      "test",
+      "--release",
+      "--locked",
+      "--lib",
+      "storage::phase5_failpoints::kill_matrix",
+      "--",
+      "--exact",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "sources": {
+      "src/phase4_storage.rs": "5fa7006dcd626ae82b4d8be17eeec08387aa5dafe53249e24e77251d9c58e1b8",
+      "src/storage.rs": "c8478bcf11020a3c41bb7c7026b046f7630f587b786138994f242e747ee32cf4",
+      "src/storage/index.rs": "c2e7d6b71f2ea81c1e9b092079f116f45ba75680ee05d3da3e2f67ed2d278061",
+      "src/storage/pages.rs": "d414a84577689a60ca5e3e2564be7bc404fb76208b3ada5cd83c04c130774eaa",
+      "src/storage/phase5_failpoints.rs": "262ff36651ddf9bb46c8692a73ceb9a3220fe8ce2a74f499b5e11b308493e11e",
+      "src/storage/wal.rs": "f3347bf38e7f94532f482faaa36134819ebf596f05cec18af8a53257e64a9b90",
+      "tools/phase5_failpoints.py": "4435c4ebc34dc5a1adbcc30e48bb14b116278cb4923e705b0c3d01798780f7c1"
+    },
+    "system": "Linux"
+  },
+  "log_sha256_lf": "abfdaa40c7bb9f3c826fdf74fef645a852dad25c48ffb662ed11a0c254fe84df",
+  "ordinary_histories": 44,
+  "interrupted_recoveries": 19,
+  "acknowledged_preserved": 22,
+  "unacknowledged_recovered_old": 7,
+  "unacknowledged_recovered_new": 15,
+  "control_observations": {
+    "lost_frame": "rejected twice",
+    "coherent_rollback": "external witness only"
+  },
+  "sigkills_including_controls": 65,
+  "synthetic_verifier_controls_rejected": [
+    "lost_ack",
+    "mixed_transaction",
+    "repeat_recovery_regression",
+    "skipped_sync",
+    "false_reply",
+    "wrong_process",
+    "double_debit",
+    "post_retry_regression"
+  ],
+  "cases": [
+    {
+      "write": "commit.invoke",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": false,
+      "kills": 1
+    },
+    {
+      "write": "wal.before_append",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": false,
+      "kills": 1
+    },
+    {
+      "write": "wal.header",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": false,
+      "kills": 1
+    },
+    {
+      "write": "wal.payload",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": false,
+      "kills": 1
+    },
+    {
+      "write": "wal.appended",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "wal.synced",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "fence.before_write",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "fence.written",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "fence.synced",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "index.before_publish",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "index.mutated",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "index.published",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "commit.returned",
+      "recovery": null,
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "commit.ack",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.invoke",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.staging_created",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.before_finish",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.file_synced",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.before_publish",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.published",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.directory_barrier",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.before_truncate",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.truncated",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.wal_synced",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "checkpoint.ack",
+      "recovery": null,
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 1
+    },
+    {
+      "write": "wal.payload",
+      "recovery": "recover.before_trim",
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": false,
+      "kills": 2
+    },
+    {
+      "write": "wal.payload",
+      "recovery": "recover.trimmed",
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": false,
+      "kills": 2
+    },
+    {
+      "write": "wal.payload",
+      "recovery": "recover.log_ready",
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": false,
+      "kills": 2
+    },
+    {
+      "write": "wal.synced",
+      "recovery": "recover.scanned",
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "wal.synced",
+      "recovery": "recover.log_synced",
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "wal.synced",
+      "recovery": "fence.before_write",
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "wal.synced",
+      "recovery": "fence.written",
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "wal.synced",
+      "recovery": "fence.synced",
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "wal.synced",
+      "recovery": "recover.refenced",
+      "control": "none",
+      "ack": false,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "commit.ack",
+      "recovery": "open.invoke",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "commit.ack",
+      "recovery": "open.locked",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "commit.ack",
+      "recovery": "open.snapshot_loaded",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "commit.ack",
+      "recovery": "recover.decoded",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "commit.ack",
+      "recovery": "open.recovered",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "commit.ack",
+      "recovery": "open.returned",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "checkpoint.file_synced",
+      "recovery": "open.staging_removed",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "checkpoint.published",
+      "recovery": "recover.before_trim",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "checkpoint.published",
+      "recovery": "recover.trimmed",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "checkpoint.published",
+      "recovery": "recover.log_ready",
+      "control": "none",
+      "ack": true,
+      "applied_before_retry": true,
+      "kills": 2
+    },
+    {
+      "write": "commit.ack",
+      "recovery": null,
+      "control": "lost_frame",
+      "ack": true,
+      "applied_before_retry": null,
+      "kills": 1
+    },
+    {
+      "write": "commit.ack",
+      "recovery": null,
+      "control": "coherent_rollback",
+      "ack": true,
+      "applied_before_retry": null,
+      "kills": 1
+    }
+  ]
+}

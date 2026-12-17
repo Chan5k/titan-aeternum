@@ -1,0 +1,1 @@
+{"barriers": 8, "binary_sha256": "9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d", "final_index": 25, "maximum_observed_depth": 4, "operations": 32, "rejected_mutations": 9, "sql_oracle_required_separately": true, "trace_sha256": "c3ac942968404e56db192acae5b45a9cfc1187bf760a6820caee19398f0d6681", "voters": 5}

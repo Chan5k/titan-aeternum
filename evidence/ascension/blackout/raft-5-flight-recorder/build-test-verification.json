@@ -1,0 +1,51 @@
+{
+  "base_commit": "5b4bf4a1ef61514a93887a06670e369e253b8d22",
+  "collector_unit_counts": {
+    "fail": 0,
+    "pass": 7
+  },
+  "commands": [
+    "cargo build --locked --offline --jobs 2 --bin titan",
+    "cargo test --locked --offline --jobs 2 --features blackout-flight-recorder --lib raft::blackout::tests",
+    "cargo build --locked --offline --jobs 2 --features blackout-flight-recorder --bin titan",
+    "cargo build --release --locked --offline --jobs 2 --features blackout-flight-recorder --bin titan",
+    "python3 -B -m unittest -v test_flight_capture",
+    "python3 -B smoke_flight_status.py --default <isolated debug binary> --flight <isolated debug binary>"
+  ],
+  "debug_status_smoke": {
+    "default": {
+      "binary_sha256": "8e40e4f5b275539cc46f51ef9f357f52318414d553f4921789e9951f7bb080ce",
+      "diagnostic_exposed": false,
+      "native_record_kinds": [],
+      "observed_role": "leader"
+    },
+    "instrumented": {
+      "binary_sha256": "54c11f950c9754bc90af0ad71c3a3a4fe31eea65a6f2f96b02ab6c13aaf98a8d",
+      "diagnostic_exposed": true,
+      "native_record_kinds": [
+        "election_timeout"
+      ],
+      "observed_role": "leader"
+    }
+  },
+  "note": "Source proof hashes only; complete host build logs and binaries are deliberately not published.",
+  "recorder_unit_counts": {
+    "fail": 0,
+    "filtered": 100,
+    "pass": 3
+  },
+  "release_experiment_binary_sha256": "b1638bedabe25be092205f0187a48c91ad50a6075ea4bb74edc6ae37e3943018",
+  "sanitized_proof_source_hashes": {
+    "build.log": "a00abaa9dd18e685c80c8a93a287854841450210559b10b35dc195a01bf1688e",
+    "collector-tests.log": "7fa6fc794cd85ad0b45853e979d3c28725ece632c80323dd7115e066a236e0a1",
+    "default-build.log": "b5c4d7e29942bb24c34a1cca20badcbaef64ba5abbbe711b4fc2fd71d739c2a2",
+    "flight-build.log": "3c90e5e62712e5c79ec4d6db531e705d66875dd3992a0cd58358b5165a4ca3b2",
+    "flight-unit.log": "91ba12f76811ff23fd37f5a9f1d46bdbc3c7fcb459d6dbc208227be7352bd4f2",
+    "status-smoke.json": "8c49e7b4b037b89c802b9c9e72f3b82b7603eb500a3fd03a61c22db3e93e88f0"
+  },
+  "test_case_lines": [
+    "test raft::blackout::tests::repeated_rejections_are_one_responsive_peer_not_a_commit_quorum ... ok",
+    "test raft::blackout::tests::distinguishes_recognized_leader_traffic_from_other_peer_messages ... ok",
+    "test raft::blackout::tests::gaps_and_overwrites_are_bounded_and_need_no_sleep ... ok"
+  ]
+}

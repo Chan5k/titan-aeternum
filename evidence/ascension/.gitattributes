@@ -1,0 +1,4 @@
+* -text
+
+blackout/storage-bounds/phase5_failpoints.txt -text -whitespace
+blackout/worker-deadline/** -whitespace

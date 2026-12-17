@@ -1,0 +1,2 @@
+python3 -B stage/raft/native_raft.py --source-root base --binary target/release/titan --voters 5 --seed 4301 --out runs/raft-fault-5-a1/capture
+python3 -B stage/raft/verify_raft.py --voters 5 runs/raft-fault-5-a1/capture/events.jsonl

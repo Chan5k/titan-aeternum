@@ -1,0 +1,35 @@
+{
+  "diagnosis_scope": "experimental failure observation only, no verified recovery or final state for five ambiguous guarded writes",
+  "fixture_loopback_addresses_allowed": true,
+  "post_failure_status_counts": {
+    "missing": 0,
+    "not_exposed": 0,
+    "observed": 5,
+    "recorded": 5,
+    "rejected_schema": 0
+  },
+  "rules": [
+    "existing bounded credential/path/email/address patterns",
+    "duplicate JSON keys rejected",
+    "all guarded request IDs match synthetic run seed 4301",
+    "five exact source-controlled TIMEOUT advice literals contain token wording, not credential data",
+    "five post-failure rings and 65 scheduled sample rings passed strict numeric/fixed-enum schema",
+    "native lifecycle keys and vocabularies explicitly allowlisted"
+  ],
+  "sample_voter_rings": 65,
+  "scanned": {
+    "diagnostic-last-status.jsonl": {
+      "lines": 5,
+      "sha256": "5533ff1b30cb167fddda04a5420e5d2a2d7feae5716b0e86c42e697f4fb40d28"
+    },
+    "diagnostic-lifecycle.jsonl": {
+      "lines": 150,
+      "sha256": "28bfc07aaecb911013e317604a453114ed620663f5a01f9c57bcc395cac4a736"
+    },
+    "events.jsonl.gz": {
+      "lines": 4180,
+      "sha256": "da3f272f79e4e50ea0f619173f97189d5d71517c96643f6c4fda3e9807eb0493"
+    }
+  },
+  "static_timeout_advice_occurrences_exempted": 5
+}

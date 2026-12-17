@@ -19,10 +19,7 @@ fn invalid(message: impl Into<String>) -> io::Error {
 fn preflight(volume: &Locked) -> io::Result<(Stable, u64)> {
     let (j, e) = volume.probe_stores()?;
     let stable = Journal::preflight_lab(&j, volume.scope())?;
-    let applied = tx::lab::preflight(&e, volume.scope())?;
-    if applied > stable.commit_index {
-        return Err(invalid("typed lab Engine recovery cursor exceeds actual Journal commit"));
-    }
+    let applied = tx::lab::preflight(&e, volume.scope(), &stable)?;
     volume.verify_links()?;
     Ok((stable, applied))
 }

@@ -722,6 +722,10 @@ impl Engine {
     pub fn read_committed(&self, command: &Value) -> Outcome {
         let (text, params) = Self::read_args(command)?;
         let db = self.images[&self.state.head].as_ref();
+        #[cfg(feature = "convergence-typed-one-voter-lab")]
+        if self.is_lab() {
+            return sql::typed_serving_read(db, text, params);
+        }
         if let Some(cache) = &self.prepared_reads {
             return cache.read(db, text, params);
         }

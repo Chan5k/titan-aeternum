@@ -222,3 +222,49 @@ fn readonly_probe_rejects_wrong_volume_entry_and_unexpected_noop_before_repairs(
         f.refuses_unchanged(want);
     }
 }
+
+#[test]
+fn guarded_verify_accepts_lag_and_refuses_inconsistent_suffix_or_inventory_without_recovery() {
+    #[derive(serde::Serialize)]
+    struct Header {
+        version:u8, id:u64, members:Vec<u64>, term:u64, vote:Option<u64>, committed:u64,
+        length:u64, snapshot:Option<Value>, lab_scope:String,
+    }
+    fn key(i:u64)->Vec<u8> {
+        let mut k=b"raft/log/".to_vec();
+        k.extend_from_slice(&i.to_be_bytes());
+        k
+    }
+    let f=Fixture::new();
+    let data=f.init();
+    let scope=data["scope"].as_str().unwrap();
+    let mut store=Store::open(f.root().join("raft")).unwrap();
+    let h=Header {version:3,id:1,members:vec![1],term:1,vote:Some(1),committed:2,
+        length:2,snapshot:None,lab_scope:scope.into()};
+    let first=titan::raft::Entry {term:1,command:Value::Null};
+    let entry=|sql:&str| titan::raft::Entry {term:1,command:json!({
+        "format":"titan/typed-one-voter/log/v1","scope":scope,
+        "command":{"type":"sql","sql":sql,"params":[]}
+    })};
+    let create="CREATE TABLE wallet (id BIGINT PRIMARY KEY, bal NUMERIC(38,12))";
+    store.apply(&[(JOURNAL.to_vec(),Some(serde_json::to_vec(&h).unwrap())),
+        (key(1),Some(serde_json::to_vec(&first).unwrap())),
+        (key(2),Some(serde_json::to_vec(&entry(create)).unwrap()))]).unwrap();
+    let before=inventory(f.dir.path());
+    let out=f.verify();
+    assert!(out.status.success(),"{out:?}");
+    assert_eq!(serde_json::from_slice::<Value>(&out.stdout).unwrap(),json!({
+        "verified":true,"scope":scope,"committed":2,"applied":0
+    }));
+    assert_eq!(inventory(f.dir.path()),before);
+    store.apply(&[(key(2),Some(serde_json::to_vec(&entry("DELETE FROM no_table")).unwrap()))]).unwrap();
+    drop(store);
+    f.refuses_unchanged("committed Journal command 2 is invalid");
+
+    let o=Fixture::new();
+    o.init();
+    let mut engine=Store::open(o.root().join("engine")).unwrap();
+    engine.apply(&[(b"tx/image/99".to_vec(),Some(b"orphan image".to_vec()))]).unwrap();
+    drop(engine);
+    o.refuses_unchanged("Engine contains an extra logical key");
+}

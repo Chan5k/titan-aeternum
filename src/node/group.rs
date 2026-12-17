@@ -112,7 +112,7 @@ fn eligible(event: &Inbound) -> io::Result<Option<usize>> {
 
 // Introduce barriers only in a purpose-built disposable test binary.
 #[cfg(feature = "velocity-group-test-hooks")]
-fn gate(name: &str) -> io::Result<()> {
+fn gate(name: &str, inbox: Option<&mpsc::Receiver<Inbound>>) -> io::Result<()> {
     let Some(dir) = std::env::var_os("TITAN_GROUP_TEST_DIR").filter(|s| !s.is_empty()) else {
         return Ok(());
     };
@@ -120,10 +120,16 @@ fn gate(name: &str) -> io::Result<()> {
     let hold = dir.join(format!("{name}.hold"));
     if hold.try_exists()? {
         let ready = dir.join(format!("{name}.ready"));
-        std::fs::File::create_new(&ready)?;
+        let marker = std::fs::File::create_new(&ready)?;
         while hold.try_exists()? {
+            // While the actor is paused, communicate queue depth only. The
+            // harness sends the next client after observing each enqueue.
+            if let Some(inbox) = inbox {
+                marker.set_len(inbox.len() as u64)?;
+            }
             std::thread::sleep(Duration::from_millis(2));
         }
+        drop(marker);
         std::fs::remove_file(ready)?;
     }
     if dir.join(format!("{name}.fail")).try_exists()? {
@@ -159,7 +165,7 @@ impl Node {
             return self.client(first);
         }
         #[cfg(feature = "velocity-group-test-hooks")]
-        gate("collect")?;
+        gate("collect", Some(inbox))?;
         let deadline = first.received + Duration::from_micros(self.group.max_wait_us as u64);
         let mut batch = vec![first];
         let mut next = None;
@@ -287,7 +293,7 @@ impl Node {
             return Err(invalid("group missing durable journal frontier"));
         }
         #[cfg(feature = "velocity-group-test-hooks")]
-        gate("journal")?;
+        gate("journal", None)?;
         let mut cmds = Vec::with_capacity(p.count);
         for index in first..=end {
             let entry = self
@@ -319,7 +325,7 @@ impl Node {
             return Err(invalid("group missing durable Engine frontier"));
         }
         #[cfg(feature = "velocity-group-test-hooks")]
-        gate("durable")?;
+        gate("durable", None)?;
         self.engine.0 = Some(engine);
         self.metrics.engine_apply.record(start.elapsed());
         let stats = &mut self.group;

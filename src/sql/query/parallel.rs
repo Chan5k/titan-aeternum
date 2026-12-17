@@ -155,7 +155,7 @@ impl Database {
             simple(expr, params, &mut nodes, &mut literals)?;
         }
         let table = self.table(name).ok()?;
-        if table.cols.len() > MAX_COLUMNS || table.cols.iter().any(|c| c.name.len() > 128) {
+        if uuid::present(table) || table.cols.len() > MAX_COLUMNS || table.cols.iter().any(|c| c.name.len() > 128) {
             return None;
         }
         let mut filter = q.filter.clone()?;

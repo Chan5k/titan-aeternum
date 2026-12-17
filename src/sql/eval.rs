@@ -66,6 +66,11 @@ pub(super) fn cmp(a: &V, b: &V) -> R<Ordering> {
         (_, V::Null) => Ok(Less),
         (V::Bool(x), V::Bool(y)) => Ok(x.cmp(y)),
         (V::String(x), V::String(y)) => Ok(x.cmp(y)),
+        #[cfg(feature = "convergence-uuid-lab")]
+        (V::Object(_), V::Object(_)) => match (uuid::payload(a), uuid::payload(b)) {
+            (Some(x), Some(y)) => Ok(x.cmp(y)),
+            _ => Err("incompatible comparison".into()),
+        },
         (V::Number(_), V::Number(_)) => match (a.as_i64(), b.as_i64()) {
             (Some(i), Some(j)) => Ok(i.cmp(&j)),
             (Some(i), None) => Ok(int_float(i, number(b)?)),
@@ -82,6 +87,8 @@ pub(super) fn cmp(a: &V, b: &V) -> R<Ordering> {
 pub(super) fn encode(v: &V) -> String {
     match v {
         V::String(s) => format!("s{s}"),
+        #[cfg(feature = "convergence-uuid-lab")]
+        V::Object(_) if uuid::payload(v).is_some() => format!("u{}", uuid::payload(v).unwrap()),
         V::Bool(x) => if *x { "t" } else { "f" }.into(),
         V::Number(n) => {
             if let Some(i) = n.as_i64() {

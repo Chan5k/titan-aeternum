@@ -86,6 +86,7 @@ impl Access {
                     | (Kind::Real, V::Number(_))
                     | (Kind::Text, V::String(_))
                     | (Kind::Boolean, V::Bool(_))
+                    | (Kind::Uuid, V::Object(_))
             )
         {
             return Self::Sequential;
@@ -209,7 +210,8 @@ struct Reader<'a> {
     spill: bool,
 }
 
-pub(super) fn read(db: &Database, q: Query, params: &[V], mode: Mode) -> R<V> {
+pub(super) fn read(db: &Database, mut q: Query, params: &[V], mode: Mode) -> R<V> {
+    let has_uuid = cfg!(feature = "convergence-uuid-lab") && uuid::read_guard(&mut q, db, params)?;
     let reader = Reader {
         db,
         params,
@@ -233,10 +235,14 @@ pub(super) fn read(db: &Database, q: Query, params: &[V], mode: Mode) -> R<V> {
         }
         result => result?,
     };
-    result_json(r, mode)
+    result_json_typed(r, mode, has_uuid)
 }
 
 fn result_json(r: Relation, mode: Mode) -> R<V> {
+    result_json_typed(r, mode, false)
+}
+
+fn result_json_typed(mut r: Relation, mode: Mode, has_uuid: bool) -> R<V> {
     let mut plan = Vec::new();
     r.plan.emit(None, &mut plan);
     let columns: Vec<V> = r.fields.into_iter().map(|c| V::String(c.1)).collect();
@@ -244,6 +250,11 @@ fn result_json(r: Relation, mode: Mode) -> R<V> {
     result["plan"] = V::Array(plan);
     if mode == Mode::Run {
         result["columns"] = V::Array(columns);
+        if has_uuid {
+            for v in r.rows.iter_mut().flatten().filter(|v| v.is_object()) {
+                uuid::wire(v);
+            }
+        }
         result["rows"] = V::Array(r.rows.into_iter().map(V::Array).collect());
     }
     Ok(result)
@@ -1290,6 +1301,7 @@ fn choose_probe(l: &Relation, t: &Table, on: &Expr, active: bool) -> (Option<Pro
                     Kind::Real => v.is_f64(),
                     Kind::Text => v.is_string(),
                     Kind::Boolean => v.is_boolean(),
+                    Kind::Uuid => uuid::payload(v).is_some(),
                 }
         })
     {

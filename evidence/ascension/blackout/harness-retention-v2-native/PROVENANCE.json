@@ -1,0 +1,50 @@
+{
+  "archived_v2_blobs": {
+    "packet_manifest": "df40d143d47b57aa42d0e3e8dd4972490bb62494",
+    "portable_test": "6139da14e1c6abd13a113d8e74c0526f3c8d63d6",
+    "retention_patch": "fe8cb9751d5ae079d908f1bb48afff5434da8c88"
+  },
+  "draft_parent": "a439177be254d400b5e46ba9e526770d3ff14261",
+  "draft_pr": 11,
+  "exact_head": "9fa833056d5f754d4b6d808376c2a73b642608fc",
+  "exact_tree": "5673c5fe18779ea3cc75a698864a2e3347df1ee1",
+  "fresh_isolated_apply_forward_and_reverse_checks": "pass",
+  "fresh_native_run": {
+    "count": 1,
+    "end_utc": "2026-12-17T14:07:58Z",
+    "outer_timeout_seconds": 25,
+    "owned_cpu_affinity": 2,
+    "proof_sha256": "12765444f4e9ca79b4ddbaf24c328c23d0d07409aa85b59a5425c107daaa1431",
+    "start_utc": "2026-12-17T14:07:56Z",
+    "stderr_bytes": 0,
+    "verifier_exit": 0
+  },
+  "harness_archive_sha256": {
+    "packet_manifest": "8dee4dfdb33411dada7a836f477aba8b36f4d949df9bfbd83580f06102aac992",
+    "portable_test": "8841373960a2a1dc357241a010e6061a8a3c55104d4e0d872b4ec0d09d22666e",
+    "retention_patch": "f0a4e85eb6b617b2373da1557507eeab4f923fe8a0884f60b5bf79497bfc60fd"
+  },
+  "harness_base_blobs": {
+    "single.py": "98c387e0892d8fc6d4e1ea1370396be7fe339ee1",
+    "soak_raft.py": "7b3e0ee37b2961f04d7ac85a90b9e39f802f9e41"
+  },
+  "historical_five_guarded_requests": "unresolved; not reused or reconciled by this fixture",
+  "independent_read_only_inventory_witness_source_sha256": "5f9f7b43b28dc3380905539a4b60adf2f2111a3550cc0e7655edfc9136056539",
+  "native_pause_binary": {
+    "build": "cargo build --release --locked --offline --jobs 2 --features blackout-journal-split --bin titan",
+    "build_log_sha256_prior_isolated_run": "d0279d4dc1310074813cf4272d7ce6d9cce321a9855ab3dbd25c83038f5dc1ae",
+    "feature_patch_sha256_order": [
+      "bdaa0e3c7dfc88eeb1e10ce6a3a428fef4d740a043beaadbbf38a6215347ff3e",
+      "745aee45dab9fab2f4bf6e982fdd9a843f3378f68085db769b227d5dd8c2e9d4",
+      "9fb25bc3e7bf625c8caab43083021087748c42ae0f3768d1f8746e16e02f396e"
+    ],
+    "sha256": "4ebfb873318e1750853133c13ee8cb477721b41093908478f0775abc71e015c4",
+    "source_base": "5b4bf4a1ef61514a93887a06670e369e253b8d22",
+    "suite_helpers_sha256": {
+      "core_qualification_guarded_live.py": "5f42c4917f95747ab9788bf2447a1fa5e9d915bf1edac8bbefc9faa74aff6ccf",
+      "velocity_pipeline_live.py": "86842957be1f25ec21fc1becd4627b48902b2ce2e45b661907d8236eaf768ffa"
+    }
+  },
+  "privacy_screen": "Structured proof only, verified no raw SQL parameters/runtime guard strings, auth fields, personal paths or network identifiers.",
+  "read_only_witness_scope": "Stopped owned synthetic fixture, no raw commands, guard values or filenames released."
+}

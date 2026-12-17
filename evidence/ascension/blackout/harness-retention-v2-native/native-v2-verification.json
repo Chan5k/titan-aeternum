@@ -1,0 +1,67 @@
+{
+  "automatic_retries": 0,
+  "canonical_guard_body_sha256": "731d8997885d67d204dc38baecc3fc2d0b8e211efac6466e2d37e3a246e599c9",
+  "disposable_owned_output_removed": true,
+  "exact_source_vs_retained_inventory_match": true,
+  "failed_trace_no_complete": true,
+  "historical_requests_retried": 0,
+  "native_invocations": 1,
+  "observed_proposal_index": 4,
+  "one_exact_synthetic_body_match": true,
+  "opted_in_affinity_count": 2,
+  "pre_copy_process_status_checked": true,
+  "reproduced_native": {
+    "auto_retry": false,
+    "complete": false,
+    "confirmed_stopped": 5,
+    "guard_evidence_sha256": "da6b5d83df566806df2b0ae3e5a12afc028d8880a2dce63a2e91ff06c621569f",
+    "native_binary_sha256": "4ebfb873318e1750853133c13ee8cb477721b41093908478f0775abc71e015c4",
+    "observed_guarded_requests": 1,
+    "retained_bytes": 126510,
+    "retained_files": 40,
+    "retained_voters": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "strict_failure": "ambiguous batch 1",
+    "test_fixture_disposal": "owned temporary output removed by the test"
+  },
+  "response_class": "ambiguous/TIMEOUT",
+  "retained_inventory": [
+    {
+      "bytes": 25394,
+      "files": 8,
+      "tree_sha256": "33083a46592acb001ba0fce1c859adb78bdf7cfdfdb47324753d5fcb4e4ce833",
+      "voter": 1
+    },
+    {
+      "bytes": 24934,
+      "files": 8,
+      "tree_sha256": "8bcbaa832b5bc4748e6b74d4ffc782f90c31243acfe8ce3177afbfe808521d95",
+      "voter": 2
+    },
+    {
+      "bytes": 25394,
+      "files": 8,
+      "tree_sha256": "d74cad6da7a8d368477cb616476cfbfeba346ea90d7fb3af1c726330873070cb",
+      "voter": 3
+    },
+    {
+      "bytes": 25394,
+      "files": 8,
+      "tree_sha256": "1124fbe37ce7738dd142eec1157baf9b316315f5b95a5ea62ae53c4368a89ac6",
+      "voter": 4
+    },
+    {
+      "bytes": 25394,
+      "files": 8,
+      "tree_sha256": "0693a2f9bf3f52f61f132c1855d7907029febac8410c66de14ecf608362480d1",
+      "voter": 5
+    }
+  ],
+  "retention_and_postcheck_ns": 8644006,
+  "stopped_before_retention": 5
+}

@@ -1,0 +1,1 @@
+{"allowed_payload_events": 19, "captured_sha256": "102c50b4b2b8b3551eacc5fc922c90e747b3349e0a7a9ae4f68837e75b09b5f7", "credentials_addresses_paths_or_unexpected_fields_in_screen": false, "logical_effects_replayed": 8, "reconciled_arm_effects": {"discarded_response": 1, "superseded_then_retried": 1}}

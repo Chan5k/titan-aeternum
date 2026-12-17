@@ -1,0 +1,15 @@
+
+running 1 test
+{"commit":0,"detail":"Durable state loaded; replayed 0 entries","kind":"startup","node":1,"role":"follower","term":0,"ts_ms":1797512968479}
+{"commit":1,"detail":"leader in term 1; leader 1","kind":"role","node":1,"role":"leader","term":1,"ts_ms":1797512968479}
+{"commit":1,"detail":"#1 noop applied","kind":"commit","node":1,"role":"leader","term":1,"ts_ms":1797512968479}
+{"commit":2,"detail":"#2 CREATE applied","kind":"commit","node":1,"role":"leader","term":1,"ts_ms":1797512968479}
+{"commit":3,"detail":"#3 INSERT applied","kind":"commit","node":1,"role":"leader","term":1,"ts_ms":1797512968479}
+
+thread 'indexed-read-0' (577) panicked at src/node/parallel.rs:85:21:
+worker test panic
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test node::parallel::tests::timeout_receiver_cancellation_panic_and_reclamation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.00s
+

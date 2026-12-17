@@ -68,6 +68,8 @@ enum Reference {
     PairKey { uuid_pair_key: String },
     #[cfg(feature = "convergence-uuid-composite-fk-lab")]
     PairNoAction { uuid_pair_no_action: fk_composite::Target },
+    #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+    PairCascade { uuid_pair_cascade: fk_composite::Target },
 }
 impl Reference {
     fn target(&self) -> Option<(&str, &str)> {
@@ -77,21 +79,35 @@ impl Reference {
             Self::Cascade { cascade: (parent, column) } => Some((parent, column)),
             #[cfg(feature = "convergence-uuid-composite-fk-lab")]
             Self::PairKey { .. } | Self::PairNoAction { .. } => None,
+            #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+            Self::PairCascade { .. } => None,
         }
     }
 
     #[cfg(feature = "convergence-typed-sql-lab")]
     fn parent(&self) -> Option<&str> {
         #[cfg(feature = "convergence-uuid-composite-fk-lab")]
-        if let Self::PairNoAction { uuid_pair_no_action } = self {
-            return Some(&uuid_pair_no_action.parent);
+        if let Some(target) = self.uuid_pair() {
+            return Some(&target.parent);
         }
         self.target().map(|(parent, _)| parent)
     }
 
     #[cfg(feature = "convergence-typed-sql-lab")]
     fn cascades(&self) -> bool {
+        #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+        if matches!(self, Self::PairCascade { .. }) { return true; }
         matches!(self, Self::Cascade { .. })
+    }
+
+    #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+    fn uuid_pair(&self) -> Option<&fk_composite::Target> {
+        match self {
+            Self::PairNoAction { uuid_pair_no_action } => Some(uuid_pair_no_action),
+            #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+            Self::PairCascade { uuid_pair_cascade } => Some(uuid_pair_cascade),
+            _ => None,
+        }
     }
 }
 

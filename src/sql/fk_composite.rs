@@ -3,7 +3,7 @@
 use super::*;
 
 const VISIT_LIMIT: usize = 32_768;
-type Pair = [u128; 2];
+pub(super) type Pair = [u128; 2];
 type Rows = BTreeMap<String, Arc<Row>>;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -18,7 +18,7 @@ fn position(cols: &[Column], name: &str) -> R<usize> {
     cols.iter().position(|c| c.name == name).ok_or_else(|| format!("unknown composite UUID column {name}"))
 }
 
-fn slots(cols: &[Column], first: usize, second: &str, key: bool) -> R<[usize; 2]> {
+pub(super) fn slots(cols: &[Column], first: usize, second: &str, key: bool) -> R<[usize; 2]> {
     let second = position(cols, second)?;
     let pair = [first, second];
     if first == second || pair.iter().any(|&i| cols[i].kind != Kind::Uuid) {
@@ -43,7 +43,7 @@ fn declared_key(cols: &[Column]) -> R<Option<[usize; 2]>> {
     Ok(found)
 }
 
-fn target_slots(parent: &Table, target: &Target) -> R<[usize; 2]> {
+pub(super) fn target_slots(parent: &Table, target: &Target) -> R<[usize; 2]> {
     let p = [parent.column(&target.columns[0])?, parent.column(&target.columns[1])?];
     if declared_key(&parent.cols)? != Some(p) {
         return Err("composite UUID foreign key requires the declared ordered candidate key".into());
@@ -55,7 +55,7 @@ pub(super) fn check_definition(db: &Database, name: &str, cols: &[Column]) -> R<
     declared_key(cols)?;
     let mut references = 0;
     for (i, c) in cols.iter().enumerate() {
-        if let Some(Reference::PairNoAction { uuid_pair_no_action: target }) = &c.reference {
+        if let Some(target) = c.reference.as_ref().and_then(Reference::uuid_pair) {
             references += 1;
             if references > 1 {
                 return Err("only one composite UUID reference per table is supported".into());
@@ -73,7 +73,7 @@ pub(super) fn check_definition(db: &Database, name: &str, cols: &[Column]) -> R<
 pub(super) fn reject_drop(db: &Database, parent: &str) -> R<()> {
     for (child, t) in &db.tables {
         for c in &t.cols {
-            if let Some(Reference::PairNoAction { uuid_pair_no_action: target }) = &c.reference {
+            if let Some(target) = c.reference.as_ref().and_then(Reference::uuid_pair) {
                 if target.parent == parent {
                     return Err(format!("composite foreign key from {child} references {parent}"));
                 }
@@ -83,7 +83,7 @@ pub(super) fn reject_drop(db: &Database, parent: &str) -> R<()> {
     Ok(())
 }
 
-fn pair(row: &[V], slots: [usize; 2]) -> R<Option<Pair>> {
+pub(super) fn pair(row: &[V], slots: [usize; 2]) -> R<Option<Pair>> {
     let a = row.get(slots[0]).ok_or("bad composite UUID row width")?;
     let b = row.get(slots[1]).ok_or("bad composite UUID row width")?;
     // SQL MATCH SIMPLE: any null component bypasses the tuple lookup.
@@ -162,8 +162,8 @@ fn validate(db: &Database, delta: Option<&Delta<'_>>) -> R<()> {
     // postimage reopenable. Applying a budget only to affected tables could
     // allow two disjoint valid changes whose joint cold audit exceeds it.
     if delta.is_some_and(|d| !db.tables.iter().any(|(name, table)| {
-        d.changed(name) && table.cols.iter().any(|c| matches!(c.reference.as_ref(),
-            Some(Reference::PairKey { .. } | Reference::PairNoAction { .. })))
+        d.changed(name) && table.cols.iter().any(|c| c.reference.as_ref().is_some_and(|r|
+            matches!(r, Reference::PairKey { .. }) || r.uuid_pair().is_some()))
     })) {
         return Ok(());
     }
@@ -176,7 +176,7 @@ fn validate(db: &Database, delta: Option<&Delta<'_>>) -> R<()> {
     }
     for (child, table) in &db.tables {
         for (i, c) in table.cols.iter().enumerate() {
-            let Some(Reference::PairNoAction { uuid_pair_no_action: target }) = &c.reference else {
+            let Some(target) = c.reference.as_ref().and_then(Reference::uuid_pair) else {
                 continue;
             };
             let parent = target.parent.as_str();

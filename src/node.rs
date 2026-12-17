@@ -23,7 +23,7 @@ use titan::tx::Engine;
 use tokio::net::TcpListener;
 use tokio::sync::{mpsc, oneshot};
 use tokio::time::{interval, MissedTickBehavior};
-use transport::{Link, Network};
+use transport::{Link, Network, Route};
 
 const TICK: Duration = Duration::from_millis(50);
 const PROPOSAL_TIMEOUT: Duration = Duration::from_secs(5);
@@ -40,6 +40,12 @@ struct Envelope {
 }
 enum Inbound {
     Client(Envelope),
+    Stream {
+        from: u64,
+        rpc: Rpc,
+        generation: Option<u64>,
+        route: Route,
+    },
     Peer {
         from: u64,
         rpc: Rpc,
@@ -159,7 +165,10 @@ impl Node {
         let quorum = voters.len() / 2 + 1;
         let group = group::Batches::load(voters.len())?;
         let (journal, stable) = Journal::open(&cfg.data.join("raft"), cfg.id, &voters)?;
-        let raft = Raft::try_new(cfg.id, voters, stable, rand::random()).map_err(crate::invalid)?;
+        let mut raft = Raft::try_new(cfg.id, voters, stable, rand::random()).map_err(crate::invalid)?;
+        if network.pipeline {
+            raft.enable_pull_replication();
+        }
         let mut engine = Engine::open(cfg.data.join("engine"))?;
         if std::env::var("TITAN_INCREMENTAL_SQL").as_deref() == Ok("1") {
             engine.enable_incremental();
@@ -175,7 +184,7 @@ impl Node {
             .peers
             .iter()
             .filter(|(id, _)| **id != cfg.id)
-            .map(|(&id, addr)| (id, Link::new(addr.clone(), network.clone())))
+            .map(|(&id, addr)| (id, Link::new(id, addr.clone(), network.clone())))
             .collect();
         let last_role = (raft.role, raft.stable.current_term, raft.leader_id);
         let mut node = Self {
@@ -242,6 +251,8 @@ impl Node {
             self.metrics
                 .sample(&self.network.counters, self.pending.len(), self.internal);
         json!({
+            "raft_pipeline":self.network.pipeline,
+            "replication_tx_frame_bytes":self.network.counters.replication_tx.load(std::sync::atomic::Ordering::Relaxed),
             "id":raft.id, "role":role(raft.role), "leader_id":raft.leader_id,
             "term":stable.current_term, "voted_for":stable.voted_for,
             "commit_index":stable.commit_index, "applied_index":self.engine.applied_index(),
@@ -610,6 +621,12 @@ impl Node {
         // Install the durably published snapshot before acknowledging it or applying a suffix.
         self.restore_snapshot()?;
         self.emit(actions);
+        // No pipelined send can precede the same persist/restore boundary.
+        if self.network.pipeline {
+            for link in self.links.values_mut() {
+                link.pump(&self.raft)?;
+            }
+        }
         let state = (
             self.raft.role,
             self.raft.stable.current_term,
@@ -656,18 +673,34 @@ impl Node {
     fn receive(&mut self, event: Inbound) -> io::Result<()> {
         match event {
             Inbound::Client(envelope) => self.client(envelope),
-            Inbound::Peer {
-                from,
-                rpc,
-                generation,
-            } => {
-                let Some(rpc) = self
-                    .links
-                    .get_mut(&from)
-                    .and_then(|link| link.accept(from, rpc, generation))
-                else {
+            Inbound::Peer { from, rpc, generation } => self.receive(Inbound::Stream {
+                from, rpc, generation, route: Route::Legacy,
+            }),
+            Inbound::Stream { from, rpc, generation, route } => {
+                let Some(link) = self.links.get_mut(&from) else { return Ok(()) };
+                let Some((rpc, route)) = link.accept(from, rpc, generation, route) else {
                     return Ok(());
                 };
+                match route {
+                    Route::Request(tx) => {
+                        // Exactly one request-bound reply. Drop the channel (close the
+                        // stream) on invalid input, journal/restore or apply failure.
+                        let mut replies = self.raft.step(from, rpc);
+                        self.flush(vec![])?;
+                        if let Some((to, reply)) = replies.pop() {
+                            if to == from && replies.is_empty() {
+                                self.links.get_mut(&from).unwrap().reply_stream(tx, reply);
+                            }
+                        }
+                        return Ok(());
+                    }
+                    Route::Response(ticket) => {
+                        if !link.complete(&self.raft, ticket, &rpc) {
+                            return Ok(());
+                        }
+                    }
+                    Route::Legacy => {}
+                }
                 let ack = match &rpc {
                     Rpc::ReadAck {
                         term,
@@ -747,7 +780,14 @@ async fn shutdown_signal(_background: bool) -> io::Result<()> {
 
 pub async fn run(cfg: Config, credentials: Credentials) -> io::Result<()> {
     let (sender, inbox) = mpsc::channel(64);
-    let network = Arc::new(Network::new(credentials, sender, cfg.id, cfg.internal));
+    let mut network = Network::new(credentials, sender, cfg.id, cfg.internal);
+    network.pipeline = match std::env::var("TITAN_RAFT_PIPELINE") {
+        Err(std::env::VarError::NotPresent) => false,
+        Ok(v) if v == "0" => false,
+        Ok(v) if v == "1" => true,
+        _ => return Err(crate::invalid("TITAN_RAFT_PIPELINE must be 0 or 1")),
+    };
+    let network = Arc::new(network);
     let mut node = Node::open(&cfg, network.clone())?;
     let listener = TcpListener::bind(cfg.bind).await?;
     node.event(

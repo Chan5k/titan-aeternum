@@ -1,0 +1,19 @@
+{
+  "sha256": "fb957843b4bb82fe8e2d21275142c2ae4274795905a4f4c3b5ef5f9c4988f202",
+  "binary_sha256": "be3d0e7dbeef313219c6bd1fde1243cd64f2cf4978c92bc271941c0cbabceadd",
+  "mixed_calls": 96,
+  "native_milestones": 21,
+  "rejected_controls": [
+    "omitted_reopen",
+    "false_unconfirmed_ack",
+    "declared_late_success",
+    "no_stream_reuse",
+    "excessive_pipeline",
+    "missing_apply",
+    "duplicate_index",
+    "no_wire_overlap",
+    "wrong_retry",
+    "minority_commit",
+    "regressed_state"
+  ]
+}

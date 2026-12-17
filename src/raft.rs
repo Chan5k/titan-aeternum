@@ -256,6 +256,7 @@ pub struct Raft {
     pub next_index: BTreeMap<u64, u64>,
     peers: Vec<u64>,
     majority: usize,
+    pull_replication: bool,
     votes: BTreeSet<u64>,
     responsive: BTreeSet<u64>,
     rng: Rng,
@@ -296,6 +297,7 @@ impl Raft {
             next_index: BTreeMap::new(),
             peers: members,
             majority,
+            pull_replication: false,
             votes: BTreeSet::new(),
             responsive: BTreeSet::new(),
             rng: Rng(seed ^ id.wrapping_mul(0xa0761d6478bd642f)),
@@ -443,15 +445,40 @@ impl Raft {
         ))
     }
 
+    /// Switch the driver to pull mode before its first tick. It then owns
+    /// heartbeats and append/snapshot scheduling after every durability barrier.
+    /// Votes, reads and follower replies still use normal Actions.
+    pub fn enable_pull_replication(&mut self) {
+        self.pull_replication = true;
+    }
+
     fn broadcast(&self) -> Actions {
+        if self.pull_replication {
+            return vec![];
+        }
         self.peers
             .iter()
             .map(|&peer| (peer, self.packet(peer)))
             .collect()
     }
 
+    /// Build a speculative packet without moving confirmed peer progress.
+    /// The caller must fence replies to the exact request and incarnation.
+    pub fn replication_packet(&self, peer: u64, next: u64) -> Option<Rpc> {
+        if self.role != Role::Leader
+            || next < *self.next_index.get(&peer)?
+            || next > self.stable.last_index() + 1
+        {
+            return None;
+        }
+        Some(self.packet_after(peer, next - 1))
+    }
+
     fn packet(&self, peer: u64) -> Rpc {
-        let prev_index = self.next_index[&peer] - 1;
+        self.packet_after(peer, self.next_index[&peer] - 1)
+    }
+
+    fn packet_after(&self, peer: u64, prev_index: u64) -> Rpc {
         if prev_index < self.stable.base_index() {
             return self.snapshot_packet(peer);
         }
@@ -461,13 +488,15 @@ impl Raft {
             .expect("next index after local log");
         let mut size = 0usize;
         let mut entries = Vec::new();
-        for e in self.stable.log[(prev_index - self.stable.base_index()) as usize..]
-            .iter()
-            .take(MAX_BATCH)
-        {
+        let suffix = &self.stable.log[(prev_index - self.stable.base_index()) as usize..];
+        for e in suffix.iter().take(MAX_BATCH) {
             // A single large command is indivisible: the transport must
             // cap proposals below its own frame budget, before replication.
-            size = size.saturating_add(serde_json::to_vec(e).map_or(usize::MAX, |v| v.len()));
+            // Do not serialize a lone proposal just to estimate the size of
+            // a batch that cannot be split. Transport still bounds the frame.
+            if suffix.len() > 1 {
+                size = size.saturating_add(serde_json::to_vec(e).map_or(usize::MAX, |v| v.len()));
+            }
             if !entries.is_empty() && size > MAX_BATCH_BYTES {
                 break;
             }
@@ -675,6 +704,9 @@ impl Raft {
                 index.clamp(matched + 1, prev)
             };
             self.next_index.insert(peer, probe);
+            if self.pull_replication {
+                return vec![];
+            }
             return vec![(peer, self.packet(peer))];
         }
         if index <= matched || index > self.stable.last_index() {
@@ -697,7 +729,7 @@ impl Raft {
             self.dirty = true;
             return self.broadcast();
         }
-        if index < self.stable.last_index() {
+        if !self.pull_replication && index < self.stable.last_index() {
             return vec![(peer, self.packet(peer))];
         }
         vec![]

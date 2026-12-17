@@ -107,6 +107,35 @@ class TestEffectiveCatalog(unittest.TestCase):
         self.assertEqual(ctx.exception.details["sqlstates"],["22012"])
         self.assertNotIn("hidden",repr(ctx.exception.details))
 
+    def test_git_object_read_enforces_local_only_policy(self):
+        inherited={"GIT_ALLOW_PROTOCOL":"https:ssh","GIT_NO_LAZY_FETCH":"0",
+                   "GIT_TERMINAL_PROMPT":"1","GIT_NO_REPLACE_OBJECTS":"0",
+                   "GIT_DIR":"/not-the-supplied-repository","GIT_CONFIG_COUNT":"1",
+                   "GIT_ASKPASS":"unwanted-adapter","REHEARSAL_SENTINEL":"ordinary-value"}
+        repo=Path("/fixture")
+        cp=subprocess.CompletedProcess([],0,b"known local blob",b"")
+        with patch.dict(b.os.environ,inherited),patch.object(b.subprocess,"run",return_value=cp) as process:
+            self.assertEqual(b.git(repo,"cat-file","blob","a"*40),b"known local blob")
+        process.assert_called_once()
+        (argv,),opts=process.call_args
+        self.assertEqual(argv,["git","--no-optional-locks","-C",str(repo),"cat-file","blob","a"*40])
+        self.assertEqual({k:v for k,v in opts["env"].items() if k.startswith("GIT_")},
+                         dict(GIT_ALLOW_PROTOCOL="",GIT_NO_LAZY_FETCH="1",
+                              GIT_TERMINAL_PROMPT="0",GIT_NO_REPLACE_OBJECTS="1"))
+        self.assertEqual(opts["env"]["REHEARSAL_SENTINEL"],"ordinary-value")
+        self.assertEqual(opts["stdin"],subprocess.DEVNULL)
+        self.assertEqual(opts["timeout"],10)
+
+    def test_missing_local_object_refuses_without_network_command_fallback(self):
+        unavailable=subprocess.CompletedProcess([],128,b"",b"untrusted possibly sensitive Git diagnostic")
+        with patch.object(b.subprocess,"run",return_value=unavailable) as process:
+            with self.assertRaisesRegex(b.Refused,"unavailable locally") as ctx:
+                b.git(Path("/fixture"),"cat-file","blob","a"*40)
+            with self.assertRaisesRegex(b.Refused,"unsupported Git command"):
+                b.git(Path("/fixture"),"fetch")
+        process.assert_called_once()
+        self.assertEqual(ctx.exception.details,{"git_step":"cat-file"})
+
     def test_catalog_profile_drifts_fail(self):
         cat=dict(catalog_version=1,schema="public",
                  profile=dict(server_version_num=b.SERVER,encoding="UTF8",datcollate="C",datctype="C"),

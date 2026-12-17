@@ -144,12 +144,20 @@ def audit_blob(name,oid,blob,entry):
 
 
 def git(repo,*args):
-    # Read exact objects. No checkout, filters, submodules, source script execution or network.
+    # This fixture reads exact local objects only. Incomplete/promisor
+    # clones must fail; neither lazy hydration nor any transport is allowed.
+    must(args and args[0] in {"rev-parse","show","ls-tree","cat-file"},
+         "unsupported Git command in local-only rehearsal")
     env={k:v for k,v in os.environ.items() if not k.startswith("GIT_")}
-    env["GIT_NO_REPLACE_OBJECTS"]="1"
-    result=subprocess.run(["git","--no-optional-locks","-C",str(repo),*args],env=env,
-                          stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10)
-    must(result.returncode==0,"pinned source object unavailable",git_step=args[0])
+    env.update(GIT_NO_REPLACE_OBJECTS="1",GIT_NO_LAZY_FETCH="1",
+               GIT_ALLOW_PROTOCOL="",GIT_TERMINAL_PROMPT="0")
+    try:
+        result=subprocess.run(["git","--no-optional-locks","-C",str(repo),*args],env=env,
+                              stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE,timeout=10)
+    except subprocess.TimeoutExpired as e:
+        raise Refused("local Git object read timed out",git_step=args[0]) from e
+    must(result.returncode==0,"pinned source object unavailable locally",git_step=args[0])
     return result.stdout
 
 

@@ -1,0 +1,1 @@
+{"safe_files": [{"lines": 12300, "path": "capture/events.jsonl.gz", "sha256": "9c1a6eeea0c77f7f528a49ae66c855c60b2da8a0687ff21d8e1d1427394e6080"}], "scan": "bounded text checks; review raw fields before sharing"}

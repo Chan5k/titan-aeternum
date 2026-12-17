@@ -443,3 +443,6 @@ mod incremental_sql;
 
 #[cfg(target_os = "linux")]
 pub(super) mod checkpoint_generation;
+
+#[cfg(target_os = "linux")]
+mod metadata;

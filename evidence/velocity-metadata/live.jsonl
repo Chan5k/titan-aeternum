@@ -1,0 +1,157 @@
+{"candidate": "7e150f09ec675aa2e4e6f5dc06e4aa7a6a2dfdda382d84d80e1ccd149e8cfbe8", "check": "binaries", "prior": "24749d5816a46f5adbf8fc03196f44c67963506d2e75cb35155b96dc4ad4363f"}
+{"check": "native_apply", "engine_wal_B": 45853, "index": 133, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 55, "values_B": 45392}
+{"check": "native_apply", "engine_wal_B": 45862, "index": 134, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 52, "values_B": 45401}
+{"check": "native_apply", "engine_wal_B": 45952, "index": 135, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 46, "values_B": 45491}
+{"check": "native_apply", "engine_wal_B": 45963, "index": 136, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 60, "values_B": 45502}
+{"check": "native_apply", "engine_wal_B": 46052, "index": 137, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 43, "values_B": 45591}
+{"check": "native_apply", "engine_wal_B": 46060, "index": 138, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 47, "values_B": 45599}
+{"check": "native_apply", "engine_wal_B": 46144, "index": 139, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 70, "values_B": 45682}
+{"check": "native_apply", "engine_wal_B": 46151, "index": 140, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 52, "values_B": 45689}
+{"check": "native_apply", "engine_wal_B": 46228, "index": 141, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 50, "values_B": 45766}
+{"check": "native_apply", "engine_wal_B": 46230, "index": 142, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 43, "values_B": 45768}
+{"check": "native_apply", "engine_wal_B": 46313, "index": 143, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 52, "values_B": 45851}
+{"check": "native_apply", "engine_wal_B": 46308, "index": 144, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 49, "values_B": 45846}
+{"check": "native_apply", "engine_wal_B": 46393, "index": 145, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 45, "values_B": 45931}
+{"check": "native_apply", "engine_wal_B": 46398, "index": 146, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 51, "values_B": 45936}
+{"check": "native_apply", "engine_wal_B": 46480, "index": 147, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 48, "values_B": 46018}
+{"check": "native_apply", "engine_wal_B": 46492, "index": 148, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 53, "values_B": 46030}
+{"check": "native_apply", "engine_wal_B": 46574, "index": 149, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 59, "values_B": 46112}
+{"check": "native_apply", "engine_wal_B": 46568, "index": 150, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 50, "values_B": 46106}
+{"check": "native_apply", "engine_wal_B": 46647, "index": 151, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 50, "values_B": 46185}
+{"check": "native_apply", "engine_wal_B": 46649, "index": 152, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 59, "values_B": 46187}
+{"check": "native_apply", "engine_wal_B": 46739, "index": 153, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 72, "values_B": 46277}
+{"check": "native_apply", "engine_wal_B": 46741, "index": 154, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 67, "values_B": 46279}
+{"check": "native_apply", "engine_wal_B": 46824, "index": 155, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 69, "values_B": 46362}
+{"check": "native_apply", "engine_wal_B": 46830, "index": 156, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 45, "values_B": 46368}
+{"check": "native_apply", "engine_wal_B": 46917, "index": 157, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 49, "values_B": 46455}
+{"check": "native_apply", "engine_wal_B": 46921, "index": 158, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 46, "values_B": 46459}
+{"check": "native_apply", "engine_wal_B": 46998, "index": 159, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 50, "values_B": 46536}
+{"check": "native_apply", "engine_wal_B": 47004, "index": 160, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 124, "values_B": 46542}
+{"check": "native_apply", "engine_wal_B": 47089, "index": 161, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 52, "values_B": 46627}
+{"check": "native_apply", "engine_wal_B": 47083, "index": 162, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 98, "values_B": 46621}
+{"check": "native_apply", "engine_wal_B": 47163, "index": 163, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 398, "values_B": 46701}
+{"check": "native_apply", "engine_wal_B": 47169, "index": 164, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 54, "values_B": 46707}
+{"check": "native_apply", "engine_wal_B": 47251, "index": 165, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 87, "values_B": 46789}
+{"check": "native_apply", "engine_wal_B": 47255, "index": 166, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 57, "values_B": 46793}
+{"check": "native_apply", "engine_wal_B": 47336, "index": 167, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 47, "values_B": 46874}
+{"check": "native_apply", "engine_wal_B": 47331, "index": 168, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 66, "values_B": 46869}
+{"check": "native_apply", "engine_wal_B": 47420, "index": 169, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 64, "values_B": 46958}
+{"check": "native_apply", "engine_wal_B": 47423, "index": 170, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 75, "values_B": 46961}
+{"check": "native_apply", "engine_wal_B": 47505, "index": 171, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 48, "values_B": 47043}
+{"check": "native_apply", "engine_wal_B": 47506, "index": 172, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 70, "values_B": 47044}
+{"check": "native_apply", "engine_wal_B": 47581, "index": 173, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 47, "values_B": 47119}
+{"check": "native_apply", "engine_wal_B": 47590, "index": 174, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 112, "values_B": 47128}
+{"check": "native_apply", "engine_wal_B": 47667, "index": 175, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 43, "values_B": 47205}
+{"check": "native_apply", "engine_wal_B": 47676, "index": 176, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 72, "values_B": 47214}
+{"check": "native_apply", "engine_wal_B": 47751, "index": 177, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 82, "values_B": 47289}
+{"check": "native_apply", "engine_wal_B": 47747, "index": 178, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 71, "values_B": 47285}
+{"check": "native_apply", "engine_wal_B": 47829, "index": 179, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 48, "values_B": 47367}
+{"check": "native_apply", "engine_wal_B": 47821, "index": 180, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 86, "values_B": 47359}
+{"check": "native_apply", "engine_wal_B": 47902, "index": 181, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 47, "values_B": 47440}
+{"check": "native_apply", "engine_wal_B": 47904, "index": 182, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 45, "values_B": 47442}
+{"check": "native_apply", "engine_wal_B": 47987, "index": 183, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 96, "values_B": 47525}
+{"check": "native_apply", "engine_wal_B": 47980, "index": 184, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 64, "values_B": 47518}
+{"check": "native_apply", "engine_wal_B": 48068, "index": 185, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 67, "values_B": 47606}
+{"check": "native_apply", "engine_wal_B": 48067, "index": 186, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 42, "values_B": 47605}
+{"check": "native_apply", "engine_wal_B": 48149, "index": 187, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 63, "values_B": 47687}
+{"check": "native_apply", "engine_wal_B": 48151, "index": 188, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 40, "values_B": 47689}
+{"check": "native_apply", "engine_wal_B": 48229, "index": 189, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 93, "values_B": 47767}
+{"check": "native_apply", "engine_wal_B": 48235, "index": 190, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 74, "values_B": 47773}
+{"check": "native_apply", "engine_wal_B": 48322, "index": 191, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 105, "values_B": 47860}
+{"check": "native_apply", "engine_wal_B": 48317, "index": 192, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 76, "values_B": 47855}
+{"check": "native_apply", "engine_wal_B": 48399, "index": 193, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 72, "values_B": 47937}
+{"check": "native_apply", "engine_wal_B": 48400, "index": 194, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 233, "values_B": 47938}
+{"check": "native_apply", "engine_wal_B": 48488, "index": 195, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 135, "values_B": 48026}
+{"check": "native_apply", "engine_wal_B": 48488, "index": 196, "keys_B": 30, "mode": "v3", "row_B": 56, "staging_us": 78, "values_B": 48026}
+{"check": "native_median", "engine_wal_B": 47210.0, "keys_B": 30.0, "mode": "v3", "n": 64, "row_B": 56.0, "staging_us": 58.0, "values_B": 46748.0}
+{"check": "migrate", "exit_code": 0, "matched_stderr": null}
+{"check": "idempotent", "exit_code": 0, "matched_stderr": null}
+{"check": "old_binary_rejected", "exit_code": 1, "matched_stderr": "unsupported transaction metadata version"}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 133, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 14, "values_B": 660}
+{"check": "native_apply", "engine_wal_B": 1258, "index": 134, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 12, "values_B": 658}
+{"check": "native_apply", "engine_wal_B": 1265, "index": 135, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 9, "values_B": 665}
+{"check": "native_apply", "engine_wal_B": 1262, "index": 136, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 9, "values_B": 662}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 137, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 7, "values_B": 660}
+{"check": "native_apply", "engine_wal_B": 1261, "index": 138, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 661}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 139, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 7, "values_B": 659}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 140, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 659}
+{"check": "native_apply", "engine_wal_B": 1258, "index": 141, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 657}
+{"check": "native_apply", "engine_wal_B": 1263, "index": 142, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 662}
+{"check": "native_apply", "engine_wal_B": 1265, "index": 143, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 8, "values_B": 664}
+{"check": "native_apply", "engine_wal_B": 1256, "index": 144, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 655}
+{"check": "native_apply", "engine_wal_B": 1263, "index": 145, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 8, "values_B": 662}
+{"check": "native_apply", "engine_wal_B": 1263, "index": 146, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 662}
+{"check": "native_apply", "engine_wal_B": 1257, "index": 147, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 656}
+{"check": "native_apply", "engine_wal_B": 1264, "index": 148, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 663}
+{"check": "native_apply", "engine_wal_B": 1258, "index": 149, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 657}
+{"check": "native_apply", "engine_wal_B": 1257, "index": 150, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 656}
+{"check": "native_apply", "engine_wal_B": 1255, "index": 151, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 654}
+{"check": "native_apply", "engine_wal_B": 1264, "index": 152, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 663}
+{"check": "native_apply", "engine_wal_B": 1265, "index": 153, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 664}
+{"check": "native_apply", "engine_wal_B": 1262, "index": 154, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 661}
+{"check": "native_apply", "engine_wal_B": 1259, "index": 155, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 658}
+{"check": "native_apply", "engine_wal_B": 1263, "index": 156, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 662}
+{"check": "native_apply", "engine_wal_B": 1265, "index": 157, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 664}
+{"check": "native_apply", "engine_wal_B": 1267, "index": 158, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 666}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 159, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 659}
+{"check": "native_apply", "engine_wal_B": 1261, "index": 160, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 660}
+{"check": "native_apply", "engine_wal_B": 1264, "index": 161, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 663}
+{"check": "native_apply", "engine_wal_B": 1258, "index": 162, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 657}
+{"check": "native_apply", "engine_wal_B": 1262, "index": 163, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 8, "values_B": 661}
+{"check": "native_apply", "engine_wal_B": 1264, "index": 164, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 663}
+{"check": "native_apply", "engine_wal_B": 1262, "index": 165, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 661}
+{"check": "native_apply", "engine_wal_B": 1262, "index": 166, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 661}
+{"check": "native_apply", "engine_wal_B": 1259, "index": 167, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 658}
+{"check": "native_apply", "engine_wal_B": 1257, "index": 168, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 656}
+{"check": "native_apply", "engine_wal_B": 1262, "index": 169, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 661}
+{"check": "native_apply", "engine_wal_B": 1264, "index": 170, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 663}
+{"check": "native_apply", "engine_wal_B": 1259, "index": 171, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 9, "values_B": 658}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 172, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 7, "values_B": 659}
+{"check": "native_apply", "engine_wal_B": 1257, "index": 173, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 7, "values_B": 656}
+{"check": "native_apply", "engine_wal_B": 1261, "index": 174, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 7, "values_B": 660}
+{"check": "native_apply", "engine_wal_B": 1261, "index": 175, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 8, "values_B": 660}
+{"check": "native_apply", "engine_wal_B": 1263, "index": 176, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 662}
+{"check": "native_apply", "engine_wal_B": 1264, "index": 177, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 663}
+{"check": "native_apply", "engine_wal_B": 1264, "index": 178, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 55, "values_B": 663}
+{"check": "native_apply", "engine_wal_B": 1265, "index": 179, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 664}
+{"check": "native_apply", "engine_wal_B": 1258, "index": 180, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 657}
+{"check": "native_apply", "engine_wal_B": 1259, "index": 181, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 658}
+{"check": "native_apply", "engine_wal_B": 1261, "index": 182, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 660}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 183, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 659}
+{"check": "native_apply", "engine_wal_B": 1257, "index": 184, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 656}
+{"check": "native_apply", "engine_wal_B": 1265, "index": 185, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 664}
+{"check": "native_apply", "engine_wal_B": 1252, "index": 186, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 651}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 187, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 659}
+{"check": "native_apply", "engine_wal_B": 1263, "index": 188, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 662}
+{"check": "native_apply", "engine_wal_B": 1259, "index": 189, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 658}
+{"check": "native_apply", "engine_wal_B": 1265, "index": 190, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 664}
+{"check": "native_apply", "engine_wal_B": 1268, "index": 191, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 9, "values_B": 667}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 192, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 659}
+{"check": "native_apply", "engine_wal_B": 1261, "index": 193, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 660}
+{"check": "native_apply", "engine_wal_B": 1263, "index": 194, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 662}
+{"check": "native_apply", "engine_wal_B": 1261, "index": 195, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 5, "values_B": 660}
+{"check": "native_apply", "engine_wal_B": 1260, "index": 196, "keys_B": 104, "mode": "v4", "row_B": 56, "staging_us": 6, "values_B": 659}
+{"check": "native_median", "engine_wal_B": 1261.0, "keys_B": 104.0, "mode": "v4", "n": 64, "row_B": 56.0, "staging_us": 6.0, "values_B": 660.0}
+{"check": "online_refused", "exit_code": 1, "matched_stderr": "Cannot lock node directory"}
+{"check": "pre_migration_expired_but_retained", "data_sha256": "5ebb19b20224bf64dfa9fef565218fb8cb74dda8bc1d878b6f060cbf87af5055", "deduplicated": 1, "original_index": 131, "retry_index": 198, "rows": [[1, 192]], "version": 196, "writes": 194}
+{"check": "post_migration_reopen", "data_sha256": "5ebb19b20224bf64dfa9fef565218fb8cb74dda8bc1d878b6f060cbf87af5055", "deduplicated": 2, "original_index": 196, "retry_index": 199, "rows": [[1, 192]], "version": 196, "writes": 194}
+{"applied_index": 199, "check": "reader_cannot_update", "code": "UNAUTHORIZED"}
+{"applied_index": 202, "check": "old_credential", "code": "UNAUTHORIZED"}
+{"check": "writer_rotation", "data_sha256": "d639cdda103b8cf45c1a4fa7fbf496777f4f313ac996e1049fc450aa1508a825", "deduplicated": 3, "original_index": 201, "retry_index": 203, "rows": [[1, 206]], "version": 201, "writes": 196}
+{"check": "admin_replay", "data_sha256": "d639cdda103b8cf45c1a4fa7fbf496777f4f313ac996e1049fc450aa1508a825", "deduplicated": 4, "original_index": 200, "retry_index": 204, "rows": [[1, 206]], "version": 201, "writes": 196}
+{"applied_index": 205, "check": "revoked_cannot_replay", "code": "UNAUTHORIZED"}
+{"applied_index": 205, "check": "revoked_cannot_mutate", "code": "UNAUTHORIZED"}
+{"check": "restored_grant", "data_sha256": "d639cdda103b8cf45c1a4fa7fbf496777f4f313ac996e1049fc450aa1508a825", "deduplicated": 5, "original_index": 201, "retry_index": 207, "rows": [[1, 206]], "version": 201, "writes": 196}
+{"check": "single_passed", "final_rows": [[1, 206]]}
+{"check": "acknowledged_retry", "first_index": 5, "first_result": {"affected": 1, "columns": [], "plan": [{"actual_rows": 1, "detail": "ledger", "estimated_cost": null, "estimated_rows": null, "id": 0, "operator": "Update", "parent": null}], "rows": []}, "retry_index": 6, "retry_result": {"affected": 1, "columns": [], "plan": [{"actual_rows": 1, "detail": "ledger", "estimated_cost": null, "estimated_rows": null, "id": 0, "operator": "Update", "parent": null}], "rows": []}, "rows": [[1, 7], [2, 0], [3, 0]], "voter": 3}
+{"check": "wire_mode_and_legacy", "legacy_indexes": [7, 8], "mixed_fields": "BAD_REQUEST"}
+{"applied_index_at_disconnect": 8, "check": "uncertain_retry", "client_read_reply": false, "committed_index_at_disconnect": 8, "observed_after_disconnect_index": 9, "observed_rows": [[1, 7], [2, 13], [3, 1]], "result": {"affected": 1, "columns": [], "plan": [{"actual_rows": 1, "detail": "ledger", "estimated_cost": null, "estimated_rows": null, "id": 0, "operator": "Update", "parent": null}], "rows": []}, "staged_index": 9}
+{"applied_tail_index": 11, "check": "lagging_voter_catchup", "prior_index": 4, "retained_entries": 1, "snapshot_index": 10, "voter": 1}
+{"check": "replacement_leader", "leader": 1, "old_leader": 3, "old_term": 2, "retained_ack_result": {"affected": 1, "columns": [], "plan": [{"actual_rows": 1, "detail": "ledger", "estimated_cost": null, "estimated_rows": null, "id": 0, "operator": "Update", "parent": null}], "rows": []}, "retained_uncertain_result": {"affected": 1, "columns": [], "plan": [{"actual_rows": 1, "detail": "ledger", "estimated_cost": null, "estimated_rows": null, "id": 0, "operator": "Update", "parent": null}], "rows": []}, "term": 3}
+{"ack_deadline": 28, "check": "bounded_history_aged", "first_index": 15, "last_index": 143, "observed": [{"affected": 1, "index": 15}, {"affected": 1, "index": 16}, {"affected": 1, "index": 17}, {"affected": 1, "index": 18}, {"affected": 1, "index": 19}, {"affected": 1, "index": 20}, {"affected": 1, "index": 21}, {"affected": 1, "index": 22}, {"affected": 1, "index": 23}, {"affected": 1, "index": 24}, {"affected": 1, "index": 25}, {"affected": 1, "index": 26}, {"affected": 1, "index": 27}, {"affected": 1, "index": 28}, {"affected": 1, "index": 29}, {"affected": 1, "index": 30}, {"affected": 1, "index": 31}, {"affected": 1, "index": 32}, {"affected": 1, "index": 33}, {"affected": 1, "index": 34}, {"affected": 1, "index": 35}, {"affected": 1, "index": 36}, {"affected": 1, "index": 37}, {"affected": 1, "index": 38}, {"affected": 1, "index": 39}, {"affected": 1, "index": 40}, {"affected": 1, "index": 41}, {"affected": 1, "index": 42}, {"affected": 1, "index": 43}, {"affected": 1, "index": 44}, {"affected": 1, "index": 45}, {"affected": 1, "index": 46}, {"affected": 1, "index": 47}, {"affected": 1, "index": 48}, {"affected": 1, "index": 49}, {"affected": 1, "index": 50}, {"affected": 1, "index": 51}, {"affected": 1, "index": 52}, {"affected": 1, "index": 53}, {"affected": 1, "index": 54}, {"affected": 1, "index": 55}, {"affected": 1, "index": 56}, {"affected": 1, "index": 57}, {"affected": 1, "index": 58}, {"affected": 1, "index": 59}, {"affected": 1, "index": 60}, {"affected": 1, "index": 61}, {"affected": 1, "index": 62}, {"affected": 1, "index": 63}, {"affected": 1, "index": 64}, {"affected": 1, "index": 65}, {"affected": 1, "index": 66}, {"affected": 1, "index": 67}, {"affected": 1, "index": 68}, {"affected": 1, "index": 69}, {"affected": 1, "index": 70}, {"affected": 1, "index": 71}, {"affected": 1, "index": 72}, {"affected": 1, "index": 73}, {"affected": 1, "index": 74}, {"affected": 1, "index": 75}, {"affected": 1, "index": 76}, {"affected": 1, "index": 77}, {"affected": 1, "index": 78}, {"affected": 1, "index": 79}, {"affected": 1, "index": 80}, {"affected": 1, "index": 81}, {"affected": 1, "index": 82}, {"affected": 1, "index": 83}, {"affected": 1, "index": 84}, {"affected": 1, "index": 85}, {"affected": 1, "index": 86}, {"affected": 1, "index": 87}, {"affected": 1, "index": 88}, {"affected": 1, "index": 89}, {"affected": 1, "index": 90}, {"affected": 1, "index": 91}, {"affected": 1, "index": 92}, {"affected": 1, "index": 93}, {"affected": 1, "index": 94}, {"affected": 1, "index": 95}, {"affected": 1, "index": 96}, {"affected": 1, "index": 97}, {"affected": 1, "index": 98}, {"affected": 1, "index": 99}, {"affected": 1, "index": 100}, {"affected": 1, "index": 101}, {"affected": 1, "index": 102}, {"affected": 1, "index": 103}, {"affected": 1, "index": 104}, {"affected": 1, "index": 105}, {"affected": 1, "index": 106}, {"affected": 1, "index": 107}, {"affected": 1, "index": 108}, {"affected": 1, "index": 109}, {"affected": 1, "index": 110}, {"affected": 1, "index": 111}, {"affected": 1, "index": 112}, {"affected": 1, "index": 113}, {"affected": 1, "index": 114}, {"affected": 1, "index": 115}, {"affected": 1, "index": 116}, {"affected": 1, "index": 117}, {"affected": 1, "index": 118}, {"affected": 1, "index": 119}, {"affected": 1, "index": 120}, {"affected": 1, "index": 121}, {"affected": 1, "index": 122}, {"affected": 1, "index": 123}, {"affected": 1, "index": 124}, {"affected": 1, "index": 125}, {"affected": 1, "index": 126}, {"affected": 1, "index": 127}, {"affected": 1, "index": 128}, {"affected": 1, "index": 129}, {"affected": 1, "index": 130}, {"affected": 1, "index": 131}, {"affected": 1, "index": 132}, {"affected": 1, "index": 133}, {"affected": 1, "index": 134}, {"affected": 1, "index": 135}, {"affected": 1, "index": 136}, {"affected": 1, "index": 137}, {"affected": 1, "index": 138}, {"affected": 1, "index": 139}, {"affected": 1, "index": 140}, {"affected": 1, "index": 141}, {"affected": 1, "index": 142}, {"affected": 1, "index": 143}], "uncertain_deadline": 33}
+{"after_index": 144, "after_rows": [[1, 7], [2, 13], [3, 131]], "before_index": 143, "before_rows": [[1, 7], [2, 13], [3, 131]], "check": "expired_ack_on_replacement", "reply": {"code": "REQUEST_EXPIRED", "error": "REQUEST_EXPIRED: request ID expired; reconcile the original outcome before any retry", "index": 144, "ok": false, "term": 3}}
+{"after_index": 145, "after_rows": [[1, 7], [2, 13], [3, 131]], "before_index": 144, "before_rows": [[1, 7], [2, 13], [3, 131]], "check": "expired_uncertain_on_replacement", "reply": {"code": "REQUEST_EXPIRED", "error": "REQUEST_EXPIRED: request ID expired; reconcile the original outcome before any retry", "index": 145, "ok": false, "term": 3}}
+{"after_index": 147, "after_rows": [[1, 7], [2, 13], [3, 131]], "before_index": 146, "before_rows": [[1, 7], [2, 13], [3, 131]], "check": "expired_ack_after_restart", "reply": {"code": "REQUEST_EXPIRED", "error": "REQUEST_EXPIRED: request ID expired; reconcile the original outcome before any retry", "index": 147, "ok": false, "term": 4}}
+{"after_index": 148, "after_rows": [[1, 7], [2, 13], [3, 131]], "before_index": 147, "before_rows": [[1, 7], [2, 13], [3, 131]], "check": "expired_uncertain_after_restart", "reply": {"code": "REQUEST_EXPIRED", "error": "REQUEST_EXPIRED: request ID expired; reconcile the original outcome before any retry", "index": 148, "ok": false, "term": 4}}
+{"aged_snapshot_index": 145, "check": "complete", "final_index": 148, "reopened_term": 4, "replica_data_sha256": ["ac225a6f2372b62dc7a5305b4ad6a13babe114b308e597db27ab3e15d7e88975", "ac225a6f2372b62dc7a5305b4ad6a13babe114b308e597db27ab3e15d7e88975", "ac225a6f2372b62dc7a5305b4ad6a13babe114b308e597db27ab3e15d7e88975"], "rows": [[1, 7], [2, 13], [3, 131]], "status": "passed", "voter_indexes": [148, 148, 148]}
+{"check": "v4_cluster_passed", "verified_point_applies": [5, 7, 11, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143], "voters": [148, 148, 148]}

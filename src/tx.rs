@@ -16,6 +16,7 @@ use std::sync::{Arc, OnceLock};
 
 pub mod history;
 mod incremental;
+mod metadata;
 use incremental::Overlay;
 pub mod retry_window;
 #[cfg(test)]
@@ -87,7 +88,7 @@ struct Session {
     points: Vec<(String, u64)>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct Receipt {
     id: String,
     #[serde(default, skip_serializing_if = "is_false")]
@@ -100,7 +101,7 @@ struct Receipt {
     result_hash: Option<[u8; 32]>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct Event {
     index: u64,
     tx: String,
@@ -116,8 +117,8 @@ struct State {
     head: u64,
     version: u64,
     active: BTreeMap<String, Session>,
-    receipts: VecDeque<Receipt>,
-    history: VecDeque<Event>,
+    receipts: VecDeque<Arc<Receipt>>,
+    history: VecDeque<Arc<Event>>,
     committed: u64,
     aborted: u64,
     conflicts: u64,
@@ -132,12 +133,12 @@ impl State {
         if self.history.len() >= HISTORY {
             self.history.pop_front();
         }
-        self.history.push_back(Event {
+        self.history.push_back(Arc::new(Event {
             index: self.applied,
             tx: tx.into(),
             status: status.into(),
             version: self.version,
-        });
+        }));
     }
 
     fn reachable(&self) -> BTreeSet<u64> {
@@ -542,6 +543,8 @@ struct ApplyProfile {
     incremental_reanchored: bool,
     image_hash_and_dedup_us: u64,
     gc_and_metadata_us: u64,
+    metadata_value_bytes: usize,
+    metadata_key_bytes: usize,
     durable_store_us: u64,
     publish_us: u64,
 }
@@ -558,6 +561,7 @@ pub struct Engine {
     image_hashes: BTreeMap<u64, [u8; 32]>,
     image_sizes: BTreeMap<u64, usize>,
     overlay: Option<Overlay>,
+    metadata: Option<metadata::Inventory>,
     incremental_enabled: bool,
     status_digest: OnceLock<[u8; 32]>,
 }
@@ -565,7 +569,7 @@ pub struct Engine {
 impl Engine {
     pub fn open(dir: impl AsRef<Path>) -> io::Result<Self> {
         let store = Store::open(dir)?;
-        let (state, overlay) = incremental::read_meta(&store)?;
+        let (state, overlay, metadata) = incremental::read_meta(&store)?;
         state.check()?;
         for r in &state.receipts {
             let _ = validate_receipt(r, &required(&store, &result_key(r.index))?)?;
@@ -599,7 +603,8 @@ impl Engine {
             last_apply: None,
             image_hashes,
             image_sizes,
-            incremental_enabled: overlay.is_some(),
+            incremental_enabled: overlay.is_some() || metadata.is_some(),
+            metadata,
             overlay,
             status_digest: OnceLock::new(),
         })
@@ -815,14 +820,22 @@ impl Engine {
         }
         blocks.reclaim(&self.blocks, &state.reachable(), &mut batch);
         let next_overlay = if self.overlay.is_some() && state.head != 0 && state.active.is_empty() {
-            let overlay = Overlay::new(state.head, image_hashes[&state.head]);
-            overlay.write_meta(&state, &mut batch)?;
-            Some(overlay)
+            Some(Overlay::new(state.head, image_hashes[&state.head]))
         } else {
-            self.write_meta(&state, meta.to_vec(), &mut batch);
+            None
+        };
+        let next_metadata = if self.metadata.is_some() {
+            Some(metadata::replace(&self.store, &state, next_overlay.as_ref(), &mut batch)?)
+        } else {
+            if let Some(overlay) = &next_overlay {
+                overlay.write_meta(&state, &mut batch)?;
+            } else {
+                self.write_meta(&state, meta.to_vec(), &mut batch);
+            }
             None
         };
         self.store.apply(&batch)?;
+        self.metadata = next_metadata;
         self.blocks = blocks;
         self.last_apply = None;
         self.overlay = next_overlay;
@@ -918,6 +931,7 @@ impl Engine {
         json!({
             "data_sha256":hash,"data_hash_error":hash_error,
             "incremental_sql":self.incremental_enabled,
+            "incremental_metadata":self.metadata.is_some(),
             "incremental_overlay":self.overlay.as_ref().map(|o| json!({"anchor":o.anchor,"rows":o.rows,"indexes":o.indexes,"payload_bytes":o.payload_bytes})),
             "applied_index":s.applied,"version":s.version,"versions":self.images.len(),
             "committed":s.committed,"aborted":s.aborted,"expired":s.expired,"conflicts":s.conflicts,
@@ -1120,13 +1134,13 @@ impl Engine {
                         }
                     }
                     let bytes = encode(&durable)?;
-                    state.receipts.push_back(Receipt {
+                    state.receipts.push_back(Arc::new(Receipt {
                         id: id.to_owned(),
                         guarded,
                         index,
                         hash,
                         result_hash: Some(Sha256::digest(&bytes).into()),
-                    });
+                    }));
                     batch.push((result_key(index), Some(bytes)));
                 }
                 answer
@@ -1215,11 +1229,22 @@ impl Engine {
             }
         }
         let staged = Instant::now();
-        if let Some(overlay) = &overlay {
-            overlay.write_meta(&state, &mut batch)?;
+        let meta_start = batch.len();
+        let next_metadata = if self.metadata.is_some() {
+            Some(metadata::stage(self, &state, overlay.as_ref(), &mut batch)?)
         } else {
-            self.write_meta(&state, encode(&state)?, &mut batch);
-        }
+            if let Some(overlay) = &overlay {
+                overlay.write_meta(&state, &mut batch)?;
+            } else {
+                self.write_meta(&state, encode(&state)?, &mut batch);
+            }
+            None
+        };
+        // Include tombstone keys. Results and row/index records are
+        // separate; the WAL frame size is measured at the Store boundary.
+        let metadata_value_bytes = batch[meta_start..].iter()
+            .map(|(_, v)| v.as_ref().map_or(0, Vec::len)).sum();
+        let metadata_key_bytes = batch[meta_start..].iter().map(|(k, _)| k.len()).sum();
         let serialized = Instant::now();
         self.store.apply(&batch)?;
         let persisted = Instant::now();
@@ -1244,6 +1269,7 @@ impl Engine {
         self.image_sizes = image_sizes;
         self.blocks = blocks;
         self.overlay = overlay;
+        self.metadata = next_metadata;
         if state.head != old_head {
             self.status_digest = OnceLock::new();
         }
@@ -1259,6 +1285,8 @@ impl Engine {
             incremental_payload_bytes,
             incremental_reanchored,
             image_hash_and_dedup_us: staged.duration_since(encoded).as_micros() as u64,
+            metadata_value_bytes,
+            metadata_key_bytes,
             gc_and_metadata_us: serialized.duration_since(staged).as_micros() as u64,
             durable_store_us: persisted.duration_since(serialized).as_micros() as u64,
             publish_us: persisted.elapsed().as_micros() as u64,

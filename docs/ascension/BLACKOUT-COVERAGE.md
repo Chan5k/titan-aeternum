@@ -17,6 +17,8 @@
 
 - Separate bounded storage checks: a two-row native one-voter serving fixture refused a 4 KiB staging budget without publishing, then preserved the exact image through two restarts across a later successful publication. The existing native RecordStore process-kill matrix passed 44 ordinary histories, including 19 interrupted recoveries, preserving all 22 prior acknowledgments. These do not simulate OS disk-full conditions or interrupt a live Raft recovery repeatedly.
 
+- One-hour five-voter attempt aborted at operation 16,049. It returned a higher-term read rejection without a leader hint and captured split votes before teardown. The strict gate rejected the record. No one-hour duration or exact recovery after this election was established.
+
 ## Related release tests (not cumulative native fault evidence)
 
 The passed release suite exercises worker cancellation, generation output-budget refusal, checkpoint interruption, and cleanup errors in their own test contexts. Examples include `node::parallel::tests::timeout_receiver_cancellation_panic_and_reclamation`, `storage::generation_runtime::retirement::tests::recovery_cleanup_failure_is_sticky_but_does_not_block_foreground_writes`, `storage::phase5_failpoints::checkpoint_generation::interrupted_generations_preserve_suffix`, and `storage::phase5_failpoints::checkpoint_generation::over_budget_worker_cannot_select_partial_pages_or_lose_the_durable_prefix`. These do not replace a sustained native run with the same faults.

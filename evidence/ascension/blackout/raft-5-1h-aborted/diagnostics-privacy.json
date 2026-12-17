@@ -1,0 +1,14 @@
+{
+  "diagnostic-last-status.jsonl": {
+    "bytes": 8191,
+    "lines": 5,
+    "sha256": "2961b1861c372fdb7a494a6258d878d2323113865d725adc8e1ab95eeb38cf30",
+    "uncompressed_sha256": "2961b1861c372fdb7a494a6258d878d2323113865d725adc8e1ab95eeb38cf30"
+  },
+  "diagnostic-lifecycle.jsonl": {
+    "bytes": 58390,
+    "lines": 445,
+    "sha256": "5812577ca4665de25bbefdafe87540b9daf8e5f5405b843dead883a3c9bab431",
+    "uncompressed_sha256": "5812577ca4665de25bbefdafe87540b9daf8e5f5405b843dead883a3c9bab431"
+  }
+}

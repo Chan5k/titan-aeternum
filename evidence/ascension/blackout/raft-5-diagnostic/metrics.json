@@ -1,0 +1,227 @@
+{
+  "ack_per_s": 28.854156500844653,
+  "attempts_per_s": 33.544143164215455,
+  "binary_sha256": "9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d",
+  "by_request": {
+    "query": {
+      "ack": 8628
+    },
+    "sql": {
+      "ack": 8703,
+      "rejected": 2817
+    }
+  },
+  "by_request_latency_ns": {
+    "query": {
+      "max": 260550909,
+      "n": 8628,
+      "p50": 92308789,
+      "p95": 130977754,
+      "p99": 145396195,
+      "p99.9": 199226654
+    },
+    "sql": {
+      "max": 453507189,
+      "n": 11520,
+      "p50": 180464025,
+      "p95": 282565014,
+      "p99": 306800323,
+      "p99.9": 364837609
+    }
+  },
+  "cycle_floor_ms": 100,
+  "declared_seconds": 600,
+  "delay_injection_drill": false,
+  "device_write_amplification": null,
+  "elapsed_ns": 600641366851,
+  "end_ns": 11693081506844,
+  "first_dispatch_ns": 11092440458048,
+  "input_sha256": "3672d2d68d6eb2c763dbf0d304e36ae936b1a7360e0137d455a491c1e72dae72",
+  "last_return_ns": 11693081311271,
+  "latency_ns": {
+    "ack": {
+      "max": 453507189,
+      "n": 17331,
+      "p50": 119414079,
+      "p95": 271973935,
+      "p99": 298218630,
+      "p99.9": 343635037
+    },
+    "all": {
+      "max": 453507189,
+      "n": 20148,
+      "p50": 128465487,
+      "p95": 271721414,
+      "p99": 298576564,
+      "p99.9": 343635037
+    },
+    "ambiguous": null,
+    "rejected": {
+      "max": 398660124,
+      "n": 2817,
+      "p50": 160527839,
+      "p95": 270219113,
+      "p99": 299053823,
+      "p99.9": 353404942
+    }
+  },
+  "max_ack_free_ns": 264797333,
+  "max_foreground_call_ns": 453507189,
+  "observed_sync_syscalls": null,
+  "observed_total_wal_bytes_appended": null,
+  "outcomes": {
+    "ack": 17331,
+    "ambiguous": 0,
+    "rejected": 2817
+  },
+  "percentile_method": "nearest rank",
+  "phase": "load",
+  "recoveries": [
+    {
+      "duration_ns": 751345404,
+      "label": "all_spawn_to_retries_quorum_and_convergence",
+      "phase": "restart"
+    }
+  ],
+  "sampled": {
+    "brackets_window": true,
+    "complete_voter_sets": true,
+    "debt_bytes": {
+      "delta": -286212,
+      "first": 597646,
+      "last": 311434,
+      "max": 597646
+    },
+    "deltas": {
+      "group_commit.commands": 0,
+      "group_commit.engine_frames": 0,
+      "group_commit.engine_wal_bytes": 0,
+      "group_commit.journal_frames": 0,
+      "group_commit.journal_wal_bytes": 0,
+      "maintenance.cancelled": 0,
+      "maintenance.failed": 0,
+      "maintenance.published": 444,
+      "metrics.timing_phases.engine_apply.calls": 57575,
+      "metrics.timing_phases.journal_persist.calls": 63024,
+      "parallel_reads.completed": 6691,
+      "replication_tx_frame_bytes": 26267429
+    },
+    "engine_active_wal_bytes": {
+      "delta": -286212,
+      "first": 597646,
+      "last": 311434,
+      "max": 597646
+    },
+    "first_ns": 11092439559482,
+    "grouped_wal_bytes_per_grouped_command": null,
+    "journal_active_wal_bytes": {
+      "delta": 36331378,
+      "first": 322454,
+      "last": 36653832,
+      "max": 36653832
+    },
+    "largest_sample_interval_ns": 10760520071,
+    "last_ns": 11693106211459,
+    "n": 59,
+    "per_voter_deltas": {
+      "1": {
+        "group_commit.commands": 0,
+        "group_commit.engine_frames": 0,
+        "group_commit.engine_wal_bytes": 0,
+        "group_commit.journal_frames": 0,
+        "group_commit.journal_wal_bytes": 0,
+        "maintenance.cancelled": 0,
+        "maintenance.failed": 0,
+        "maintenance.published": 89,
+        "metrics.timing_phases.engine_apply.calls": 11508,
+        "metrics.timing_phases.journal_persist.calls": 10757,
+        "parallel_reads.completed": 0,
+        "replication_tx_frame_bytes": 1686078
+      },
+      "2": {
+        "group_commit.commands": 0,
+        "group_commit.engine_frames": 0,
+        "group_commit.engine_wal_bytes": 0,
+        "group_commit.journal_frames": 0,
+        "group_commit.journal_wal_bytes": 0,
+        "maintenance.cancelled": 0,
+        "maintenance.failed": 0,
+        "maintenance.published": 88,
+        "metrics.timing_phases.engine_apply.calls": 11519,
+        "metrics.timing_phases.journal_persist.calls": 10724,
+        "parallel_reads.completed": 0,
+        "replication_tx_frame_bytes": 1678535
+      },
+      "3": {
+        "group_commit.commands": 0,
+        "group_commit.engine_frames": 0,
+        "group_commit.engine_wal_bytes": 0,
+        "group_commit.journal_frames": 0,
+        "group_commit.journal_wal_bytes": 0,
+        "maintenance.cancelled": 0,
+        "maintenance.failed": 0,
+        "maintenance.published": 89,
+        "metrics.timing_phases.engine_apply.calls": 11509,
+        "metrics.timing_phases.journal_persist.calls": 10708,
+        "parallel_reads.completed": 0,
+        "replication_tx_frame_bytes": 1672729
+      },
+      "4": {
+        "group_commit.commands": 0,
+        "group_commit.engine_frames": 0,
+        "group_commit.engine_wal_bytes": 0,
+        "group_commit.journal_frames": 0,
+        "group_commit.journal_wal_bytes": 0,
+        "maintenance.cancelled": 0,
+        "maintenance.failed": 0,
+        "maintenance.published": 89,
+        "metrics.timing_phases.engine_apply.calls": 11520,
+        "metrics.timing_phases.journal_persist.calls": 20138,
+        "parallel_reads.completed": 6691,
+        "replication_tx_frame_bytes": 19553942
+      },
+      "5": {
+        "group_commit.commands": 0,
+        "group_commit.engine_frames": 0,
+        "group_commit.engine_wal_bytes": 0,
+        "group_commit.journal_frames": 0,
+        "group_commit.journal_wal_bytes": 0,
+        "maintenance.cancelled": 0,
+        "maintenance.failed": 0,
+        "maintenance.published": 89,
+        "metrics.timing_phases.engine_apply.calls": 11519,
+        "metrics.timing_phases.journal_persist.calls": 10697,
+        "parallel_reads.completed": 0,
+        "replication_tx_frame_bytes": 1676145
+      }
+    },
+    "retirement_bytes": {
+      "delta": 0,
+      "first": 0,
+      "last": 0,
+      "max": 0
+    },
+    "rss_kib": {
+      "delta": 16784,
+      "first": 42924,
+      "last": 59708,
+      "max": 59708
+    },
+    "storage_bytes": {
+      "delta": 36647298,
+      "first": 1220048,
+      "last": 37867346,
+      "max": 37867346
+    },
+    "voter_ids": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "seed": 4301,
+  "start_ns": 11092440139993,
+  "voter_count": 5
+}

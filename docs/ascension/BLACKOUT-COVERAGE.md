@@ -2,6 +2,8 @@
 
 ## Native evidence collected
 
+- A third five-voter 600-second attempt passed the original gate, schedule audit and independent oracle, with 325 state comparisons. A wrapper collected scoped lifecycle data after completion without changing timers, replay or pass criteria. Its success is limited to this run.
+
 - One-voter grouped and three-voter pipelined 600-second mixed workloads, with migration, checkpoint activity, full restart and independent replay.
 - Short three- and five-voter disruption/recovery tests, including separate leader and follower termination, full restart, dropped and delayed links, minority isolation, snapshot installation, and reconciliation of the displaced guarded attempt.
 - Two interrupted five-voter paced runs. Both returned a higher-term NOT_LEADER response while the harness was still targeting its previously selected leader. Neither reached the final checkpoint and cold-restart validation gates.

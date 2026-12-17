@@ -3,8 +3,12 @@ import copy
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"tools"/"convergence"))
-from snapshot_integrity import IntegrityError, digest_table, encode, reconcile
+from snapshot_integrity import (
+    IntegrityError, InvalidManifestError, ManifestMismatchError, digest_table, encode, reconcile,
+)
+from snapshot_pg_fixture import require_pg16
 
 
 def schema(pg_type="text"):
@@ -62,6 +66,65 @@ class TestSnapshot(unittest.TestCase):
         with self.assertRaises(IntegrityError): reconcile([a],[a],[('public','items'),('public','missing')])
         t["constraints"]=[{"kind":"unique","columns":["v"]}]
         with self.assertRaises(IntegrityError): reconcile([a],[digest_table(s,t,[[ID,"1"],[ID2,"2"]])],[("public","items")])
+    def test_reconcile_rejects_malformed_descriptors_from_either_side(self):
+        s,t=schema()
+        valid=digest_table(s,t,[])
+        roster=[("public","items")]
+        malformed=[{"schema":"public","table":"items"},None,[],
+                   dict(valid,unexpected=True),dict(valid,row_count=None,schema_sha256=None,rows_sha256=None)]
+        for field in valid:
+            missing=dict(valid)
+            missing.pop(field)
+            malformed.append(missing)
+        for count in (False,True,-1,1<<64,0.0,"0",None):
+            malformed.append(dict(valid,row_count=count))
+        for field in ("schema_sha256","rows_sha256"):
+            for digest in (None,"x"*64,"a"*63,"A"*64,"a"*64+chr(10),0):
+                malformed.append(dict(valid,**{field:digest}))
+        for names in (dict(schema=None),dict(table=""),dict(table=5),dict(schema="a"+chr(0)+"b"),
+                      dict(table=chr(0xD800))):
+            malformed.append(dict(valid,**names))
+        for bad in malformed:
+            for a,b,who in (([bad],[valid],"expected"),([valid],[bad],"observed"),([bad],[bad],"expected")):
+                with self.subTest(descriptor=bad,side=who):
+                    with self.assertRaisesRegex(InvalidManifestError,r"^"+who+r"\[0\]"):
+                        reconcile(a,b,roster)
+        self.assertTrue(reconcile(iter([valid]),iter([valid]),iter(roster)))
+
+    def test_reconcile_checks_required_roster_shape(self):
+        s,t=schema()
+        valid=digest_table(s,t,[])
+        for bad in (None,[],["public.items"],["ab"],[("public",[])],[(None,"items")],
+                    {"public":"items"},[("public","items"),("public","items")]):
+            with self.subTest(roster=bad), self.assertRaises(InvalidManifestError):
+                reconcile([valid],[valid],bad)
+        for bad in (None,{},b"fake","fake"):
+            with self.subTest(manifest=bad), self.assertRaises(InvalidManifestError):
+                reconcile(bad,[valid],[("public","items")])
+        with self.assertRaises(InvalidManifestError):
+            reconcile([valid,valid],[valid],[("public","items")])
+
+    def test_reconcile_distinguishes_valid_mismatch(self):
+        s,t=schema()
+        a=digest_table(s,t,[])
+        for other in (dict(a,row_count=1),dict(a,schema_sha256="a"*64),dict(a,rows_sha256="b"*64)):
+            with self.subTest(manifest=other), self.assertRaisesRegex(ManifestMismatchError,"canonical mismatch"):
+                reconcile([a],[other],[("public","items")])
+        with self.assertRaisesRegex(ManifestMismatchError,"coverage mismatch"):
+            reconcile([a],[],[("public","items")])
+        with self.assertRaisesRegex(ManifestMismatchError,"coverage mismatch"):
+            reconcile([a],[a],[("public","different")])
+
+    def test_pg_server_major_gate(self):
+        for raw in ([],["160015","160015"],["160015.0"],["150011"],["170001"],["16.15"],["160015"+chr(10)]):
+            with self.subTest(version=raw), patch("snapshot_pg_fixture.sql",return_value=raw):
+                with self.assertRaisesRegex(RuntimeError,"actual PostgreSQL 16"):
+                    require_pg16("docker","fixture")
+        for raw in ("160000","160015","169999"):
+            with self.subTest(version=raw), patch("snapshot_pg_fixture.sql",return_value=[raw]) as query:
+                self.assertEqual(require_pg16("docker","fixture"),int(raw))
+                query.assert_called_once_with("docker","fixture","SHOW server_version_num;")
+
     def test_zero_row_rejections(self):
         for mode in ["unsupported","unqualified-key","missing-pk","incomplete","bad-profile","nullable-pk"]:
             s,t=schema()

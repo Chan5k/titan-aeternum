@@ -101,6 +101,15 @@ def sql(d,c,q,snap=None):
     cp=run(psql(d,c),q.encode())
     return cp.stdout.decode("utf-8").splitlines()
 
+def require_pg16(d,c):
+    """Check the connected server's own version before seeding or restoring."""
+    version=sql(d,c,"SHOW server_version_num;")
+    demand(len(version)==1 and re.fullmatch(r"[1-9][0-9]{5}",version[0])
+           and int(version[0])//10_000==16,
+           "synthetic snapshot requires an actual PostgreSQL 16 server")
+    return int(version[0])
+
+
 def gather(d,c,snap=None):
     catalog=[json.loads(x) for x in sql(d,c,CATALOG,snap)]
     demand({x["name"] for x in catalog}==set(ROWS),"unexpected rehearsal tables")
@@ -127,6 +136,8 @@ def main():
     imageid=run([d,"image","inspect","--format","{{.Id}}",IMAGE]).stdout.decode().strip()
     runid=uuid.uuid4().hex; prefix="titan-cvg-"+runid[:14]
     with cluster(d,prefix+"-source",runid) as source, cluster(d,prefix+"-restore",runid) as target:
+        source_version=require_pg16(d,source)
+        target_version=require_pg16(d,target)
         sql(d,source,SQL)
         # Keep the exporting transaction open throughout pg_dump and canonical scanning. All sequence writers
         # are fenced by construction in this fixture: concurrent UPDATE below never calls/sets the sequence.
@@ -156,6 +167,7 @@ def main():
         repro,_=gather(d,target);reconcile(prior,repro,[("public",n) for n in ROWS])
         print(json.dumps({"result":"pass","scope":"generated PostgreSQL 16 to independent PostgreSQL 16 instance, not TITAN",
              "server_version":sql(d,target,"SHOW server_version;")[0],"pg_image_id":imageid,
+             "source_server_version_num":source_version,"target_server_version_num":target_version,
              "pg_dump_sha256":hashlib.sha256(blob).hexdigest(),"pg_dump_bytes":len(blob),
              "snapshot_fenced_concurrent_update":True,"invalid_archive_rejected":True,"foreign_key_orphan_rejected":True,
              "constraints_and_sequence_matched":True,"relation_manifests":prior},sort_keys=True))

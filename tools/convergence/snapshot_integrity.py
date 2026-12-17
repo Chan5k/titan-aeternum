@@ -9,10 +9,19 @@ import struct
 import tempfile
 import uuid
 from pathlib import Path
+from collections.abc import Iterable, Mapping
 
 
 class IntegrityError(ValueError):
     pass
+
+
+class InvalidManifestError(IntegrityError):
+    """Malformed or ambiguous descriptor, manifest collection, or required roster."""
+
+
+class ManifestMismatchError(IntegrityError):
+    """Well-formed manifests do not match one another or the required roster."""
 
 
 def fail(message):
@@ -209,17 +218,70 @@ def digest_table(schema, table, rows):
     return {"schema":tblid[0],"table":tblid[1],"row_count":n,"schema_sha256":schema_sha,"rows_sha256":h.hexdigest()}
 
 
+MANIFEST_FIELDS = frozenset({"schema", "table", "row_count", "schema_sha256", "rows_sha256"})
+SHA256_HEX = re.compile(r"[0-9a-f]{64}", re.ASCII)
+
+
+def _records(rows, role):
+    if not isinstance(rows, Iterable) or isinstance(rows, (Mapping,str,bytes,bytearray,memoryview)):
+        raise InvalidManifestError(f"{role}: expected a collection of records")
+    return rows
+
+
+def _identifier(name):
+    if type(name) is not str or not name or "\x00" in name:
+        return False
+    try:
+        name.encode("utf-8", errors="strict")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _manifest_index(rows, role):
+    found={}
+    for i, record in enumerate(_records(rows, role)):
+        entry=f"{role}[{i}]"
+        if not isinstance(record, dict) or set(record)!=MANIFEST_FIELDS:
+            raise InvalidManifestError(f"{entry}: descriptor must contain exactly schema, table, row_count, schema_sha256 and rows_sha256")
+        if not all(_identifier(record[field]) for field in ("schema","table")):
+            raise InvalidManifestError(f"{entry}: relation identifiers must be nonempty UTF-8 text without NUL")
+        count=record["row_count"]
+        if type(count) is not int or not 0 <= count < (1 << 64):
+            raise InvalidManifestError(f"{entry}: row_count must be an unsigned 64-bit integer, not a boolean")
+        for field in ("schema_sha256","rows_sha256"):
+            digest=record[field]
+            if type(digest) is not str or not SHA256_HEX.fullmatch(digest):
+                raise InvalidManifestError(f"{entry}.{field}: expected 64 lowercase hexadecimal digits")
+        key=(record["schema"],record["table"])
+        if key in found:
+            raise InvalidManifestError(f"{entry}: duplicate manifest relation")
+        found[key]=(count,record["schema_sha256"],record["rows_sha256"])
+    return found
+
+
+def _required_roster(required_tables):
+    roster=set()
+    for i, name in enumerate(_records(required_tables,"required_tables")):
+        if not isinstance(name,(list,tuple)) or len(name)!=2 or not all(_identifier(part) for part in name):
+            raise InvalidManifestError(f"required_tables[{i}]: expected a valid schema/table pair")
+        key=tuple(name)
+        if key in roster:
+            raise InvalidManifestError(f"required_tables[{i}]: duplicate required relation")
+        roster.add(key)
+    if not roster:
+        raise InvalidManifestError("required_tables: roster must not be empty")
+    return roster
+
+
 def reconcile(expected, observed, required_tables):
-    def index(rows):
-        out={}
-        for r in rows:
-            key=(r["schema"],r["table"])
-            if key in out: fail("duplicate manifest table")
-            out[key]=r
-        return out
-    a,b=index(expected),index(observed)
-    listed=list(required_tables)
-    if not listed or len(set(listed))!=len(listed) or set(a)!=set(listed) or set(b)!=set(listed): fail('table coverage mismatch')
-    for k in sorted(a):
-        if a[k]!=b[k]: fail("canonical mismatch in "+k[1])
+    """Match well-formed descriptors, not their origin or the underlying rows."""
+    source=_manifest_index(expected,"expected")
+    target=_manifest_index(observed,"observed")
+    roster=_required_roster(required_tables)
+    if source.keys()!=roster or target.keys()!=roster:
+        raise ManifestMismatchError("table coverage mismatch")
+    for pos,key in enumerate(sorted(roster)):
+        if source[key]!=target[key]:
+            raise ManifestMismatchError(f"canonical mismatch at sorted relation index {pos}")
     return True

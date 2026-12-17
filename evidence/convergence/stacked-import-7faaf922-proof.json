@@ -1,0 +1,52 @@
+{
+  "commit": "7faaf9224d7eccf184cb2cd234f2b11ee184b6ae",
+  "tree": "b0aea6951de4e6c70f91d1f1db2e1fbd264a6c95",
+  "runner_sha256": "a93fe27092b2c24ad4203923759ec28fa93a2d676183d15289e2b44b2db1f155",
+  "started_utc": "2026-12-17T14:08:29.6649754Z",
+  "finished_utc": "2026-12-17T14:08:37.7029029Z",
+  "command_scope": "WSL Python CLI --docker docker.exe --binary <pinned sha256 executable> --seed 61729",
+  "result": {
+    "cold_process_reopened": true,
+    "cold_quorum_index": 51,
+    "cold_term": 2,
+    "cutover_authorized": false,
+    "data_rows": 48,
+    "incremental_sql_configured": true,
+    "live_catalog_drift_rejected_before_destination_start": true,
+    "live_quorum_index": 50,
+    "live_term": 1,
+    "native_rpc": "newline-delimited TCP JSON with typed bound parameters",
+    "pg_image_id": "sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b",
+    "postgres_version": "16.15",
+    "result": "pass",
+    "resume_supported": false,
+    "retries": 0,
+    "rows_before": {
+      "row_count": 48,
+      "rows_sha256": "7c2c7db3eda1610211f011d1db3b7fb0c73e7f9dcc1211ed43d32a1f8e6e4966",
+      "schema": "public",
+      "schema_sha256": "e43aa784ddde5978b91274e8a6984ff3ff1fdbc1abdf9d0c19e00def953db7bc",
+      "table": "convergence_rows"
+    },
+    "rows_cold": {
+      "row_count": 48,
+      "rows_sha256": "7c2c7db3eda1610211f011d1db3b7fb0c73e7f9dcc1211ed43d32a1f8e6e4966",
+      "schema": "public",
+      "schema_sha256": "e43aa784ddde5978b91274e8a6984ff3ff1fdbc1abdf9d0c19e00def953db7bc",
+      "table": "convergence_rows"
+    },
+    "rows_live": {
+      "row_count": 48,
+      "rows_sha256": "7c2c7db3eda1610211f011d1db3b7fb0c73e7f9dcc1211ed43d32a1f8e6e4966",
+      "schema": "public",
+      "schema_sha256": "e43aa784ddde5978b91274e8a6984ff3ff1fdbc1abdf9d0c19e00def953db7bc",
+      "table": "convergence_rows"
+    },
+    "scope": "isolated synthetic PostgreSQL→native TITAN common subset",
+    "seed": 61729,
+    "source_server_version_num": 160015,
+    "static_gate_baseline": "5b4bf4a1ef61514a93887a06670e369e253b8d22",
+    "titan_binary_sha256": "9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d",
+    "voters": 1
+  }
+}

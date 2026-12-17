@@ -12,6 +12,7 @@ pub mod permissions;
 mod point;
 pub(crate) use point::PointWrite;
 mod query;
+pub use query::IndexedView;
 mod sort;
 use eval::*;
 use parse::*;

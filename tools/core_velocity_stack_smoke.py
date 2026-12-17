@@ -115,7 +115,9 @@ def main():
             if args.through>=4 and args.voters==3:
                 c.options["TITAN_RAFT_PIPELINE"]="1"
             if args.through>=5 and not args.without_workers:
-                c.options["TITAN_QUERY_WORKERS"]="2"
+                # This is a successful composition check, not a backpressure test.
+                # Match admission to the maximum eight tick-independent read callers.
+                c.options.update(TITAN_QUERY_WORKERS="2",TITAN_QUERY_LIMIT="8")
             if args.through>=6:
                 c.options["TITAN_PREPARED_READS"]="1"
             if args.generation:

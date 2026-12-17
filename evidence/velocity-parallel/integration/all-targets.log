@@ -1,0 +1,589 @@
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.14.0
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling getrandom v0.2.17
+   Compiling typenum v1.20.1
+   Compiling ring v0.17.14
+   Compiling parking_lot_core v0.9.12
+   Compiling once_cell v1.21.4
+   Compiling rand_core v0.10.1
+   Compiling zerocopy v0.8.66
+   Compiling zeroize v1.9.2
+   Compiling untrusted v0.9.0
+   Compiling getrandom v0.4.4
+   Compiling serde_core v1.0.230
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling rustls-pki-types v1.16.0
+   Compiling errno v0.3.15
+   Compiling zmij v1.0.23
+   Compiling rustls v0.23.49
+   Compiling rustix v1.1.6
+   Compiling signal-hook-registry v1.4.9
+   Compiling parking_lot v0.12.5
+   Compiling ppv-lite86 v0.2.21
+   Compiling tokio-macros v2.7.2
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling rand_core v0.6.4
+   Compiling socket2 v0.6.7
+   Compiling mio v1.2.6
+   Compiling serde v1.0.230
+   Compiling bitflags v2.13.2
+   Compiling cpufeatures v0.3.2
+   Compiling bytes v1.12.2
+   Compiling crc32fast v1.5.6
+   Compiling rustls-webpki v0.103.17
+   Compiling linux-raw-sys v0.12.1
+   Compiling autocfg v1.5.2
+   Compiling subtle v2.6.1
+   Compiling pin-project-lite v0.2.19
+   Compiling serde_json v1.0.157
+   Compiling tokio v1.54.2
+   Compiling num-traits v0.2.19
+   Compiling rand_chacha v0.3.1
+   Compiling digest v0.10.7
+   Compiling serde_derive v1.0.230
+   Compiling fastrand v2.5.0
+   Compiling cpufeatures v0.2.17
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling sha2 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling tokio-rustls v0.26.4
+   Compiling rand v0.8.8
+   Compiling wait-timeout v0.2.1
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.10.2
+   Compiling quick-error v1.2.3
+   Compiling bit-set v0.11.1
+   Compiling rusty-fork v0.3.1
+   Compiling chacha20 v0.10.2
+   Compiling rand v0.10.5
+   Compiling rand_xorshift v0.5.0
+   Compiling regex-syntax v0.8.12
+   Compiling unarray v0.1.4
+   Compiling core_detect v1.0.0
+   Compiling titan v0.1.0 (/workspace/scratch/101f58923c87/velocity-lab/stage5-preview)
+   Compiling proptest v1.12.0
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan" test) generated 1 warning
+warning: `titan` (bin "titan") generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 1m 24s
+     Running unittests src/lib.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/4218ea4fe97fb712/out/titan-4218ea4fe97fb712)
+
+running 95 tests
+test raft::simulation::register::tests::overlapping_operations_and_a_visible_incomplete_write_are_allowed ... ok
+test raft::simulation::register::tests::rejects_future_reads_stale_reads_and_reappearing_values ... ok
+test raft::tests::compacted_log_is_absolute_and_reboots_with_correct_election_tail ... ok
+test raft::tests::delayed_heartbeat_cannot_commit_a_divergent_suffix_or_shorten_the_log ... ok
+test raft::tests::duplicate_votes_cannot_elect_and_minority_cannot_commit ... ok
+test raft::tests::install_snapshot_retains_only_a_matching_tail_and_binds_term_and_digest ... ok
+test raft::tests::raft_hundred_thousand ... ignored, extended run: cargo test --release --lib raft_hundred_thousand -- --ignored --nocapture
+test raft::tests::raft_snapshot_hundred_thousand ... ignored, extended snapshot run: cargo test --release --lib raft_snapshot_hundred_thousand -- --ignored --nocapture
+test raft::tests::raft_ten_thousand ... ignored, extended run: cargo test --release --lib raft_ten_thousand -- --ignored --nocapture
+test raft::tests::forward_probe_after_follower_compacts_a_known_match_seed_3394 ... ok
+test raft::tests::reboot_of_lagging_replica_recovers_across_bounded_batches ... ok
+test raft::tests::old_term_quorum_is_not_a_commit_and_out_of_order_rejections_do_not_rewind_match ... ok
+test raft::tests::refuses_invalid_durable_state_and_junk_packets ... ok
+test raft::tests::rejects_stale_history_and_preserves_a_single_vote_across_reboot ... ok
+test raft::tests::log_batch_limits_include_large_command_catchup ... ok
+test raft::tests::replay_is_deterministic_and_exercises_failures ... ok
+test raft::tests::single_voter_elects_and_commits_without_waiting_for_network ... ok
+test raft::tests::read_index_needs_current_term_commit_recognized_leader_and_fresh_round ... ok
+test raft::simulation::tests::minimizer_keeps_only_the_causal_fault_families ... ok
+test raft::simulation::register::tests::cluster_checker_agrees_with_a_sequential_spec_on_small_histories ... ok
+test raft::tests::raft_wire_mutation_corpus ... ok
+test sql::permissions::tests::delegated_table_scope_includes_nested_access ... ok
+test sql::point::tests::published_point_refuses_shared_table_without_cow_or_side_effects ... ok
+test sql::point::tests::overlay_recovery_allows_swaps_and_rejects_bad_records_atomically ... ok
+test sql::point::tests::declines_non_point_and_foreign_key_shapes ... ok
+test sql::query::parallel::tests::no_shared_table_or_hidden_source_and_no_truncated_range ... ok
+test raft::tests::raft_schedule_smoke ... ok
+test sql::point::tests::typed_rows_exact_bytes_missing_rows_and_constraints ... ok
+test storage::generation_builder::tests::rejects_modified_stage_and_stale_drop_preserves_replacement ... ok
+test storage::generation_builder::tests::exact_replay_and_output_budgets_fail_without_partial_publication ... ok
+test raft::tests::compacted_schedule_smoke ... ok
+test sql::query::parallel::tests::memory_limits_cancel_and_wrong_binding_fail_closed ... ok
+test sql::query::parallel::tests::compares_indexed_serial_results_plans_and_errors ... ok
+test storage::generation_builder::tests::stream_merge_preserves_empty_binary_and_overflow_rows_at_s ... ok
+test storage::generation_builder::tests::store_refuses_stage_substitution_and_retired_owner_cannot_unlink_reused_path ... ok
+test storage::generation_manifest::tests::invalid_but_checksummed_selectors_are_rejected ... ok
+test storage::generation_manifest::tests::every_selected_dependency_is_required_before_recovery_or_publish ... ok
+test storage::generation_manifest::tests::no_implicit_fallback_with_ambiguous_authority ... ok
+test storage::generation_manifest::tests::only_durable_selector_is_authoritative_and_fence_lock_survives ... ok
+test storage::generation_manifest::tests::selector_and_dependencies_cannot_be_symbolic_links ... ok
+test sql::point::tests::seeded_secondary_index_and_length_transitions ... ok
+test storage::generation_builder::tests::seeded_mixed_prefix_matches_ordered_reference_at_every_cut ... ok
+test storage::generation_manifest::tests::v1_layout_roundtrip_and_bounds ... ok
+test storage::generation_runtime::retirement::tests::recovery_cleanup_failure_is_sticky_but_does_not_block_foreground_writes ... ok
+test raft::tests::snapshot_retry_duplicate_corruption_reboot_and_no_rollback ... ok
+test storage::generation_runtime::retirement::tests::key_accounting_is_stable_across_updates_tombstones_and_tree_merges ... ok
+test storage::generation_runtime::retirement::tests::orphan_next_segment_prevents_unbounded_rotation_and_does_not_clobber ... ok
+test storage::generation_runtime::retirement::tests::staging_collision_and_unconfirmed_cleanup_are_sticky_not_retryable ... ok
+test storage::generation_runtime::retirement::tests::selected_input_loss_is_fatal_even_when_output_cleanup_succeeds ... ok
+test storage::generation_runtime::retirement::tests::selector_install_failure_never_authorizes_old_file_retirement ... ok
+test storage::generation_runtime::retirement::tests::typed_errors_distinguish_budget_stale_and_cancel_from_damage ... ok
+test storage::phase5_failpoints::checkpoint_generation::generations_reclaim_covered_files_and_reject_stale_or_other_store_jobs ... ok
+test storage::group::tests::group_sync_error_poison_never_releases_partial_state ... ok
+test storage::phase5_failpoints::checkpoint_generation::generation_binding_rejects_valid_but_unselected_components ... ok
+test storage::generation_runtime::retirement::tests::synchronous_checkpoint_if_needed_preserves_success_and_latches_failed_cleanup ... ok
+test storage::generation_runtime::retirement::tests::synchronous_stale_candidate_with_uncleanable_staging_latches_refusal ... ok
+test storage::phase5_failpoints::checkpoint_generation::fixed_image_and_acknowledged_writes_during_build_and_before_publication ... ok
+test storage::phase5_failpoints::checkpoint_generation::over_budget_worker_cannot_select_partial_pages_or_lose_the_durable_prefix ... ok
+test storage::phase5_failpoints::checkpoint_generation::segment_cap_and_bounded_publication_leave_foreground_writes_available ... ok
+test storage::generation_runtime::retirement::tests::refused_publication_retains_partially_replayed_candidate_and_dirty_keys ... ok
+test storage::phase5_failpoints::checkpoint_generation::required_generation_corruption_fails_closed_but_uncommitted_active_tail_is_trimmed ... ok
+test storage::wal::segment::tests::every_torn_prefix_is_read_only_active_only_and_never_visited ... ok
+test storage::wal::segment::tests::exact_header_required_and_create_never_clobbers ... ok
+test storage::generation_runtime::retirement::tests::published_retirement_pins_old_files_across_owner_reopen_and_moves_off_actor ... ok
+test storage::wal::segment::tests::partial_lengths_can_have_zero_low_bytes ... ok
+test storage::wal::segment::tests::reject_corruption_even_without_a_complete_footer ... ok
+test storage::wal::segment::tests::sequence_continuity_caps_and_visitor_failure ... ok
+test storage::wal::tests::dropping_fence_releases_lock_despite_shared_description ... ok
+test tx::retry_window::tests::maximum_receipt_pressure_retains_until_first_expired_apply ... ok
+test tx::retry_window::tests::inclusive_window_does_not_wrap ... ok
+test tx::retry_window::tests::reserved_malformed_tags_cannot_fall_back_to_legacy ... ok
+test tx::retry_window::tests::scope_keeps_deadline_but_is_not_accepted_as_client_nonce ... ok
+test tx::retry_window::tests::public_and_internal_parse_canonical_ids_and_legacy_is_not_reserved ... ok
+test tx::tests::deterministic_expiry_and_lease_reclamation ... ok
+test tx::tests::concurrent_writers_same_snapshot_exactly_one_publishes ... ok
+test tx::tests::history_oracle_distinguishes_strict_order_budget_abort_and_ranges ... ok
+test tx::tests::dirty_nonrepeatable_and_phantom_reads ... ok
+test tx::tests::lost_update_conflict_is_durable_and_retry_resnapshots ... ok
+test tx::tests::idempotent_receipts_are_scoped_to_payload_and_survive_restart ... ok
+test tx::tests::phase5_snapshot_budget_preserves_canonical_bytes_and_keeps_writers_live ... ok
+test tx::tests::recovery_rejects_a_checksummed_image_with_a_bad_primary_mapping ... ok
+test tx::tests::replica_digest_excludes_private_changes_and_local_timings ... ok
+test sql::sort::tests::spill_roundtrip_stable_and_checksummed ... ok
+test tx::tests::replay_after_crash_before_commit_fence ... ok
+test tx::tests::savepoints_recover_through_checkpoints_and_statement_failures ... ok
+test tx::tests::statement_and_transaction_atomicity ... ok
+test tx::tests::write_skew_disjoint_keys_and_serial_history ... ok
+test storage::phase5_failpoints::metadata::v4_fifo_advances_during_real_generation_build ... ok
+test tx::tests::tag_eviction_reclaims_receipts ... ok
+test tx::tests::seeded_five_client_sql_histories_match_independent_serial_oracle ... ok
+test storage::phase5_failpoints::group::group_crash_matrix ... ok
+test storage::phase5_failpoints::checkpoint_generation::interrupted_generations_preserve_suffix ... ok
+test storage::phase5_failpoints::kill_matrix ... ok
+test storage::phase5_failpoints::incremental_sql::sql_crash_matrix ... ok
+test storage::phase5_failpoints::metadata::v4_crash_matrix ... ok
+
+test result: ok. 92 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running unittests src/main.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/6fba7fd326f9a37a/out/titan-6fba7fd326f9a37a)
+
+running 48 tests
+test node::durable::tests::stable_vote_cannot_change_or_disappear_within_one_term ... ok
+test node::durable::tests::suffix_recovery_and_directory_identity ... ok
+test node::group::tests::group_policy_fail_closed ... ok
+test node::maintenance::tests::config_rejects_bad_modes_limits_and_overflow ... ok
+test node::maintenance::tests::admission_controls_gate_capture_and_new_proposals_not_committed_application ... ok
+test node::maintenance::tests::default_and_comparator_never_downgrade_or_silently_migrate ... ok
+test node::durable::tests::incoming_snapshot_beyond_tail_does_not_allocate_or_fill_a_log_gap ... ok
+test node::group::tests::group_fifo_boundaries_and_client_outcomes ... ok
+test node::maintenance::tests::legacy_policy_on_a_generation_store_coordinates_both_checkpoint_paths ... ok
+test node::maintenance::tests::automatic_threshold_and_suffix_budget_refusal_leave_committed_state_healthy ... ok
+test node::maintenance::tests::actor_acks_manual_only_after_retirement_with_original_indices_and_suffix ... ok
+test node::maintenance::tests::sticky_cleanup_stops_legacy_policy_before_checkpoint_side_effects ... ok
+test node::maintenance::tests::stale_completion_after_snapshot_install_does_not_select_an_old_cut ... ok
+test node::maintenance::tests::unverifiable_staging_cleanup_halts_further_rotations ... ok
+test node::maintenance::tests::unsent_prepared_output_retains_ownership_until_shutdown ... ok
+test node::phase3_consistency::ack_set_is_fresh_per_batch_and_compaction_preserves_the_fence ... ok
+test node::durable::tests::upgrades_legacy_header_preserves_suffix_and_rejects_bad_snapshot ... ok
+test node::phase3_consistency::higher_term_invalidates_active_and_queued_batches_even_with_late_ack ... ok
+test node::phase3_consistency::timed_out_batch_cannot_supply_votes_to_a_later_read ... ok
+test node::phase3_consistency::restarted_process_may_reuse_context_but_never_an_old_terms_votes ... ok
+test node::phase3_consistency::phase5_oversized_snapshot_defers_without_losing_the_committed_log ... ok
+test node::tests::replay_only_the_missing_committed_suffix ... ok
+test node::transport::pipeline::tests::count_byte_and_heartbeat_limits_hold_independently ... ok
+test node::transport::pipeline::tests::divergent_suffix_uses_core_hint_and_cannot_commit_prior_term_alone ... ok
+test node::transport::pipeline::tests::compaction_invalidates_pending_tickets_and_serializes_snapshot_chunks ... ok
+test node::transport::pipeline::tests::reply_requires_authenticated_peer_matching_socket_and_stream_ticket ... ok
+test node::transport::pipeline::tests::retry_backoff_is_bounded_and_link_reset_clears_outstanding_tickets ... ok
+test node::transport::pipeline::tests::every_cross_peer_completion_order_and_duplicate_prefix_respects_quorum ... ok
+test node::transport::pipeline::tests::stale_connection_peer_request_interval_term_and_leadership_are_fenced ... ok
+test protocol::tests::ambiguous_fields_and_empty_ids_never_reach_apply ... ok
+test protocol::tests::certificate_must_match_role_or_claimed_voter ... ok
+test protocol::tests::credentials_are_not_replicated ... ok
+test node::parallel::tests::queued_completion_cannot_outlive_deadline_or_directory_lock ... ok
+test node::parallel::tests::timeout_receiver_cancellation_panic_and_reclamation ... ok
+test protocol::tests::framing ... ok
+test node::parallel::tests::two_in_scan_while_v3_write_and_checkpoint_complete_then_ack_read ... ok
+test protocol::tests::guarded_ids_are_explicit_and_never_accepted_as_transaction_handles ... ok
+test protocol::tests::maintenance_rpcs_authenticate_admin_and_accept_no_arguments ... ok
+test protocol::tests::separate_privileges_and_fail_closed ... ok
+test protocol::tests::writer_authorization_and_query_contract ... ok
+test tests::listeners_and_membership_are_explicit ... ok
+test protocol::tests::decoder_rejects_malformed_frames_without_panics ... ok
+test node::maintenance::tests::repeated_refusals_stop_scheduling_instead_of_spinning ... ok
+test protocol::tests::encoded_result_budget_has_exact_boundary ... ok
+test node::parallel::tests::memory_admission_and_explicit_transactions_never_cross_workers ... ok
+test node::parallel::tests::quorum_required_then_replacement_invalidates_inflight_cut ... ok
+test node::transport::pipeline::tests::seeded_delivery_drop_duplicate_reconnect_and_retry_100000 ... ok
+test node::tests::real_tcp_fencing_permissions_durable_retry_and_reopen ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/core_checkpoint_generation_v3.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/52e189c255411cd2/out/core_checkpoint_generation_v3-52e189c255411cd2)
+
+running 2 tests
+test v3_aborted_job_keeps_receipts_and_writes_for_recovery_and_next_capture ... ok
+test v3_overlay_and_shared_receipt_fifo_survive_two_fixed_cuts_and_wal_suffixes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/core_guarded_receipts.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/4394b722a17c2b86/out/core_guarded_receipts-4394b722a17c2b86)
+
+running 6 tests
+test guarded_receipt_replays_identical_result_and_rejects_changed_payload_after_wal_reopen ... ok
+test unmarked_r1_literal_is_not_treated_as_a_guarded_deadline ... ok
+test first_guarded_admission_checks_both_inclusive_deadline_and_maximum_horizon ... ok
+test retained_guarded_receipt_survives_transfer_and_recipient_reopen ... ok
+test guarded_upgrade_reads_the_exact_legacy_snapshot ... ok
+test evicted_guarded_receipt_stays_expired_after_snapshot_and_reopen ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/core_incremental_overlay.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/77d7cc6907793e5a/out/core_incremental_overlay-77d7cc6907793e5a)
+
+running 8 tests
+test cold_open_fails_closed_on_missing_rows_indexes_mixed_formats_and_anchor_replacement ... ok
+test net_changes_fold_across_unique_handoffs_tombstones_and_checkpoint ... ok
+test reanchor_at_begin_and_snapshot_replacement_reclaim_exactly_the_old_overlay ... ok
+test long_unique_owner_and_negative_zero_round_trip_across_pages ... ok
+test offline_migration_rejects_empty_and_pinned_images_without_publishing ... ok
+test oversized_point_falls_back_without_losing_previous_incremental_writes ... ok
+test cli_migration_is_idempotent_and_preserves_legacy_and_guarded_snapshot_bytes ... ok
+test inventory_rollover_is_persistent_observable_and_not_a_sql_rejection ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/core_incremental_snapshot_equivalence.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/1d30e73c6a8430ff/out/core_incremental_snapshot_equivalence-1d30e73c6a8430ff)
+
+running 2 tests
+test guarded_v2_to_v3 ... ok
+test legacy_v1_to_v3 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.13s
+
+     Running tests/core_metadata.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/696b29432424f1f8/out/core_metadata-696b29432424f1f8)
+
+running 5 tests
+test reject_missing_mixed_stale_or_extra_metadata_and_results ... ok
+test legacy_guarded_and_overlay_upgrades_with_pins_and_snapshot_replacement ... ok
+test simultaneous_expirations_displace_more_than_a_full_history ... ok
+test fifo_bounds_first_expiry_retained_error_and_mixed_retries ... ok
+test checkpoint_generation_pins_metadata_and_replays_both_fifo_ends ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/phase2_raft_restart.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/f57317dabcd21b74/out/phase2_raft_restart-f57317dabcd21b74)
+
+running 1 test
+test three_process_snapshot_reinstalls_lagging_engine_before_replaying_tail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests/phase2_sql.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/0615a4c719a84a44/out/phase2_sql-0615a4c719a84a44)
+
+running 4 tests
+test null_windows_group_binding_and_distinct_ordering ... ok
+test signed_min_literal_remainder_and_exact_aggregate ... ok
+test ordered_index_window_counts_accepted_rows_and_preserves_other_plans ... ok
+test reversed_and_intersecting_bounds_do_not_escape_or_panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase2_storage.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/dbd2910196ee5400/out/phase2_storage-dbd2910196ee5400)
+
+running 11 tests
+test head_cannot_disappear_in_a_nonempty_commit_epoch ... ok
+test missing_receipt_stops_recovery_before_replay ... ok
+test equal_index_divergence_and_valid_digest_malformed_body_rejected ... ok
+test aliased_receipts_cannot_return_an_unrelated_success_on_retry ... ok
+test read_only_path_excludes_writes_private_data_and_tagged_reads ... ok
+test retry_bytes_cannot_be_substituted_and_legacy_receipts_recover ... ok
+test immutable_snapshot_isolation_conflict_and_recovery ... ok
+test snapshot_transfers_private_branches_savepoints_and_exact_receipts ... ok
+test torn_snapshot_installation_reopens_at_exactly_one_complete_state ... ok
+test legacy_large_image_recovers_and_migrates_on_first_write ... ok
+test large_image_savepoints_reclaim_blocks_and_validate_contents ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/phase2_storage_profile.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/80a033f070de52e2/out/phase2_storage_profile-80a033f070de52e2)
+
+running 2 tests
+test hundred_k ... ignored, manual: 100k rows and actual fsync
+test million ... ignored, manual: 1 million rows and actual fsync
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase3_query.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/cca8ed8abcaebe53/out/phase3_query-cca8ed8abcaebe53)
+
+running 7 tests
+test keyed_joins_preserve_stable_hash_probe_order_limits_and_aliases ... ok
+test reorder_multiway_keeps_original_slots_and_uses_both_indexes ... ok
+test nulls_misses_repeats_and_post_join_where_are_not_lost ... ok
+test nonidentical_index_encodings_fall_back_without_changing_comparison_semantics ... ok
+test runtime_row_bounds_do_not_reorder_later_join_through_derived_relation ... ok
+test measured_cardinality_changes_algorithm_in_both_directions ... ok
+test generated_transcripts_match_independent_nested_loop_oracle ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase3_scale.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/e4ae9e73cc6b1d72/out/phase3_scale-e4ae9e73cc6b1d72)
+
+running 1 test
+test scale ... ignored, manual: bounded native fsync and multi-million row allocation
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase3_streaming_aggregate.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/4815e66de9d3cd3d/out/phase3_streaming_aggregate-4815e66de9d3cd3d)
+
+running 5 tests
+test real_scan_cap_is_still_enforced_and_streaming_bypasses_materialization ... ignored, manual: allocates over 192 MiB for the reference materializing scan
+test empty_null_zero_aliases_and_snapshot_isolation ... ok
+test guards_preserve_relational_operators ... ok
+test exact_integer_cancellation_and_explain_never_evaluates_overflow ... ok
+test compare_fused_with_general_path_and_independent_totals ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/phase4_baseline.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/2af49a6c4ce1eb51/out/phase4_baseline-2af49a6c4ce1eb51)
+
+running 1 test
+test phase4_baseline ... ignored, manual: actual fsync and multi-million row allocation
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/phase4_baseline_durability.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/98e11a7de6abff7d/out/phase4_baseline_durability-98e11a7de6abff7d)
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+test phase4_baseline_acknowledged_sql_survives_kill ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/phase4_storage.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/4cc88a113cea138a/out/phase4_storage-4cc88a113cea138a)
+
+running 9 tests
+
+running 1 test
+test aba_and_blind_delete_conflict_before_unpinning_last_reader ... ok
+test save_first_predecessor_per_active_interval_even_across_checkpoint ... ok
+test raw_store_does_not_get_silently_adopted ... ok
+test acknowledged_batch_survives_exit_without_destructors ... ok
+test concurrent_disjoint_writes_commit_but_write_skew_aborts ... ok
+test maximum_key_and_spanning_value_survive_recovery ... ok
+test rejected_budget_overflow_does_not_replace_unrelated_staged_changes ... ok
+test history_pressure_rejects_all_writes_before_wal_and_preserves_reader ... ok
+test physical_wal_growth_for_one_row_does_not_scale_with_database_size ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/phase4_storage_audit.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/0267bf017d6dea48/out/phase4_storage_audit-0267bf017d6dea48)
+
+running 10 tests
+test failed_checkpoint_fences_until_recovery ... ok
+test negative_controls_and_aba ... ok
+test write_limits_produce_real_io_errors ... ok
+test all_two_client_api_schedules ... ok
+test kill_after_acknowledgment ... ok
+test every_wal_prefix_and_corruption ... ok
+test randomized_multiversion_history ... ok
+test synchronized_ring_transfers ... ok
+test legal_limits_and_rejected_operations_are_atomic ... ok
+test pinned_history_budget_and_retirement ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/phase5-kernel.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/2d08038fe0df19b9/out/phase5_kernel-2d08038fe0df19b9)
+
+running 9 tests
+test rejects_bad_limits_context_and_overflow_before_reserving ... ok
+test rejects_each_individual_cap_without_drift_and_backs_off_bulk ... ok
+test reservation_returns_on_yield_and_every_terminal_path ... ok
+test real_record_store_snapshot_reads_are_stepped_during_sibling_work ... ok
+test demo_rejects_bad_counts_bad_reads_and_arithmetic_overflow ... ok
+test sustained_noise_cannot_starve_other_owners_or_siblings ... ok
+test short_reads_finish_inside_shared_workload_with_exact_principal_order ... ok
+test independent_reservation_model_matches_20k_mixed_decisions ... ok
+test queued_and_in_callback_cancellation_and_deadline_exhaustion ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/phase5_temporal.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/821c80cba2eac6ef/out/phase5_temporal-821c80cba2eac6ef)
+
+running 8 tests
+test invalid_operations_leave_no_durable_trace_and_do_not_advance_the_head ... ok
+test foreign_point_data_and_out_of_band_writes_fail_closed ... ok
+test retroactive_corrections_preserve_residual_intervals_and_old_beliefs ... ok
+test compare_and_append_race_allows_exactly_one_writer_per_watermark ... ok
+test key_saturation_rejects_without_discarding_history ... ok
+test committed_history_survives_checkpoint_and_unacknowledged_torn_suffix ... ok
+test concurrent_blind_writes_reads_and_checkpoints_keep_an_exact_prefix ... ok
+test randomized_index_and_projection_agree_with_dense_business_calendar ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/phase5_temporal_capacity.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/d7b2201d22d6854c/out/phase5_temporal_capacity-d7b2201d22d6854c)
+
+running 1 test
+test global_capacity_preserves_every_revision_across_full_reopen ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/sql.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/206ac97fa7d5a684/out/sql-206ac97fa7d5a684)
+
+running 10 tests
+test catalog_audit_rejects_bad_rows_and_dangling_uniques ... ok
+test aggregate_left_join_and_having ... ok
+test ctes_and_subqueries ... ok
+test operator_measurements ... ok
+test input_and_resource_boundaries ... ok
+test rollback_violations_and_reopen ... ok
+test three_table_reorder_preserves_logical_columns_and_nulls ... ok
+test randomized_primary_key_model ... ok
+test parser_fuzz_seeded ... ok
+test stable_ordering_external_and_aliases ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/storage.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/f1e77f13cd0aa5e5/out/storage-f1e77f13cd0aa5e5)
+
+running 9 tests
+test binary_keys_empty_values_range_and_replay ... ok
+test interrupted_checkpoint_on_both_sides_of_publication ... ok
+test committed_wal_loss_corrupt_header_payload_footer_or_snapshot_must_fail ... ok
+test stale_wal_prefix_after_checkpoint_does_not_break_next_restart ... ok
+
+running 1 test
+test torn_unacknowledged_tail_is_not_a_partial_transaction ... ok
+test process_exit_without_destructors_preserves_acknowledged_writes ... ok
+test multi_page_values_maximum_key_and_concurrent_clock_eviction ... ok
+test random_batches_against_independent_ordered_model ... ok
+test check_100k_splits_merges_reclamation_and_order ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/tx_amplification.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/3dc45d383dd00eb2/out/tx_amplification-3dc45d383dd00eb2)
+
+running 1 test
+test hundred_thousand_rows ... ignored, manual 100k-row storage-amplification benchmark
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/velocity_group.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/af782acb2cdec097/out/velocity_group-af782acb2cdec097)
+
+running 2 tests
+test group_rejects_noncontiguous_unguarded_and_oversized_input ... ok
+test group_canonical_oracle_and_fifo_across_checkpoint ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests examples/checkpoint_layout_compat.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/e4d0f51c96cc1a19/out/checkpoint_layout_compat-e4d0f51c96cc1a19)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/core_checkpoint_generations.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/86dfa7c63c282b55/out/core_checkpoint_generations-86dfa7c63c282b55)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/core_serving_snapshot_replay.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/305f1e3a4f0d9b5b/out/core_serving_snapshot_replay-305f1e3a4f0d9b5b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/phase2_pg_sql.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/738791c044192afc/out/phase2_pg_sql-738791c044192afc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/phase3_query_bench.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/5b12cf729e19538d/out/phase3_query_bench-5b12cf729e19538d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/phase4_migrate.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/d5482551c26b91f2/out/phase4_migrate-d5482551c26b91f2)
+
+running 2 tests
+test tests::rejects_missing_or_nonkey_schema_before_allocating_destination ... ok
+test tests::migrates_signed_keys_null_fields_and_paged_data_without_overwrite ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/phase4_record_bench.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/ded1c08ec8591c95/out/phase4_record_bench-ded1c08ec8591c95)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/phase4_record_console.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/05bf7bf46e1658d1/out/phase4_record_console-05bf7bf46e1658d1)
+
+running 3 tests
+test tests::frame_and_utf8_boundaries ... ok
+test tests::exact_object_only ... ok
+test tests::full_store_checkpoints_and_only_accepts_overwrites ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests examples/phase5_replicated_points.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/95aa93e0d50a0582/out/phase5_replicated_points-95aa93e0d50a0582)
+
+running 4 tests
+test tests::invalid_command_does_not_consume_a_log_slot ... ok
+test tests::same_fence_atomic_overlay_and_dedup_survive_reopen ... ok
+test tests::refuses_wrong_identity_missing_files_and_orphan_records ... ok
+test tests::operation_bounds_fit_one_atomic_publish_batch ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests examples/phase5_research.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/8a751b42f9afcf80/out/phase5_research-8a751b42f9afcf80)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/raft_sim.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/2cd18e86ae00a2d5/out/raft_sim-2cd18e86ae00a2d5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/velocity_metadata.rs (/workspace/scratch/101f58923c87/velocity-lab/stage5-clean-target/release/build/titan/3e23c150853d93c6/out/velocity_metadata-3e23c150853d93c6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

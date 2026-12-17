@@ -7,7 +7,7 @@ use std::path::Path;
 use titan::raft::Stable;
 use tokio::sync::oneshot::error::TryRecvError;
 
-fn receive(n: &mut Node, from: u64, rpc: Rpc) {
+pub(super) fn receive(n: &mut Node, from: u64, rpc: Rpc) {
     n.receive(Inbound::Peer {
         from,
         rpc,
@@ -31,7 +31,7 @@ fn pending(rx: &mut oneshot::Receiver<Value>) {
     assert_eq!(rx.try_recv(), Err(TryRecvError::Empty));
 }
 
-fn ballot(path: &Path) -> (Node, Vec<Raft>) {
+pub(super) fn ballot(path: &Path) -> (Node, Vec<Raft>) {
     let ids = vec![1, 2, 3, 4, 5];
     let mut peers: Vec<_> = (2..=5)
         .map(|id| Raft::new(id, ids.clone(), Stable::default(), id))
@@ -79,7 +79,7 @@ fn elect(path: &Path, peers: &mut [Raft]) -> Node {
     n
 }
 
-fn commit_barrier(n: &mut Node, peers: &mut [Raft]) {
+pub(super) fn commit_barrier(n: &mut Node, peers: &mut [Raft]) {
     let packet = Rpc::AppendEntries {
         term: n.raft.stable.current_term,
         prev_index: 0,
@@ -99,7 +99,7 @@ fn commit_barrier(n: &mut Node, peers: &mut [Raft]) {
     n.read_tick().unwrap();
 }
 
-fn probe(n: &Node, p: &mut Raft) -> Rpc {
+pub(super) fn probe(n: &Node, p: &mut Raft) -> Rpc {
     let r = n.read_round.as_ref().unwrap();
     let (idx, actions) = n.raft.start_read(r.context).unwrap();
     assert_eq!(idx, r.min_index);

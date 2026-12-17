@@ -291,6 +291,33 @@ impl Parser {
         self.need(")")?;
         Ok(c)
     }
+    #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+    fn key_ids(&mut self) -> R<(String, Option<String>)> {
+        self.need("(")?;
+        let first = self.id()?;
+        let second = if self.take(",") { Some(self.id()?) } else { None };
+        self.need(")")?;
+        Ok((first, second))
+    }
+
+    #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+    fn pair_reference(&mut self, child_second: String) -> R<Reference> {
+        let parent = self.id()?;
+        let (first, second) = self.key_ids()?;
+        let second = second.ok_or("composite reference requires exactly two target columns")?;
+        if self.take("match") {
+            self.need("simple")?;
+        }
+        if self.take("on") {
+            if !self.take("delete") || !self.take("no") || !self.take("action") {
+                return Err("composite UUID FK supports only immediate ON DELETE NO ACTION".into());
+            }
+        }
+        Ok(Reference::PairNoAction { uuid_pair_no_action: fk_composite::Target {
+            child_second, parent, columns: [first, second],
+        }})
+    }
+
     fn reference(&mut self) -> R<Reference> {
         let parent = self.id()?;
         let key = self.parenthesized_id()?;
@@ -405,12 +432,28 @@ impl Parser {
                     self.need("key")?;
                     constraints.push((self.parenthesized_id()?, true, None))
                 } else if self.take("unique") {
-                    constraints.push((self.parenthesized_id()?, false, None))
+                    #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+                    {
+                        let (key, second) = self.key_ids()?;
+                        constraints.push((key, false, second.map(|uuid_pair_key| Reference::PairKey {uuid_pair_key})));
+                    }
+                    #[cfg(not(feature = "convergence-uuid-composite-fk-lab"))]
+                    constraints.push((self.parenthesized_id()?, false, None));
                 } else if self.take("foreign") {
                     self.need("key")?;
+                    #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+                    let (key, second) = self.key_ids()?;
+                    #[cfg(not(feature = "convergence-uuid-composite-fk-lab"))]
                     let key = self.parenthesized_id()?;
                     self.need("references")?;
-                    constraints.push((key, false, Some(self.reference()?)))
+                    #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+                    let reference = match second {
+                        Some(second) => self.pair_reference(second)?,
+                        None => self.reference()?,
+                    };
+                    #[cfg(not(feature = "convergence-uuid-composite-fk-lab"))]
+                    let reference = self.reference()?;
+                    constraints.push((key, false, Some(reference)));
                 } else {
                     cols.push(self.column()?)
                 }

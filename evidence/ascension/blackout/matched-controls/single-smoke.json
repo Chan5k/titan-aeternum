@@ -1,0 +1,172 @@
+{
+  "ack_per_s": 297.0921640239648,
+  "attempts_per_s": 344.9787299357223,
+  "binary_sha256": "9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d",
+  "by_request": {
+    "query": {
+      "ack": 453
+    },
+    "sql": {
+      "ack": 459,
+      "rejected": 147
+    }
+  },
+  "by_request_latency_ns": {
+    "query": {
+      "max": 5168670,
+      "n": 453,
+      "p50": 3213134,
+      "p95": 4175515,
+      "p99": 4395569,
+      "p99.9": 5168670
+    },
+    "sql": {
+      "max": 27815188,
+      "n": 606,
+      "p50": 23543379,
+      "p95": 25552263,
+      "p99": 26690731,
+      "p99.9": 27815188
+    }
+  },
+  "cycle_floor_ms": null,
+  "declared_seconds": 3,
+  "delay_injection_drill": false,
+  "device_write_amplification": null,
+  "elapsed_ns": 3069754475,
+  "end_ns": 7776071742556,
+  "first_dispatch_ns": 7773002329131,
+  "input_sha256": "087cfe7292886c3eee0aa07437e86a524a09c07cd67f995cc79170a32daa8710",
+  "last_return_ns": 7776071626277,
+  "latency_ns": {
+    "ack": {
+      "max": 27815188,
+      "n": 912,
+      "p50": 18222389,
+      "p95": 24804025,
+      "p99": 26241730,
+      "p99.9": 27815188
+    },
+    "all": {
+      "max": 27815188,
+      "n": 1059,
+      "p50": 22128546,
+      "p95": 25071039,
+      "p99": 26611846,
+      "p99.9": 27760714
+    },
+    "ambiguous": null,
+    "rejected": {
+      "max": 27658293,
+      "n": 147,
+      "p50": 23810342,
+      "p95": 26544074,
+      "p99": 27627603,
+      "p99.9": 27658293
+    }
+  },
+  "max_ack_free_ns": 28202107,
+  "max_foreground_call_ns": 27815188,
+  "observed_sync_syscalls": null,
+  "observed_total_wal_bytes_appended": null,
+  "outcomes": {
+    "ack": 912,
+    "ambiguous": 0,
+    "rejected": 147
+  },
+  "percentile_method": "nearest rank",
+  "phase": "load",
+  "recoveries": [
+    {
+      "duration_ns": 632457039,
+      "label": "spawn_to_first_quorum_read",
+      "phase": "migration"
+    },
+    {
+      "duration_ns": 782606549,
+      "label": "spawn_to_first_quorum_read",
+      "phase": "restart"
+    }
+  ],
+  "sampled": {
+    "brackets_window": true,
+    "complete_voter_sets": true,
+    "debt_bytes": {
+      "delta": 592030,
+      "first": 340732,
+      "last": 932762,
+      "max": 932762
+    },
+    "deltas": {
+      "group_commit.commands": 588,
+      "group_commit.engine_frames": 98,
+      "group_commit.engine_wal_bytes": 567507,
+      "group_commit.journal_frames": 98,
+      "group_commit.journal_wal_bytes": 158927,
+      "maintenance.cancelled": 0,
+      "maintenance.failed": 0,
+      "maintenance.published": 0,
+      "metrics.timing_phases.engine_apply.calls": 116,
+      "metrics.timing_phases.journal_persist.calls": 116,
+      "parallel_reads.completed": 351,
+      "replication_tx_frame_bytes": 0
+    },
+    "engine_active_wal_bytes": {
+      "delta": 592030,
+      "first": 340732,
+      "last": 932762,
+      "max": 932762
+    },
+    "first_ns": 7773001643774,
+    "grouped_wal_bytes_per_grouped_command": 1235.4319727891157,
+    "journal_active_wal_bytes": {
+      "delta": 164388,
+      "first": 48960,
+      "last": 213348,
+      "max": 213348
+    },
+    "largest_sample_interval_ns": 3071709668,
+    "last_ns": 7776073353442,
+    "n": 2,
+    "per_voter_deltas": {
+      "1": {
+        "group_commit.commands": 588,
+        "group_commit.engine_frames": 98,
+        "group_commit.engine_wal_bytes": 567507,
+        "group_commit.journal_frames": 98,
+        "group_commit.journal_wal_bytes": 158927,
+        "maintenance.cancelled": 0,
+        "maintenance.failed": 0,
+        "maintenance.published": 0,
+        "metrics.timing_phases.engine_apply.calls": 116,
+        "metrics.timing_phases.journal_persist.calls": 116,
+        "parallel_reads.completed": 351,
+        "replication_tx_frame_bytes": 0
+      }
+    },
+    "retirement_bytes": {
+      "delta": 0,
+      "first": 0,
+      "last": 0,
+      "max": 0
+    },
+    "rss_kib": {
+      "delta": 1272,
+      "first": 8312,
+      "last": 9584,
+      "max": 9584
+    },
+    "storage_bytes": {
+      "delta": 756418,
+      "first": 410360,
+      "last": 1166778,
+      "max": 1166778
+    },
+    "voter_ids": [
+      1
+    ]
+  },
+  "seed": 4301,
+  "start_ns": 7773001988081,
+  "voter_count": 1
+}

@@ -1,0 +1,190 @@
+{
+  "ack_per_s": 21.14996024521285,
+  "attempts_per_s": 21.14996024521285,
+  "binary_sha256": "9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d",
+  "by_request": {
+    "query": {},
+    "sql": {
+      "ack": 8
+    }
+  },
+  "by_request_latency_ns": {
+    "query": null,
+    "sql": {
+      "max": 378075229,
+      "n": 8,
+      "p50": 270182473,
+      "p95": 378075229,
+      "p99": 378075229,
+      "p99.9": 378075229
+    }
+  },
+  "cycle_floor_ms": null,
+  "declared_seconds": null,
+  "delay_injection_drill": true,
+  "device_write_amplification": null,
+  "elapsed_ns": 378251302,
+  "end_ns": 7790342607510,
+  "first_dispatch_ns": 7789964356208,
+  "input_sha256": "5835e2207b8918311451851d05e654fbbf9ce8fb45ce0c9b2d0fb0001fdd8c96",
+  "last_return_ns": 7790342607510,
+  "latency_ns": {
+    "ack": {
+      "max": 378075229,
+      "n": 8,
+      "p50": 270182473,
+      "p95": 378075229,
+      "p99": 378075229,
+      "p99.9": 378075229
+    },
+    "all": {
+      "max": 378075229,
+      "n": 8,
+      "p50": 270182473,
+      "p95": 378075229,
+      "p99": 378075229,
+      "p99.9": 378075229
+    },
+    "ambiguous": null,
+    "rejected": null
+  },
+  "max_ack_free_ns": 120208066,
+  "max_foreground_call_ns": 378075229,
+  "observed_sync_syscalls": null,
+  "observed_total_wal_bytes_appended": null,
+  "outcomes": {
+    "ack": 8,
+    "ambiguous": 0,
+    "rejected": 0
+  },
+  "percentile_method": "nearest rank",
+  "phase": "load",
+  "recoveries": [
+    {
+      "duration_ns": 111301618,
+      "label": "snapshot_catchup",
+      "phase": "install"
+    },
+    {
+      "duration_ns": 1506384309,
+      "label": "leader_replacement",
+      "phase": "replaced"
+    },
+    {
+      "duration_ns": 935971937,
+      "label": "full_restart",
+      "phase": "reopened"
+    }
+  ],
+  "sampled": {
+    "brackets_window": true,
+    "complete_voter_sets": true,
+    "debt_bytes": {
+      "delta": 28755,
+      "first": 28191,
+      "last": 56946,
+      "max": 56946
+    },
+    "deltas": {
+      "group_commit.commands": 0,
+      "group_commit.engine_frames": 0,
+      "group_commit.engine_wal_bytes": 0,
+      "group_commit.journal_frames": 0,
+      "group_commit.journal_wal_bytes": 0,
+      "maintenance.cancelled": 0,
+      "maintenance.failed": 0,
+      "maintenance.published": 0,
+      "metrics.timing_phases.engine_apply.calls": 24,
+      "metrics.timing_phases.journal_persist.calls": 25,
+      "parallel_reads.completed": null,
+      "replication_tx_frame_bytes": 7082
+    },
+    "engine_active_wal_bytes": {
+      "delta": 28755,
+      "first": 28191,
+      "last": 56946,
+      "max": 56946
+    },
+    "first_ns": 7789962380648,
+    "grouped_wal_bytes_per_grouped_command": null,
+    "journal_active_wal_bytes": {
+      "delta": 10245,
+      "first": 12597,
+      "last": 22842,
+      "max": 22842
+    },
+    "largest_sample_interval_ns": 494240616,
+    "last_ns": 7790456621264,
+    "n": 2,
+    "per_voter_deltas": {
+      "1": {
+        "group_commit.commands": 0,
+        "group_commit.engine_frames": 0,
+        "group_commit.engine_wal_bytes": 0,
+        "group_commit.journal_frames": 0,
+        "group_commit.journal_wal_bytes": 0,
+        "maintenance.cancelled": 0,
+        "maintenance.failed": 0,
+        "maintenance.published": 0,
+        "metrics.timing_phases.engine_apply.calls": 8,
+        "metrics.timing_phases.journal_persist.calls": 13,
+        "parallel_reads.completed": null,
+        "replication_tx_frame_bytes": 5464
+      },
+      "2": {
+        "group_commit.commands": 0,
+        "group_commit.engine_frames": 0,
+        "group_commit.engine_wal_bytes": 0,
+        "group_commit.journal_frames": 0,
+        "group_commit.journal_wal_bytes": 0,
+        "maintenance.cancelled": 0,
+        "maintenance.failed": 0,
+        "maintenance.published": 0,
+        "metrics.timing_phases.engine_apply.calls": 8,
+        "metrics.timing_phases.journal_persist.calls": 6,
+        "parallel_reads.completed": null,
+        "replication_tx_frame_bytes": 735
+      },
+      "3": {
+        "group_commit.commands": 0,
+        "group_commit.engine_frames": 0,
+        "group_commit.engine_wal_bytes": 0,
+        "group_commit.journal_frames": 0,
+        "group_commit.journal_wal_bytes": 0,
+        "maintenance.cancelled": 0,
+        "maintenance.failed": 0,
+        "maintenance.published": 0,
+        "metrics.timing_phases.engine_apply.calls": 8,
+        "metrics.timing_phases.journal_persist.calls": 6,
+        "parallel_reads.completed": null,
+        "replication_tx_frame_bytes": 883
+      }
+    },
+    "retirement_bytes": {
+      "delta": 0,
+      "first": 0,
+      "last": 0,
+      "max": 0
+    },
+    "rss_kib": {
+      "delta": 340,
+      "first": 20552,
+      "last": 20892,
+      "max": 20892
+    },
+    "storage_bytes": {
+      "delta": 39000,
+      "first": 89940,
+      "last": 128940,
+      "max": 128940
+    },
+    "voter_ids": [
+      1,
+      2,
+      3
+    ]
+  },
+  "seed": 4301,
+  "start_ns": 7789964356208,
+  "voter_count": 3
+}

@@ -1,0 +1,107 @@
+{
+  "binary_sha256": "9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d",
+  "input_sha256": "ccd69bb3c91c7aa3acae0b927822343375f9ad11f5de8e992f23a3ef601e16f9",
+  "metadata_migrated": true,
+  "trials": [
+    {
+      "canonical_request_bytes": 7143,
+      "commands": 48,
+      "elapsed_ns": 923346007,
+      "engine_frames": 48,
+      "engine_wal_bytes": 57408,
+      "inferred_store_sync_points": 192,
+      "journal_frames": 48,
+      "journal_wal_bytes": 20093,
+      "latency_ns": {
+        "max": 156512360,
+        "n": 48,
+        "p50": 79592771,
+        "p95": 153407439,
+        "p99": 156512360,
+        "p99.9": 156512360
+      },
+      "max_commands": 1,
+      "observed_sync_syscalls": null,
+      "successful_attempts_per_s": 51.98484602316583,
+      "total_store_wal_bytes": 77501,
+      "trial": 1,
+      "wal_bytes_per_command": 1614.6041666666667,
+      "wal_to_canonical_request_ratio": 10.849923001539969
+    },
+    {
+      "canonical_request_bytes": 7143,
+      "commands": 48,
+      "elapsed_ns": 117216714,
+      "engine_frames": 6,
+      "engine_wal_bytes": 55233,
+      "inferred_store_sync_points": 24,
+      "journal_frames": 6,
+      "journal_wal_bytes": 12879,
+      "latency_ns": {
+        "max": 20684078,
+        "n": 48,
+        "p50": 19565096,
+        "p95": 20532300,
+        "p99": 20684078,
+        "p99.9": 20684078
+      },
+      "max_commands": 8,
+      "observed_sync_syscalls": null,
+      "successful_attempts_per_s": 409.497915118146,
+      "total_store_wal_bytes": 68112,
+      "trial": 2,
+      "wal_bytes_per_command": 1419.0,
+      "wal_to_canonical_request_ratio": 9.535489290214196
+    },
+    {
+      "canonical_request_bytes": 7143,
+      "commands": 48,
+      "elapsed_ns": 115095818,
+      "engine_frames": 6,
+      "engine_wal_bytes": 55234,
+      "inferred_store_sync_points": 24,
+      "journal_frames": 6,
+      "journal_wal_bytes": 12879,
+      "latency_ns": {
+        "max": 19840582,
+        "n": 48,
+        "p50": 18781239,
+        "p95": 19704393,
+        "p99": 19840582,
+        "p99.9": 19840582
+      },
+      "max_commands": 8,
+      "observed_sync_syscalls": null,
+      "successful_attempts_per_s": 417.04382343414073,
+      "total_store_wal_bytes": 68113,
+      "trial": 3,
+      "wal_bytes_per_command": 1419.0208333333333,
+      "wal_to_canonical_request_ratio": 9.535629287414253
+    },
+    {
+      "canonical_request_bytes": 7143,
+      "commands": 48,
+      "elapsed_ns": 897151602,
+      "engine_frames": 48,
+      "engine_wal_bytes": 57428,
+      "inferred_store_sync_points": 192,
+      "journal_frames": 48,
+      "journal_wal_bytes": 20093,
+      "latency_ns": {
+        "max": 151102289,
+        "n": 48,
+        "p50": 76516582,
+        "p95": 149549737,
+        "p99": 151102289,
+        "p99.9": 151102289
+      },
+      "max_commands": 1,
+      "observed_sync_syscalls": null,
+      "successful_attempts_per_s": 53.502663198722125,
+      "total_store_wal_bytes": 77521,
+      "trial": 4,
+      "wal_bytes_per_command": 1615.0208333333333,
+      "wal_to_canonical_request_ratio": 10.852722945541089
+    }
+  ]
+}

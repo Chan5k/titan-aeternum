@@ -1,0 +1,20 @@
+test_absence_not_zero (test_measure.Gate.test_absence_not_zero) ... ok
+test_bad_evidence (test_measure.Gate.test_bad_evidence) ... ok
+test_clocks_outcomes (test_measure.Gate.test_clocks_outcomes) ... ok
+test_exact_ranks (test_measure.Gate.test_exact_ranks) ... ok
+test_missing_envelope (test_measure.Gate.test_missing_envelope) ... ok
+test_samples (test_measure.Gate.test_samples) ... ok
+test_single (test_measure.Gate.test_single) ... ok
+test_dropped_migration (test_measure.PairedGate.test_dropped_migration) ... ok
+test_forged_latency (test_measure.PairedGate.test_forged_latency) ... ok
+test_missing_ack (test_measure.PairedGate.test_missing_ack) ... ok
+test_moved_frame (test_measure.PairedGate.test_moved_frame) ... ok
+test_paired_replay (test_measure.PairedGate.test_paired_replay) ... ok
+test_time_reversal (test_measure.PairedGate.test_time_reversal) ... ok
+test_wrong_ordered_result (test_measure.PairedGate.test_wrong_ordered_result) ... ok
+test_zeroed_wal (test_measure.PairedGate.test_zeroed_wal) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.007s
+
+OK

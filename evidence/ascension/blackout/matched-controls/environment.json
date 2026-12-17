@@ -1,0 +1,65 @@
+{
+  "allowed_cpu_count": 24,
+  "arch": "x86_64",
+  "boundary": "WSL; loopback. Physical device and persistent flush behavior unknown.",
+  "captured_utc": "2026-12-17T11:48:00.661810+00:00",
+  "clock_tick_hz": 100,
+  "cpu_model": "AMD Ryzen 9 9900X 12-Core Processor",
+  "database_parent": {
+    "available_bytes": 1021593288704,
+    "fstype": "ext4",
+    "guest_rotational_flag": "1",
+    "physical_medium": null,
+    "statvfs_block_bytes": 4096,
+    "total_bytes": 1081101176832,
+    "visible_device": "/dev/sdf"
+  },
+  "executable_sha256": "9745c604747e3bb91e1baadd085a3c1b5b6954a0eb911336da7950d54d01044d",
+  "guest_memory_kib": {
+    "MemAvailable": 28727128,
+    "MemTotal": 31628980,
+    "SwapTotal": 8388608
+  },
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "limits": {
+    "files_visible": true,
+    "process_soft_hard": {
+      "AS": [
+        -1,
+        -1
+      ],
+      "CPU": [
+        -1,
+        -1
+      ],
+      "FSIZE": [
+        -1,
+        -1
+      ],
+      "NOFILE": [
+        10240,
+        1048576
+      ],
+      "NPROC": [
+        123507,
+        123507
+      ]
+    },
+    "v2_membership": true,
+    "visible_controls": {
+      "cpu.max": "max 100000",
+      "cpuset.cpus.effective": "0-23",
+      "memory.current": "903917568",
+      "memory.high": "max",
+      "memory.max": "max",
+      "memory.swap.max": "max",
+      "pids.max": "37052"
+    }
+  },
+  "logical_cpu_count": 24,
+  "monotonic_resolution_seconds": 1e-09,
+  "os": "Ubuntu 26.04.1 LTS",
+  "python": "3.14.4",
+  "rustc_version_record": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "wsl_marker": true
+}

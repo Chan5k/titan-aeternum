@@ -1,0 +1,632 @@
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -8,6 +8,8 @@
+ # Filesystem barriers for isolated integration-test binaries only.
+ velocity-checkpoint-test-hooks = []
+ velocity-group-test-hooks = []
++# Payload-free timing diagnostics for a separate, isolated native test binary.
++blackout-flight-recorder = []
+ 
+ [dependencies]
+ tokio = { version = "1", features = ["full"] }
+diff --git a/src/raft.rs b/src/raft.rs
+--- a/src/raft.rs
++++ b/src/raft.rs
+@@ -1,4 +1,5 @@
+-//! Fixed-voter Raft, with no IO or wall-clock dependencies.
++//! Fixed-voter Raft, with no IO or clocks in its decisions.
++//! The non-default BLACKOUT test recorder may observe elapsed time; transitions do not use it.
+ //!
+ //! The driver serializes all inputs. After each input, if take_dirty() reports
+ //! true, the new Stable must be durable *before* any outbound packet, state
+@@ -10,6 +11,12 @@
+ use serde::{Deserialize, Serialize};
+ use serde_json::Value;
+ use std::collections::{BTreeMap, BTreeSet};
++
++#[cfg(feature = "blackout-flight-recorder")]
++mod blackout;
++#[cfg(feature = "blackout-flight-recorder")]
++#[doc(hidden)]
++pub use blackout::{BlackoutRecorder, BlackoutSpan};
+ 
+ pub mod simulation;
+ mod snapshot;
+@@ -178,6 +185,20 @@
+ }
+ 
+ impl Rpc {
++    #[cfg(feature = "blackout-flight-recorder")]
++    fn blackout_kind(&self) -> &'static str {
++        match self {
++            Self::ReadProbe { .. } => "read_probe",
++            Self::ReadAck { .. } => "read_ack",
++            Self::InstallSnapshot { .. } => "install_snapshot",
++            Self::SnapshotAck { .. } => "snapshot_ack",
++            Self::RequestVote { .. } => "request_vote",
++            Self::Vote { .. } => "vote",
++            Self::AppendEntries { .. } => "append_entries",
++            Self::AppendReply { .. } => "append_reply",
++        }
++    }
++
+     pub fn term(&self) -> u64 {
+         match self {
+             Self::ReadProbe { term, .. }
+@@ -248,6 +269,9 @@
+ }
+ 
+ pub struct Raft {
++    #[cfg(feature = "blackout-flight-recorder")]
++    #[doc(hidden)]
++    pub blackout: BlackoutRecorder,
+     pub id: u64,
+     pub stable: Stable,
+     pub role: Role,
+@@ -289,6 +313,8 @@
+         let majority = members.len() / 2 + 1;
+         members.retain(|p| *p != id);
+         let mut raft = Self {
++            #[cfg(feature = "blackout-flight-recorder")]
++            blackout: BlackoutRecorder::new(),
+             id,
+             stable,
+             role: Role::Follower,
+@@ -317,14 +343,22 @@
+ 
+     fn reset_timeout(&mut self) {
+         self.countdown = 10 + self.rng.next() % 10;
++        #[cfg(feature = "blackout-flight-recorder")]
++        self.blackout.timer_reset(self.countdown);
+     }
+ 
+     /// The production driver supplies a tick every 50ms. Missing a tick only
+     /// affects liveness: no read or write is authorized by a timing lease.
+     pub fn tick(&mut self) -> Actions {
++        #[cfg(feature = "blackout-flight-recorder")]
++        self.blackout.tick(self.stable.current_term, self.role);
+         if self.role == Role::Leader {
+             self.leader_ticks += 1;
+             if self.leader_ticks == QUORUM_WINDOW {
++                #[cfg(feature = "blackout-flight-recorder")]
++                self.blackout.check_quorum(
++                    self.stable.current_term, self.leader_ticks, &self.responsive, self.majority,
++                );
+                 if self.responsive.len() + 1 < self.majority {
+                     self.follow(self.stable.current_term, None);
+                     return vec![];
+@@ -338,6 +372,27 @@
+         } else {
+             self.countdown -= 1;
+             if self.countdown == 0 {
++                #[cfg(feature = "blackout-flight-recorder")]
++                {
++                    let previous_role = self.role;
++                    let previous_term = self.stable.current_term;
++                    let previous_leader = self.leader_id;
++                    let (expired_budget_ticks, last_leader_message) = self.blackout.timeout_snapshot();
++                    let actions = self.campaign();
++                    if self.stable.current_term != previous_term {
++                        self.blackout.push(blackout::Observation::ElectionTimeout {
++                            previous_role,
++                            previous_term,
++                            previous_leader,
++                            new_term: self.stable.current_term,
++                            resulting_role: self.role,
++                            expired_budget_ticks,
++                            last_leader_message,
++                        });
++                    }
++                    return actions;
++                }
++                #[cfg(not(feature = "blackout-flight-recorder"))]
+                 return self.campaign();
+             }
+         }
+@@ -519,6 +574,14 @@
+         }
+         let term = msg.term();
+         if term > self.stable.current_term {
++            #[cfg(feature = "blackout-flight-recorder")]
++            self.blackout.push(blackout::Observation::HigherTerm {
++                from_peer: from,
++                rpc: msg.blackout_kind(),
++                old_role: self.role,
++                old_term: self.stable.current_term,
++                new_term: term,
++            });
+             self.follow(term, None);
+         }
+         let current = self.stable.current_term;
+@@ -527,6 +590,8 @@
+                 let accepted =
+                     term == current && self.role == Role::Follower && self.leader_id == Some(from);
+                 if accepted {
++                    #[cfg(feature = "blackout-flight-recorder")]
++                    self.blackout.leader_message(from, term, blackout::LeaderTraffic::ReadProbe);
+                     self.reset_timeout();
+                 }
+                 vec![(
+@@ -547,6 +612,8 @@
+                 ..
+             } => {
+                 if term == current {
++                    #[cfg(feature = "blackout-flight-recorder")]
++                    self.blackout.leader_message(from, term, blackout::LeaderTraffic::InstallSnapshot);
+                     self.follow(term, Some(from));
+                 }
+                 let reply = self.receive_snapshot(term, header, offset, bytes);
+@@ -574,6 +641,8 @@
+                     && (self.stable.voted_for.is_none() || self.stable.voted_for == Some(from))
+                     && (last_term, last_index) >= self.stable.tail();
+                 if granted {
++                    #[cfg(feature = "blackout-flight-recorder")]
++                    self.blackout.vote_granted(from, term);
+                     self.reset_timeout();
+                     if self.stable.voted_for != Some(from) {
+                         self.stable.voted_for = Some(from);
+@@ -605,6 +674,12 @@
+                 ..
+             } => {
+                 let (success, index) = if term == current {
++                    #[cfg(feature = "blackout-flight-recorder")]
++                    self.blackout.leader_message(from, term, if entries.is_empty() {
++                        blackout::LeaderTraffic::AppendHeartbeat
++                    } else {
++                        blackout::LeaderTraffic::AppendEntries
++                    });
+                     self.follow(term, Some(from));
+                     self.receive(prev_index, prev_term, entries, leader_commit)
+                 } else {
+diff --git a/src/node.rs b/src/node.rs
+--- a/src/node.rs
++++ b/src/node.rs
+@@ -19,12 +19,30 @@
+ use std::io;
+ use std::sync::Arc;
+ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
++#[cfg(feature = "blackout-flight-recorder")]
++use titan::raft::BlackoutSpan;
+ use titan::raft::{Actions, Raft, Role, Rpc, MAX_SNAPSHOT_BYTES};
+ use titan::tx::Engine;
+ use tokio::net::TcpListener;
+ use tokio::sync::{mpsc, oneshot};
+ use tokio::time::{interval, MissedTickBehavior};
+ use transport::{Link, Network, Route};
++
++// The disabled expansion is exactly the original operation.
++#[cfg(feature = "blackout-flight-recorder")]
++macro_rules! blackout_io {
++    ($node:ident, $phase:ident, $op:expr) => {{
++        let started = Instant::now();
++        let result = $op;
++        $node.raft.blackout.record_span(BlackoutSpan::$phase, started, result.is_ok());
++        result
++    }};
++}
++
++#[cfg(not(feature = "blackout-flight-recorder"))]
++macro_rules! blackout_io {
++    ($node:ident, $phase:ident, $op:expr) => { $op };
++}
+ 
+ const TICK: Duration = Duration::from_millis(50);
+ const PROPOSAL_TIMEOUT: Duration = Duration::from_secs(5);
+@@ -254,7 +272,7 @@
+         let metrics =
+             self.metrics
+                 .sample(&self.network.counters, self.pending.len(), self.internal);
+-        json!({
++        let status = json!({
+             "raft_pipeline":self.network.pipeline,
+             "replication_tx_frame_bytes":self.network.counters.replication_tx.load(std::sync::atomic::Ordering::Relaxed),
+             "id":raft.id, "role":role(raft.role), "leader_id":raft.leader_id,
+@@ -269,7 +287,14 @@
+             "metrics":metrics, "catalog":engine["catalog"], "engine":engine,
+             "maintenance":maintenance, "storage":self.journal.store.stats(),
+             "group_commit":self.group
+-        })
++        });
++        #[cfg(feature = "blackout-flight-recorder")]
++        let status = {
++            let mut status = status;
++            status["blackout_diagnostics"] = self.raft.blackout.status();
++            status
++        };
++        status
+     }
+ 
+     fn client(&mut self, envelope: Envelope) -> io::Result<()> {
+@@ -626,7 +651,7 @@
+     fn flush(&mut self, actions: Actions) -> io::Result<()> {
+         if self.raft.take_dirty() {
+             let started = Instant::now();
+-            self.journal.persist(&self.raft.stable)?;
++            blackout_io!(self, JournalPersist, self.journal.persist(&self.raft.stable))?;
+             self.metrics.journal_persist.record(started.elapsed());
+         }
+         // Install the durably published snapshot before acknowledging it or applying a suffix.
+@@ -657,7 +682,7 @@
+                 ),
+             );
+         }
+-        self.apply_committed()?;
++        blackout_io!(self, ApplyCommitted, self.apply_committed())?;
+         self.finish_read();
+         let expired = self
+             .pending
+@@ -755,15 +780,18 @@
+                     let actions = self.raft.tick();
+                     self.flush(actions)?;
+                     if self.should_compact() {
+-                        let _ = self.compact_applied()?;
++                        let _ = blackout_io!(self, RaftCompaction, self.compact_applied())?;
+                     }
+-                    let engine = self.maintenance.tick(&mut self.engine)?;
+-                    let journal = self.journal.store.checkpoint_if_needed(32 * 1024 * 1024 + stagger)?;
++                    let engine = blackout_io!(self, MaintenanceTick, self.maintenance.tick(&mut self.engine))?;
++                    let journal = blackout_io!(self, JournalCheckpointTick,
++                        self.journal.store.checkpoint_if_needed(32 * 1024 * 1024 + stagger))?;
+                     if engine || journal {
+                         self.event("checkpoint", format!("WAL threshold reached: engine={engine}, raft={journal}"));
+                     }
+                 }
+-                ready = self.maintenance.next() => self.finish_maintenance(ready?)?,
++                ready = self.maintenance.next() => {
++                    blackout_io!(self, MaintenanceComplete, self.finish_maintenance(ready?))?;
++                },
+                 ready = self.parallel.next() => self.finish_parallel(ready?)?,
+                 _ = reads.tick() => self.read_tick()?,
+                 event = inbox.recv() => {
+diff --git a/src/raft/blackout.rs b/src/raft/blackout.rs
+new file mode 100644
+--- /dev/null
++++ b/src/raft/blackout.rs
+@@ -0,0 +1,346 @@
++//! Test-only, payload-free Raft/actor flight recorder. No disk or network I/O.
++use super::Role;
++use serde::Serialize;
++use serde_json::{json, Value};
++use std::collections::{BTreeSet, VecDeque};
++use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
++
++const CAPACITY: usize = 256;
++const PEER_CAP: usize = 8;
++const SLOW_TICK_NS: u64 = 100_000_000;
++const SLOW_SPAN_NS: u64 = 25_000_000;
++
++fn ns(x: Duration) -> u64 {
++    x.as_nanos().min(u64::MAX as u128) as u64
++}
++
++#[derive(Clone, Copy, Serialize)]
++#[serde(rename_all = "snake_case")]
++pub(super) enum LeaderTraffic {
++    ReadProbe,
++    AppendHeartbeat,
++    AppendEntries,
++    InstallSnapshot,
++}
++
++#[derive(Clone, Copy, Serialize)]
++pub(super) struct LeaderMessage {
++    at_ns: u64,
++    tick: u64,
++    peer: u64,
++    term: u64,
++    rpc: LeaderTraffic,
++}
++
++#[derive(Clone, Copy, Serialize)]
++#[repr(usize)]
++#[serde(rename_all = "snake_case")]
++#[doc(hidden)]
++pub enum BlackoutSpan {
++    JournalPersist,
++    ApplyCommitted,
++    RaftCompaction,
++    MaintenanceTick,
++    MaintenanceComplete,
++    JournalCheckpointTick,
++}
++
++impl BlackoutSpan {
++    const ALL: [Self; 6] = [
++        Self::JournalPersist,
++        Self::ApplyCommitted,
++        Self::RaftCompaction,
++        Self::MaintenanceTick,
++        Self::MaintenanceComplete,
++        Self::JournalCheckpointTick,
++    ];
++}
++
++#[derive(Clone, Copy, Default, Serialize)]
++struct SpanStats {
++    count: u64,
++    failures: u64,
++    last_end_ns: u64,
++    last_duration_ns: u64,
++    peak_duration_ns: u64,
++}
++
++#[derive(Serialize)]
++#[serde(tag = "kind", rename_all = "snake_case")]
++pub(super) enum Observation {
++    TickGap {
++        gap_ns: u64,
++        term: u64,
++        role: Role,
++    },
++    ElectionTimeout {
++        previous_role: Role,
++        previous_term: u64,
++        previous_leader: Option<u64>,
++        new_term: u64,
++        resulting_role: Role,
++        expired_budget_ticks: u64,
++        last_leader_message: Option<LeaderMessage>,
++    },
++    HigherTerm {
++        from_peer: u64,
++        rpc: &'static str,
++        old_role: Role,
++        old_term: u64,
++        new_term: u64,
++    },
++    CheckQuorum {
++        term: u64,
++        window_ticks: u64,
++        responsive_with_self: usize,
++        required: usize,
++        responsive_peer_sample: Vec<u64>,
++        step_down: bool,
++    },
++    SlowOrFailedActorSpan {
++        phase: BlackoutSpan,
++        duration_ns: u64,
++        success: bool,
++    },
++}
++
++#[derive(Serialize)]
++struct Record {
++    at_ns: u64,
++    tick: u64,
++    #[serde(flatten)]
++    observation: Observation,
++}
++
++#[doc(hidden)]
++pub struct BlackoutRecorder {
++    origin: Instant,
++    origin_unix_ns: u64,
++    records: VecDeque<Record>,
++    overwritten: u64,
++    logical_ticks: u64,
++    last_tick_ns: Option<u64>,
++    latest_gap_ns: Option<u64>,
++    peak_gap_ns: u64,
++    timeout_budget_ticks: u64,
++    last_timer_reset_ns: u64,
++    last_leader_message: Option<LeaderMessage>,
++    last_vote_grant: Option<(u64, u64, u64)>,
++    span_stats: [SpanStats; BlackoutSpan::ALL.len()],
++}
++
++impl BlackoutRecorder {
++    pub(super) fn new() -> Self {
++        Self {
++            origin: Instant::now(),
++            origin_unix_ns: SystemTime::now()
++                .duration_since(UNIX_EPOCH)
++                .map_or(0, ns),
++            records: VecDeque::with_capacity(CAPACITY),
++            overwritten: 0,
++            logical_ticks: 0,
++            last_tick_ns: None,
++            latest_gap_ns: None,
++            peak_gap_ns: 0,
++            timeout_budget_ticks: 0,
++            last_timer_reset_ns: 0,
++            last_leader_message: None,
++            last_vote_grant: None,
++            span_stats: [SpanStats::default(); BlackoutSpan::ALL.len()],
++        }
++    }
++
++    fn elapsed_ns(&self) -> u64 {
++        ns(self.origin.elapsed())
++    }
++
++    fn push_at(&mut self, at_ns: u64, observation: Observation) {
++        if self.records.len() == CAPACITY {
++            self.records.pop_front();
++            self.overwritten = self.overwritten.saturating_add(1);
++        }
++        self.records.push_back(Record {
++            at_ns,
++            tick: self.logical_ticks,
++            observation,
++        });
++    }
++
++    pub(super) fn push(&mut self, observation: Observation) {
++        self.push_at(self.elapsed_ns(), observation);
++    }
++
++    fn tick_at(&mut self, at_ns: u64, term: u64, role: Role) {
++        self.logical_ticks = self.logical_ticks.saturating_add(1);
++        self.latest_gap_ns = self.last_tick_ns.replace(at_ns).map(|p| at_ns.saturating_sub(p));
++        if let Some(gap_ns) = self.latest_gap_ns {
++            self.peak_gap_ns = self.peak_gap_ns.max(gap_ns);
++            if gap_ns >= SLOW_TICK_NS {
++                self.push_at(at_ns, Observation::TickGap { gap_ns, term, role });
++            }
++        }
++    }
++
++    pub(super) fn tick(&mut self, term: u64, role: Role) {
++        self.tick_at(self.elapsed_ns(), term, role);
++    }
++
++    pub(super) fn timer_reset(&mut self, ticks: u64) {
++        self.timeout_budget_ticks = ticks;
++        self.last_timer_reset_ns = self.elapsed_ns();
++    }
++
++    pub(super) fn timeout_snapshot(&self) -> (u64, Option<LeaderMessage>) {
++        (self.timeout_budget_ticks, self.last_leader_message)
++    }
++
++    pub(super) fn leader_message(&mut self, peer: u64, term: u64, rpc: LeaderTraffic) {
++        self.last_leader_message = Some(LeaderMessage {
++            at_ns: self.elapsed_ns(),
++            tick: self.logical_ticks,
++            peer,
++            term,
++            rpc,
++        });
++    }
++
++    pub(super) fn vote_granted(&mut self, peer: u64, term: u64) {
++        self.last_vote_grant = Some((peer, term, self.elapsed_ns()));
++    }
++
++    pub(super) fn check_quorum(
++        &mut self,
++        term: u64,
++        window_ticks: u64,
++        peers: &BTreeSet<u64>,
++        required: usize,
++    ) {
++        self.push(Observation::CheckQuorum {
++            term,
++            window_ticks,
++            responsive_with_self: peers.len() + 1,
++            required,
++            responsive_peer_sample: peers.iter().copied().take(PEER_CAP).collect(),
++            step_down: peers.len() + 1 < required,
++        });
++    }
++
++    #[doc(hidden)]
++    pub fn record_span(&mut self, phase: BlackoutSpan, started: Instant, success: bool) {
++        let duration_ns = ns(started.elapsed());
++        let end_ns = self.elapsed_ns();
++        let stats = &mut self.span_stats[phase as usize];
++        stats.count = stats.count.saturating_add(1);
++        stats.failures = stats.failures.saturating_add(u64::from(!success));
++        stats.last_end_ns = end_ns;
++        stats.last_duration_ns = duration_ns;
++        stats.peak_duration_ns = stats.peak_duration_ns.max(duration_ns);
++        if !success || duration_ns >= SLOW_SPAN_NS {
++            self.push_at(end_ns, Observation::SlowOrFailedActorSpan {
++                phase,
++                duration_ns,
++                success,
++            });
++        }
++    }
++
++    #[doc(hidden)]
++    pub fn status(&self) -> Value {
++        let spans = BlackoutSpan::ALL.iter().map(|phase| {
++            json!({"phase": phase, "stats": self.span_stats[*phase as usize]})
++        }).collect::<Vec<_>>();
++        let last_vote_grant = self.last_vote_grant.map(|(peer, term, at_ns)| {
++            json!({"peer": peer, "term": term, "at_ns": at_ns})
++        });
++        json!({
++            "version": 1,
++            "origin_unix_ns": self.origin_unix_ns,
++            "captured_at_ns": self.elapsed_ns(),
++            "record_capacity": CAPACITY,
++            "records_overwritten": self.overwritten,
++            "logical_ticks": self.logical_ticks,
++            "last_tick_ns": self.last_tick_ns,
++            "latest_gap_ns": self.latest_gap_ns,
++            "peak_gap_ns": self.peak_gap_ns,
++            "timeout_budget_ticks": self.timeout_budget_ticks,
++            "last_timer_reset_ns": self.last_timer_reset_ns,
++            "last_leader_message": self.last_leader_message,
++            "last_vote_grant": last_vote_grant,
++            "actor_spans": spans,
++            "records": self.records,
++        })
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::raft::{Raft, Rpc, Stable};
++
++    #[test]
++    fn distinguishes_recognized_leader_traffic_from_other_peer_messages() {
++        let mut r = Raft::new(1, vec![1, 2, 3], Stable::default(), 9);
++        r.step(2, Rpc::AppendEntries {
++            term: 1, prev_index: 0, prev_term: 0, entries: vec![], leader_commit: 0,
++        });
++        assert_eq!(r.blackout.status()["last_leader_message"]["rpc"], "append_heartbeat");
++        assert_eq!(r.leader_id, Some(2));
++        r.step(3, Rpc::ReadProbe { term: 1, context: 7 });
++        r.step(3, Rpc::ReadAck { term: 1, context: 7, accepted: true });
++        assert_eq!(r.blackout.status()["last_leader_message"]["peer"], 2);
++        assert_eq!(r.blackout.status()["last_leader_message"]["rpc"], "append_heartbeat");
++        r.step(2, Rpc::ReadProbe { term: 1, context: 8 });
++        assert_eq!(r.blackout.status()["last_leader_message"]["rpc"], "read_probe");
++        while r.role == Role::Follower {
++            r.tick();
++        }
++        let status = r.blackout.status();
++        let event = status["records"].as_array().unwrap().last().unwrap();
++        assert_eq!(event["kind"], "election_timeout");
++        assert_eq!(event["previous_term"], 1);
++        assert_eq!(event["new_term"], 2);
++        assert_eq!(event["last_leader_message"]["peer"], 2);
++        assert_eq!(event["last_leader_message"]["rpc"], "read_probe");
++    }
++
++    #[test]
++    fn repeated_rejections_are_one_responsive_peer_not_a_commit_quorum() {
++        let mut r = Raft::new(1, vec![1, 2, 3, 4, 5], Stable::default(), 9);
++        r.countdown = 1;
++        r.tick();
++        for peer in [2, 3] {
++            r.step(peer, Rpc::Vote { term: 1, granted: true });
++        }
++        assert_eq!(r.role, Role::Leader);
++        for _ in 0..3 {
++            r.step(2, Rpc::AppendReply { term: 1, prev_index: 0, success: false, index: 1 });
++        }
++        r.step(3, Rpc::ReadAck { term: 1, context: 1, accepted: true });
++        assert_eq!(r.stable.commit_index, 0);
++        for _ in 0..super::super::QUORUM_WINDOW {
++            r.tick();
++        }
++        assert_eq!(r.role, Role::Follower);
++        let status = r.blackout.status();
++        let event = status["records"].as_array().unwrap().last().unwrap();
++        assert_eq!(event["kind"], "check_quorum");
++        assert_eq!(event["responsive_with_self"], 2);
++        assert_eq!(event["required"], 3);
++        assert_eq!(event["responsive_peer_sample"], json!([2]));
++        assert_eq!(event["step_down"], true);
++    }
++
++    #[test]
++    fn gaps_and_overwrites_are_bounded_and_need_no_sleep() {
++        let mut rec = BlackoutRecorder::new();
++        for i in 0..(CAPACITY + 2) {
++            rec.tick_at(i as u64 * SLOW_TICK_NS, 1, Role::Follower);
++        }
++        let status = rec.status();
++        assert_eq!(status["logical_ticks"], CAPACITY + 2);
++        assert_eq!(status["last_tick_ns"], (CAPACITY as u64 + 1) * SLOW_TICK_NS);
++        assert_eq!(status["peak_gap_ns"], SLOW_TICK_NS);
++        assert_eq!(status["records_overwritten"], 1);
++        assert_eq!(status["records"].as_array().unwrap().len(), CAPACITY);
++    }
++}

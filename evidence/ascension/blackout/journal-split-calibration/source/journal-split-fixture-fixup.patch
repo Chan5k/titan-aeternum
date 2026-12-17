@@ -1,0 +1,11 @@
+diff --git a/src/node.rs b/src/node.rs
+--- a/src/node.rs
++++ b/src/node.rs
+@@ -686,6 +686,7 @@
+         if let Some((index, pause)) = self.journal_probe_arm {
+             if self.raft.role == Role::Leader && self.raft.stable.last_index() == index
+                 && self.raft.stable.commit_index < index
++                && self.raft.stable.log.last().is_some_and(|entry| !entry.command.is_null())
+             {
+                 self.journal_probe_arm = None;
+                 let term = self.raft.stable.current_term;

@@ -1,0 +1,310 @@
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -10,6 +10,7 @@
+ velocity-group-test-hooks = []
+ # Payload-free timing diagnostics for a separate, isolated native test binary.
+ blackout-flight-recorder = []
++blackout-journal-split = ["blackout-flight-recorder"]
+ 
+ [dependencies]
+ tokio = { version = "1", features = ["full"] }
+diff --git a/src/storage.rs b/src/storage.rs
+--- a/src/storage.rs
++++ b/src/storage.rs
+@@ -7,6 +7,18 @@
+ mod pages;
+ #[cfg(test)]
+ mod phase5_failpoints;
++#[cfg(feature="blackout-journal-split")]
++#[doc(hidden)]
++pub mod blackout_probe;
++
++#[cfg(feature = "blackout-journal-split")]
++macro_rules! journal_phase {
++    ($name:literal, $op:expr) => { crate::storage::blackout_probe::phase($name, || $op) };
++}
++#[cfg(not(feature = "blackout-journal-split"))]
++macro_rules! journal_phase {
++    ($name:literal, $op:expr) => { $op };
++}
+ mod wal;
+ mod group;
+ 
+@@ -319,7 +331,7 @@
+             return Ok(());
+         }
+         let start = std::time::Instant::now();
+-        let data = wal::serialize(ops)?;
++        let data = journal_phase!("wal_encode", wal::serialize(ops))?;
+         let seq = self
+             .recovery
+             .sequence
+diff --git a/src/storage/wal.rs b/src/storage/wal.rs
+--- a/src/storage/wal.rs
++++ b/src/storage/wal.rs
+@@ -77,10 +77,10 @@
+             .seek(SeekFrom::Start((sequence % 2) * SECTOR as u64))?;
+         #[cfg(test)]
+         super::phase5_failpoints::at("fence.before_write");
+-        self.file.write_all(&buf)?;
++        journal_phase!("fence_write", self.file.write_all(&buf))?;
+         #[cfg(test)]
+         super::phase5_failpoints::at("fence.written");
+-        self.file.sync_all()?;
++        journal_phase!("fence_sync_all", self.file.sync_all())?;
+         #[cfg(test)]
+         super::phase5_failpoints::at("fence.synced");
+         self.sequence = sequence;
+@@ -152,6 +152,8 @@
+     let footer = frame_footer(sequence, crc);
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.before_append");
++    #[cfg(feature = "blackout-journal-split")]
++    let write = super::blackout_probe::begin("wal_write");
+     file.write_all(&header)?;
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.header");
+@@ -159,9 +161,11 @@
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.payload");
+     file.write_all(&footer)?;
++    #[cfg(feature = "blackout-journal-split")]
++    super::blackout_probe::finish(write);
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.appended");
+-    file.sync_all()?;
++    journal_phase!("wal_sync_all", file.sync_all())?;
+     #[cfg(test)]
+     super::phase5_failpoints::at("wal.synced");
+     Ok((HEADER + data.len() + FOOTER) as u64)
+diff --git a/src/node.rs b/src/node.rs
+--- a/src/node.rs
++++ b/src/node.rs
+@@ -141,6 +141,10 @@
+ struct Node {
+     raft: Raft,
+     journal: Journal,
++    #[cfg(feature = "blackout-journal-split")]
++    journal_probe_arm: Option<(u64, u64)>,
++    #[cfg(feature = "blackout-journal-split")]
++    journal_probe: Option<titan::storage::blackout_probe::JournalProbe>,
+     // Drop order matters: Engine cancels outstanding captures, worker joins,
+     // then (last field) the directory ownership lock is released.
+     engine: group::EngineSlot,
+@@ -175,6 +179,25 @@
+     Ok(lock)
+ }
+ 
++#[cfg(feature = "blackout-journal-split")]
++fn journal_probe_arm(cfg: &Config) -> io::Result<Option<(u64, u64)>> {
++    let raw = match std::env::var("TITAN_LAB_JOURNAL_PROBE") {
++        Ok(v) => v,
++        Err(std::env::VarError::NotPresent) => return Ok(None),
++        Err(_) => return Err(crate::invalid("invalid Journal lab probe setting")),
++    };
++    let (index, pause) = raw.split_once(':').ok_or_else(|| crate::invalid("expected index:pause-ms"))?;
++    let index = index.parse::<u64>().map_err(|_| crate::invalid("invalid probe index"))?;
++    let pause = pause.parse::<u64>().map_err(|_| crate::invalid("invalid probe pause"))?;
++    if !cfg!(target_os = "linux") || cfg.peers.len() != 5 || !cfg.bind.ip().is_loopback()
++        || !cfg.peers.values().all(|v| v.parse::<std::net::SocketAddr>().is_ok_and(|a| a.ip().is_loopback()))
++        || !(4..=64).contains(&index) || pause > 1600
++    {
++        return Err(crate::invalid("Journal lab probe requires five loopback voters and bounded index/pause"));
++    }
++    Ok(Some((index, pause)))
++}
++
+ impl Node {
+     fn open(cfg: &Config, network: Arc<Network>) -> io::Result<Self> {
+         let parallel = parallel::Reads::open()?;
+@@ -211,6 +234,10 @@
+         let mut node = Self {
+             raft,
+             journal,
++            #[cfg(feature = "blackout-journal-split")]
++            journal_probe_arm: journal_probe_arm(cfg)?,
++            #[cfg(feature = "blackout-journal-split")]
++            journal_probe: None,
+             engine: group::EngineSlot::new(engine),
+             group,
+             maintenance,
+@@ -294,6 +321,12 @@
+             status["blackout_diagnostics"] = self.raft.blackout.status();
+             status
+         };
++        #[cfg(feature = "blackout-journal-split")]
++        let status = {
++            let mut status = status;
++            status["blackout_journal_split"] = json!(self.journal_probe);
++            status
++        };
+         status
+     }
+ 
+@@ -648,9 +681,30 @@
+         Ok(())
+     }
+ 
++    #[cfg(feature = "blackout-journal-split")]
++    fn persist_journal_probe(&mut self) -> io::Result<()> {
++        if let Some((index, pause)) = self.journal_probe_arm {
++            if self.raft.role == Role::Leader && self.raft.stable.last_index() == index
++                && self.raft.stable.commit_index < index
++            {
++                self.journal_probe_arm = None;
++                let term = self.raft.stable.current_term;
++                let (result, trace) = titan::storage::blackout_probe::capture(index, term, pause, || {
++                    self.journal.persist(&self.raft.stable)
++                });
++                self.journal_probe = Some(trace);
++                return result;
++            }
++        }
++        self.journal.persist(&self.raft.stable)
++    }
++
+     fn flush(&mut self, actions: Actions) -> io::Result<()> {
+         if self.raft.take_dirty() {
+             let started = Instant::now();
++            #[cfg(feature = "blackout-journal-split")]
++            blackout_io!(self, JournalPersist, self.persist_journal_probe())?;
++            #[cfg(not(feature = "blackout-journal-split"))]
+             blackout_io!(self, JournalPersist, self.journal.persist(&self.raft.stable))?;
+             self.metrics.journal_persist.record(started.elapsed());
+         }
+diff --git a/src/node/durable.rs b/src/node/durable.rs
+--- a/src/node/durable.rs
++++ b/src/node/durable.rs
+@@ -181,6 +181,8 @@
+     }
+ 
+     pub fn persist(&mut self, stable: &Stable) -> io::Result<()> {
++        #[cfg(feature = "blackout-journal-split")]
++        let prepare = titan::storage::blackout_probe::begin("journal_prepare");
+         let old = &self.header;
+         let old_base = old.base();
+         let base = stable.base_index();
+@@ -269,6 +271,8 @@
+                     .ok_or_else(|| invalid("missing snapshot"))?,
+             )?;
+         }
++        #[cfg(feature = "blackout-journal-split")]
++        titan::storage::blackout_probe::finish(prepare);
+         self.store.apply(&batch)?;
+         // Only after the new descriptor and log changes are durable may
+         // the previously referenced image be reclaimed.
+diff --git a/src/storage/blackout_probe.rs b/src/storage/blackout_probe.rs
+new file mode 100644
+--- /dev/null
++++ b/src/storage/blackout_probe.rs
+@@ -0,0 +1,109 @@
++//! Single-use BLACKOUT lab timing. Only enabled in the separately compiled test binary.
++use serde::Serialize;
++use std::cell::RefCell;
++use std::time::{Duration, Instant};
++
++thread_local! {
++    static ACTIVE: RefCell<Option<Vec<Phase>>> = const { RefCell::new(None) };
++}
++
++#[derive(Serialize)]
++#[doc(hidden)]
++pub struct JournalProbe {
++    pub index: u64,
++    pub term: u64,
++    pub requested_pause_ms: u64,
++    pub phases: Vec<Phase>,
++}
++
++#[derive(Serialize)]
++#[doc(hidden)]
++pub struct Phase {
++    name: &'static str,
++    wall_ns: u64,
++    thread_cpu_ns: Option<u64>,
++    thread_runqueue_ns: Option<u64>,
++    /// Elapsed time left after measured CPU and runnable queue wait. May include
++    /// syscall wait, sleep, host/guest preemption, and measurement error.
++    unattributed_ns: Option<u64>,
++}
++
++#[doc(hidden)]
++pub struct Start {
++    before: Option<(u64, u64)>,
++    wall: Instant,
++    name: &'static str,
++}
++
++fn schedstat() -> Option<(u64, u64)> {
++    let v = std::fs::read_to_string("/proc/thread-self/schedstat").ok()?;
++    let mut nums = v.split_whitespace();
++    Some((nums.next()?.parse().ok()?, nums.next()?.parse().ok()?))
++}
++
++fn ns(x: Duration) -> u64 {
++    x.as_nanos().min(u64::MAX as u128) as u64
++}
++
++#[doc(hidden)]
++pub fn begin(name: &'static str) -> Option<Start> {
++    ACTIVE.with(|slot| {
++        if slot.borrow().is_none() {
++            return None;
++        }
++        let before = schedstat();
++        Some(Start { before, wall: Instant::now(), name })
++    })
++}
++
++#[doc(hidden)]
++pub fn finish(start: Option<Start>) {
++    if let Some(start) = start {
++        let wall_ns = ns(start.wall.elapsed());
++        let delta = start.before.zip(schedstat()).and_then(|(a, b)| {
++            Some((b.0.checked_sub(a.0)?, b.1.checked_sub(a.1)?))
++        });
++        let (thread_cpu_ns, thread_runqueue_ns, unattributed_ns) = match delta {
++            Some((c, r)) => (Some(c), Some(r), Some(wall_ns.saturating_sub(c).saturating_sub(r))),
++            None => (None, None, None),
++        };
++        ACTIVE.with(|slot| {
++            if let Some(phases) = slot.borrow_mut().as_mut() {
++                if phases.len() < 12 {
++                    phases.push(Phase { name: start.name, wall_ns, thread_cpu_ns, thread_runqueue_ns, unattributed_ns });
++                }
++            }
++        });
++    }
++}
++
++#[doc(hidden)]
++pub fn phase<T>(name: &'static str, call: impl FnOnce() -> T) -> T {
++    let stamp = begin(name);
++    let result = call();
++    finish(stamp);
++    result
++}
++
++#[doc(hidden)]
++pub fn capture<T>(index: u64, term: u64, pause_ms: u64, call: impl FnOnce() -> T) -> (T, JournalProbe) {
++    ACTIVE.with(|slot| {
++        assert!(slot.borrow().is_none(), "test Journal probe must not nest");
++        *slot.borrow_mut() = Some(Vec::with_capacity(12));
++    });
++    struct Scope;
++    impl Drop for Scope {
++        fn drop(&mut self) {
++            ACTIVE.with(|slot| *slot.borrow_mut() = None);
++        }
++    }
++    let scope = Scope;
++    if pause_ms > 0 {
++        // Explicit calibration only, adjacent to Journal persist, not inside any syscall.
++        phase("injected_pause", || std::thread::sleep(Duration::from_millis(pause_ms)));
++    }
++    let result = call();
++    let phases = ACTIVE.with(|slot| slot.borrow_mut().take().unwrap_or_default());
++    drop(scope);
++    (result, JournalProbe { index, term, requested_pause_ms: pause_ms, phases })
++}

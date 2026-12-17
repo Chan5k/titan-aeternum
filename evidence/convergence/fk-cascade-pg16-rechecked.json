@@ -1,0 +1,39 @@
+{
+  "code_commit": "27da596bc2193d67e9c21fce55088897d5892aa6",
+  "code_tree": "195add1cd936a657640177277f95231abe925b91",
+  "historical_code_commit": "6f4e76dd3f15562581207e319851ad7e48b14101",
+  "verification": {
+    "offline_fk": {
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0
+    },
+    "default": {
+      "passed": 25,
+      "failed": 0,
+      "ignored": 0
+    },
+    "oracle_result": {
+      "canonical_observation_sha256": "c5aa5d31fd4e3101e142c7380c0fd1d0845844b86b79090904866842ed4e4b4d",
+      "destructive_user_data": false,
+      "image_id": "sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b",
+      "matched_observations": [
+        "after_commit",
+        "after_reject",
+        "after_reopen",
+        "after_reuse",
+        "after_rollback",
+        "before",
+        "committed_affected",
+        "inside",
+        "restored_in_session",
+        "rollback_affected"
+      ],
+      "oracle_binary_sha256": "7c624aba8b5fd602c79296e73c9abcb9687af40354fcf2648de35c49d20072a7",
+      "postgres_restarted": false,
+      "scope": "synthetic PG16 / offline TITAN immediate single-column BIGINT cascade",
+      "server_version_num": 160015,
+      "titan_cold_reopen_verified": true
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "cleanup.audit.json": {
+    "bytes": 1503,
+    "sha256": "75aba3ba6fcf869b80d72c37e8ef35742e8a37aac8616fd075827ec3eee67b52"
+  },
+  "cleanup.jsonl": {
+    "bytes": 705319,
+    "fixture_fields": {
+      "fixture_guard_id": 316,
+      "verified_selector_store_id": 13
+    },
+    "lines": 1075,
+    "sha256": "468f22b35986284c7eab6dc25c3dcdab32e73fc50fb5ad519d4d3cc50846da5c"
+  },
+  "serving.audit.json": {
+    "bytes": 2274,
+    "sha256": "2ef9d8b9019e92e8a12b20ec25d3e63c458be6b065deb9435d218c29b8379bf7"
+  },
+  "serving.jsonl": {
+    "bytes": 633703,
+    "fixture_fields": {
+      "fixture_guard_id": 223,
+      "verified_selector_store_id": 28
+    },
+    "lines": 853,
+    "sha256": "c90afa3e738c7b4430c776c00560aac1082846848dd60a1e64dd02476c010382"
+  }
+}

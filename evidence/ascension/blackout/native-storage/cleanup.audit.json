@@ -1,0 +1,36 @@
+{
+  "binary_sha256": "624bc12232d19b35f2877c5d2f348bcbdf822b6f818579935d958d4becc17786",
+  "bytes": 705319,
+  "cases": [
+    {
+      "acknowledged_suffix_frames": 9,
+      "canonical_comparisons": 8,
+      "entry": "manual",
+      "hot_and_cold_refusals": 2,
+      "index": 216,
+      "initial_checkpoint": 206,
+      "resumed_checkpoint": 215,
+      "typed_blocked_replies": 4
+    },
+    {
+      "acknowledged_suffix_frames": 9,
+      "canonical_comparisons": 8,
+      "entry": "automatic",
+      "hot_and_cold_refusals": 2,
+      "index": 216,
+      "initial_checkpoint": 206,
+      "resumed_checkpoint": 215,
+      "typed_blocked_replies": 4
+    }
+  ],
+  "oracle_sha256": "b1d19d027ed933cf68a979f7f0eea3823312167e42a85b0eda6781dbc146f117",
+  "sha256": "468f22b35986284c7eab6dc25c3dcdab32e73fc50fb5ad519d4d3cc50846da5c",
+  "sources": {
+    "core_incremental_representation_live.py": "d3266ae9467800089987ea861c1451833ccc0c4f1aab858729253a42d1b63f86",
+    "core_incremental_three_voter.py": "336e5b4a5a8fe7bb4a7512f2b56d25a5fb61a3783f347f3ada5b1f2832bc4eb1",
+    "core_legacy_generation_cleanup_live.py": "e7570051d6b46c5e0d42981298cecb1eaba5f342567b576c2f1840e649f33840",
+    "core_qualification_guarded_live.py": "5f42c4917f95747ab9788bf2447a1fa5e9d915bf1edac8bbefc9faa74aff6ccf",
+    "core_serving_checkpoint_live.py": "a2375ee74a59f1275cc66d482121a9a0675b6bc41704473b3a5138ff992dbfce",
+    "core_serving_snapshot_replay.rs": "9ddcc6a85c76606a818b3a71ad18f7f77693f01755da136ded36e7183484ed1f"
+  }
+}

@@ -1,0 +1,17 @@
+warning: use of deprecated function `tokio_rustls::rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/security.rs:125:69
+    |
+125 |         let provider = Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
+    |                                                                     ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `titan` (bin "titan" test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.21s
+     Running unittests src/main.rs (../target/release/build/titan/6fba7fd326f9a37a/out/titan-6fba7fd326f9a37a)
+
+running 1 test
+test node::parallel::tests::timeout_receiver_cancellation_panic_and_reclamation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.00s
+

@@ -1,0 +1,687 @@
+[
+  {
+    "all_sites_have_valid_sample_evidence": true,
+    "columns": [
+      {
+        "cases": [
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 2,
+            "observed_fractional_digits": 5,
+            "observed_integer_digits": 2,
+            "ordinal": 1,
+            "original_lexeme": "-81.05000",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 12,
+            "observed_fractional_digits": 12,
+            "observed_integer_digits": 0,
+            "ordinal": 2,
+            "original_lexeme": "0.000000000001",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          }
+        ],
+        "site": "public.credit_adjustments.amount",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 0,
+            "observed_fractional_digits": 12,
+            "observed_integer_digits": 0,
+            "ordinal": 1,
+            "original_lexeme": "-0.000000000000",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": true
+          }
+        ],
+        "site": "public.credit_adjustments.new_balance",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 2,
+            "observed_fractional_digits": 2,
+            "observed_integer_digits": 2,
+            "ordinal": 1,
+            "original_lexeme": "+00012.99",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          }
+        ],
+        "site": "public.credit_adjustments.previous_balance",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 0,
+            "observed_fractional_digits": 0,
+            "observed_integer_digits": 0,
+            "ordinal": 1,
+            "original_lexeme": "0",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 12,
+            "observed_fractional_digits": 12,
+            "observed_integer_digits": 26,
+            "ordinal": 2,
+            "original_lexeme": "99999999999999999999999999.999999999999",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          }
+        ],
+        "site": "public.organizations.credit_balance",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 12,
+            "observed_fractional_digits": 12,
+            "observed_integer_digits": 26,
+            "ordinal": 1,
+            "original_lexeme": "-99999999999999999999999999.999999999999",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 0,
+            "observed_fractional_digits": 0,
+            "observed_integer_digits": 2,
+            "ordinal": 2,
+            "original_lexeme": "11",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          }
+        ],
+        "site": "public.usage_records.quantity",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      }
+    ],
+    "coverage_issues": [],
+    "cutover_authorized": false,
+    "decision": "blocked-type-semantics-not-qualified",
+    "fixture": "fits",
+    "migration_authorized": false,
+    "production_values_examined": false,
+    "scope": "built-in-synthetic-decimal-samples-only",
+    "source": {
+      "commit": "ec7adcd94da4a53701648194eb509c8c3ae91f49",
+      "deployed_parity_checked": false,
+      "empty_catalog_archive_sha256": "7f56a518214f8773076b8f55ff9301d07822562a5892af4e81976719a9e256fd",
+      "empty_catalog_sha256": "31dffd46db4cb4d10518950150a1916f01675d584cb46abdaf3c36d0bffd2087"
+    },
+    "target": {
+      "native_serving_qualification_checked": false,
+      "offline_scalar_source": "6df7ab217182eb5f6786c1e42e5958f48b7a3730",
+      "type": "NUMERIC(38,12)"
+    },
+    "totals": {
+      "invalid_evidence": 0,
+      "lexical_scale_not_preserved": 0,
+      "mathematically_exact": 8,
+      "outside_fixed_domain": 0
+    },
+    "version": 1
+  },
+  {
+    "all_sites_have_valid_sample_evidence": false,
+    "columns": [
+      {
+        "cases": [
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 12,
+            "observed_fractional_digits": 12,
+            "observed_integer_digits": 26,
+            "ordinal": 1,
+            "original_lexeme": "99999999999999999999999999.999999999999",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 12,
+            "observed_fractional_digits": 12,
+            "observed_integer_digits": 26,
+            "ordinal": 2,
+            "original_lexeme": "-99999999999999999999999999.999999999999",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": 0,
+            "observed_fractional_digits": 0,
+            "observed_integer_digits": 27,
+            "ordinal": 3,
+            "original_lexeme": "100000000000000000000000000",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "integer-magnitude-over-26-digits"
+            ],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": 0,
+            "observed_fractional_digits": 0,
+            "observed_integer_digits": 27,
+            "ordinal": 4,
+            "original_lexeme": "-100000000000000000000000000",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "integer-magnitude-over-26-digits"
+            ],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": 0,
+            "observed_fractional_digits": 0,
+            "observed_integer_digits": 300,
+            "ordinal": 5,
+            "original_lexeme": "999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "integer-magnitude-over-26-digits"
+            ],
+            "source_negative_zero": false
+          }
+        ],
+        "site": "public.credit_adjustments.amount",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 12,
+            "observed_fractional_digits": 12,
+            "observed_integer_digits": 0,
+            "ordinal": 1,
+            "original_lexeme": "0.000000000001",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 12,
+            "observed_fractional_digits": 12,
+            "observed_integer_digits": 0,
+            "ordinal": 2,
+            "original_lexeme": "-0.000000000001",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": 13,
+            "observed_fractional_digits": 13,
+            "observed_integer_digits": 0,
+            "ordinal": 3,
+            "original_lexeme": "0.0000000000001",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "nonzero-fraction-beyond-scale-12"
+            ],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": 201,
+            "observed_fractional_digits": 201,
+            "observed_integer_digits": 0,
+            "ordinal": 4,
+            "original_lexeme": "-0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "nonzero-fraction-beyond-scale-12"
+            ],
+            "source_negative_zero": false
+          }
+        ],
+        "site": "public.credit_adjustments.new_balance",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 12,
+            "observed_fractional_digits": 13,
+            "observed_integer_digits": 1,
+            "ordinal": 1,
+            "original_lexeme": "1.9999999999990",
+            "outcome": "exact-number-but-source-scale-not-represented",
+            "reasons": [
+              "zero-only-excess-scale",
+              "raw-lab-parser-rejects-over-scale-lexeme"
+            ],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 1,
+            "observed_fractional_digits": 14,
+            "observed_integer_digits": 0,
+            "ordinal": 2,
+            "original_lexeme": "0.10000000000000",
+            "outcome": "exact-number-but-source-scale-not-represented",
+            "reasons": [
+              "zero-only-excess-scale",
+              "raw-lab-parser-rejects-over-scale-lexeme"
+            ],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 0,
+            "observed_fractional_digits": 14,
+            "observed_integer_digits": 0,
+            "ordinal": 3,
+            "original_lexeme": "-000.00000000000000",
+            "outcome": "exact-number-but-source-scale-not-represented",
+            "reasons": [
+              "zero-only-excess-scale",
+              "raw-lab-parser-rejects-over-scale-lexeme"
+            ],
+            "source_negative_zero": true
+          },
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 1,
+            "observed_fractional_digits": 2,
+            "observed_integer_digits": 1,
+            "ordinal": 4,
+            "original_lexeme": "+0000000000000000000000000000000001.20",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          }
+        ],
+        "site": "public.credit_adjustments.previous_balance",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 1,
+            "original_lexeme": "NaN",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "non-finite"
+            ],
+            "source_negative_zero": null
+          },
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 2,
+            "original_lexeme": "Infinity",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "non-finite"
+            ],
+            "source_negative_zero": null
+          },
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 3,
+            "original_lexeme": "-Infinity",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "non-finite"
+            ],
+            "source_negative_zero": null
+          },
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 4,
+            "original_lexeme": "+Infinity",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "non-finite"
+            ],
+            "source_negative_zero": null
+          },
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 0,
+            "observed_fractional_digits": 0,
+            "observed_integer_digits": 0,
+            "ordinal": 5,
+            "original_lexeme": "0",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          }
+        ],
+        "site": "public.organizations.credit_balance",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": 13,
+            "observed_fractional_digits": 13,
+            "observed_integer_digits": 27,
+            "ordinal": 1,
+            "original_lexeme": "100000000000000000000000000.0000000000001",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "integer-magnitude-over-26-digits",
+              "nonzero-fraction-beyond-scale-12"
+            ],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": false,
+            "minimum_fractional_digits": 13,
+            "observed_fractional_digits": 13,
+            "observed_integer_digits": 0,
+            "ordinal": 2,
+            "original_lexeme": "-0.9999999999999",
+            "outcome": "outside-fixed-domain",
+            "reasons": [
+              "nonzero-fraction-beyond-scale-12"
+            ],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": null,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 3,
+            "original_lexeme": "1_000",
+            "outcome": "invalid-evidence",
+            "reasons": [
+              "not-plain-ascii-decimal"
+            ],
+            "source_negative_zero": null
+          },
+          {
+            "mathematically_exact": null,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 4,
+            "original_lexeme": "1.",
+            "outcome": "invalid-evidence",
+            "reasons": [
+              "not-plain-ascii-decimal"
+            ],
+            "source_negative_zero": null
+          },
+          {
+            "mathematically_exact": null,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 5,
+            "original_lexeme": ".2",
+            "outcome": "invalid-evidence",
+            "reasons": [
+              "not-plain-ascii-decimal"
+            ],
+            "source_negative_zero": null
+          },
+          {
+            "mathematically_exact": null,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 6,
+            "original_lexeme": "1,23",
+            "outcome": "invalid-evidence",
+            "reasons": [
+              "not-plain-ascii-decimal"
+            ],
+            "source_negative_zero": null
+          },
+          {
+            "mathematically_exact": null,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 7,
+            "original_lexeme": "\u0661.2",
+            "outcome": "invalid-evidence",
+            "reasons": [
+              "not-plain-ascii-decimal"
+            ],
+            "source_negative_zero": null
+          }
+        ],
+        "site": "public.usage_records.quantity",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      }
+    ],
+    "coverage_issues": [],
+    "cutover_authorized": false,
+    "decision": "blocked-type-semantics-not-qualified",
+    "fixture": "boundaries",
+    "migration_authorized": false,
+    "production_values_examined": false,
+    "scope": "built-in-synthetic-decimal-samples-only",
+    "source": {
+      "commit": "ec7adcd94da4a53701648194eb509c8c3ae91f49",
+      "deployed_parity_checked": false,
+      "empty_catalog_archive_sha256": "7f56a518214f8773076b8f55ff9301d07822562a5892af4e81976719a9e256fd",
+      "empty_catalog_sha256": "31dffd46db4cb4d10518950150a1916f01675d584cb46abdaf3c36d0bffd2087"
+    },
+    "target": {
+      "native_serving_qualification_checked": false,
+      "offline_scalar_source": "6df7ab217182eb5f6786c1e42e5958f48b7a3730",
+      "type": "NUMERIC(38,12)"
+    },
+    "totals": {
+      "invalid_evidence": 5,
+      "lexical_scale_not_preserved": 3,
+      "mathematically_exact": 9,
+      "outside_fixed_domain": 11
+    },
+    "version": 1
+  },
+  {
+    "all_sites_have_valid_sample_evidence": false,
+    "columns": [
+      {
+        "cases": [],
+        "site": "public.credit_adjustments.amount",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [],
+        "site": "public.credit_adjustments.new_balance",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": null,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 1,
+            "original_lexeme": null,
+            "outcome": "invalid-evidence",
+            "reasons": [
+              "null-for-not-null-site"
+            ],
+            "source_negative_zero": null
+          },
+          {
+            "mathematically_exact": null,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 2,
+            "original_lexeme": "",
+            "outcome": "invalid-evidence",
+            "reasons": [
+              "empty-lexeme"
+            ],
+            "source_negative_zero": null
+          }
+        ],
+        "site": "public.credit_adjustments.previous_balance",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": true,
+            "minimum_fractional_digits": 0,
+            "observed_fractional_digits": 0,
+            "observed_integer_digits": 0,
+            "ordinal": 1,
+            "original_lexeme": "0",
+            "outcome": "exact-number-within-fixed-bounds",
+            "reasons": [],
+            "source_negative_zero": false
+          },
+          {
+            "mathematically_exact": null,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 2,
+            "original_lexeme": " 12 ",
+            "outcome": "invalid-evidence",
+            "reasons": [
+              "not-plain-ascii-decimal"
+            ],
+            "source_negative_zero": null
+          }
+        ],
+        "site": "public.organizations.credit_balance",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      },
+      {
+        "cases": [
+          {
+            "mathematically_exact": null,
+            "minimum_fractional_digits": null,
+            "observed_fractional_digits": null,
+            "observed_integer_digits": null,
+            "ordinal": 1,
+            "original_lexeme": "2e-2",
+            "outcome": "invalid-evidence",
+            "reasons": [
+              "not-plain-ascii-decimal"
+            ],
+            "source_negative_zero": null
+          }
+        ],
+        "site": "public.usage_records.quantity",
+        "source_nullable": false,
+        "source_type": "pg_catalog.numeric",
+        "source_typmod": -1
+      }
+    ],
+    "coverage_issues": [
+      {
+        "reason": "site-evidence-empty",
+        "site": "public.credit_adjustments.amount"
+      },
+      {
+        "reason": "site-missing",
+        "site": "public.credit_adjustments.new_balance"
+      }
+    ],
+    "cutover_authorized": false,
+    "decision": "blocked-type-semantics-not-qualified",
+    "fixture": "incomplete",
+    "migration_authorized": false,
+    "production_values_examined": false,
+    "scope": "built-in-synthetic-decimal-samples-only",
+    "source": {
+      "commit": "ec7adcd94da4a53701648194eb509c8c3ae91f49",
+      "deployed_parity_checked": false,
+      "empty_catalog_archive_sha256": "7f56a518214f8773076b8f55ff9301d07822562a5892af4e81976719a9e256fd",
+      "empty_catalog_sha256": "31dffd46db4cb4d10518950150a1916f01675d584cb46abdaf3c36d0bffd2087"
+    },
+    "target": {
+      "native_serving_qualification_checked": false,
+      "offline_scalar_source": "6df7ab217182eb5f6786c1e42e5958f48b7a3730",
+      "type": "NUMERIC(38,12)"
+    },
+    "totals": {
+      "invalid_evidence": 4,
+      "lexical_scale_not_preserved": 0,
+      "mathematically_exact": 1,
+      "outside_fixed_domain": 0
+    },
+    "version": 1
+  }
+]

@@ -6,11 +6,28 @@ pub(super) const CASCADE_ROW_LIMIT: usize = 8_192;
 const CASCADE_SCAN_LIMIT: usize = 32_768;
 pub(super) type DeletePlan = BTreeMap<String, BTreeSet<String>>;
 
+#[derive(Clone, Copy)]
+enum JoinSlots {
+    Scalar(usize),
+    #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+    Pair { child: [usize; 2], parent: [usize; 2] },
+}
+
 struct Edge<'a> {
     child: &'a str,
     column: &'a str,
-    slot: usize,
+    join: JoinSlots,
     cascade: bool,
+}
+
+impl Edge<'_> {
+    fn scalar_slot(&self) -> R<usize> {
+        match self.join {
+            JoinSlots::Scalar(slot) => Ok(slot),
+            #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+            JoinSlots::Pair { .. } => Err("expected scalar FK slot".into()),
+        }
+    }
 }
 
 fn charge_cascade_edit(bytes: &mut usize, row: &[V]) -> R<()> {
@@ -127,6 +144,13 @@ pub(super) fn check_catalog<'a>(
             }
         }
     }
+    #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+    if definitions.values().any(|cols| cols.iter().any(|c|
+        matches!(c.reference.as_ref(), Some(Reference::PairCascade { .. }))))
+        && edges.iter().enumerate().any(|(u, e)| e.iter().any(|&v| components[u] == components[v]))
+    {
+        return Err("composite UUID ON DELETE CASCADE requires an acyclic FK catalog".into());
+    }
     if cascades.into_iter().any(|(child, parent)| components[child] == components[parent]) {
         return Err("unsupported FK dependency cycle contains ON DELETE CASCADE".into());
     }
@@ -142,17 +166,27 @@ pub(super) fn plan_delete(
     if roots.is_empty() {
         return Ok(DeletePlan::new());
     }
+    // Also defend direct callers of the offline SQL API that may hold a
+    // deserialized catalog which has not passed Engine recovery checks.
+    #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+    check_catalog(db, None)?;
     let mut inbound = BTreeMap::<&str, Vec<Edge<'_>>>::new();
     for (child, table) in &db.tables {
         for (slot, column) in table.cols.iter().enumerate() {
-            if let Some(parent) = column.reference.as_ref().and_then(Reference::target).map(|p| p.0) {
-                let cascade = column.reference.as_ref().is_some_and(Reference::cascades);
-                inbound.entry(parent).or_default().push(Edge {
-                    child,
-                    column: &column.name,
-                    slot,
-                    cascade,
-                });
+            let Some(reference) = &column.reference else { continue; };
+            let cascade = reference.cascades();
+            let edge = |join| Edge { child, column: &column.name, join, cascade };
+            if let Some((parent, _)) = reference.target() {
+                inbound.entry(parent).or_default().push(edge(JoinSlots::Scalar(slot)));
+            }
+            #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+            if let Some(target) = reference.uuid_pair().filter(|_| cascade) {
+                let parent = &target.parent;
+                let slots = JoinSlots::Pair {
+                    child: fk_composite::slots(&table.cols, slot, &target.child_second, false)?,
+                    parent: fk_composite::target_slots(db.table(parent)?, target)?,
+                };
+                inbound.entry(parent).or_default().push(edge(slots));
             }
         }
     }
@@ -169,12 +203,35 @@ pub(super) fn plan_delete(
         for (parent, keys) in &frontier {
             for edge in inbound.get(parent.as_str()).into_iter().flatten().filter(|e| e.cascade) {
                 let table = db.table(edge.child)?;
+                #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+                let pair_keys = match edge.join {
+                    JoinSlots::Scalar(_) => BTreeSet::new(),
+                    JoinSlots::Pair { parent: slots, .. } => {
+                        let p = db.table(parent)?;
+                        let mut pairs = BTreeSet::new();
+                        for key in keys {
+                            charge_scan(&mut inspected)?;
+                            let r = p.rows.get(key).ok_or("lost composite cascade frontier row")?;
+                            let v = fk_composite::pair(r, slots)?.ok_or("NULL on composite cascade parent")?;
+                            if !pairs.insert(v) {
+                                return Err("duplicate composite UUID cascade parent key".into());
+                            }
+                        }
+                        pairs
+                    }
+                };
                 for (key, row) in &table.rows {
                     charge_scan(&mut inspected)?;
-                    let value = row.get(edge.slot).ok_or("bad FK row width")?;
-                    if value.is_null() || !keys.contains(&encode(value)) {
-                        continue;
-                    }
+                    let linked = match edge.join {
+                        JoinSlots::Scalar(slot) => {
+                            let value = row.get(slot).ok_or("bad FK row width")?;
+                            !value.is_null() && keys.contains(&encode(value))
+                        }
+                        #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+                        JoinSlots::Pair { child: slots, .. } =>
+                            fk_composite::pair(row, slots)?.is_some_and(|v| pair_keys.contains(&v)),
+                    };
+                    if !linked { continue; }
                     let entries = planned.entry(edge.child.to_owned()).or_default();
                     if entries.contains(key) {
                         continue;
@@ -204,12 +261,13 @@ pub(super) fn plan_delete(
         for edge in inbound.get(parent.as_str()).into_iter().flatten().filter(|e| !e.cascade) {
             let table = db.table(edge.child)?;
             let child_deletes = planned.get(edge.child);
+            let slot = edge.scalar_slot()?;
             for (key, row) in &table.rows {
                 charge_scan(&mut inspected)?;
                 if child_deletes.is_some_and(|set| set.contains(key)) {
                     continue;
                 }
-                let value = row.get(edge.slot).ok_or("bad FK row width")?;
+                let value = row.get(slot).ok_or("bad FK row width")?;
                 if !value.is_null() && keys.contains(&encode(value)) {
                     return Err(format!("foreign key from {}.{} references {parent}", edge.child, edge.column));
                 }

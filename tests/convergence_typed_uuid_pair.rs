@@ -1,9 +1,14 @@
-use serde_json::{json, Value as V};
+use serde_json::json;
+#[cfg(feature = "convergence-uuid-composite-fk-lab")]
+use serde_json::Value as V;
 use std::path::Path;
 use titan::{sql::{run, Database}, tx::Engine};
 
 const MARK: &str = ".titan-offline-typed-lab-v1";
+#[cfg(not(feature = "convergence-uuid-composite-cascade-lab"))]
 const PAIR_MAGIC: &[u8] = b"TITAN-TYPED-OFFLINE-UUID-PAIR-V1";
+#[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+const PAIR_MAGIC: &[u8] = b"TITAN-TYPED-OFFLINE-UUID-PAIR-CASCADE-V1";
 #[cfg(feature = "convergence-uuid-composite-fk-lab")]
 const PREVIOUS_MAGIC: &[u8] = b"TITAN-TYPED-OFFLINE-LAB-V1";
 
@@ -84,9 +89,11 @@ mod enabled {
             "CREATE TABLE bad (x UUID, y TEXT, FOREIGN KEY (x,y) REFERENCES p(tenant,item))",
             "CREATE TABLE bad (x UUID, FOREIGN KEY (x,x) REFERENCES p(tenant,item))",
             "CREATE TABLE bad (x UUID, y UUID, FOREIGN KEY (x,y) REFERENCES p(tenant))",
+            #[cfg(not(feature = "convergence-uuid-composite-cascade-lab"))]
             "CREATE TABLE bad (x UUID, y UUID, FOREIGN KEY (x,y) REFERENCES p(tenant,item) ON DELETE CASCADE)",
             "CREATE TABLE bad (x UUID, y UUID, FOREIGN KEY (x,y) REFERENCES p(tenant,item) ON DELETE SET NULL)",
             "CREATE TABLE bad (x UUID, y UUID, FOREIGN KEY (x,y) REFERENCES p(tenant,item) ON DELETE RESTRICT)",
+            #[cfg(not(feature = "convergence-uuid-composite-cascade-lab"))]
             "CREATE TABLE bad (x UUID, y UUID, FOREIGN KEY (x,y) REFERENCES p(tenant,item) ON UPDATE NO ACTION)",
             "CREATE TABLE bad (x UUID, y UUID, FOREIGN KEY (x,y) REFERENCES p(tenant,item) MATCH FULL)",
             "CREATE TABLE bad (x UUID, y UUID, FOREIGN KEY (x,y) REFERENCES p(tenant,item) DEFERRABLE)",

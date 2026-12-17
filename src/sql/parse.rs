@@ -308,14 +308,40 @@ impl Parser {
         if self.take("match") {
             self.need("simple")?;
         }
+        let target = fk_composite::Target {child_second, parent, columns: [first, second]};
+        #[cfg(not(feature = "convergence-uuid-composite-cascade-lab"))]
         if self.take("on") {
             if !self.take("delete") || !self.take("no") || !self.take("action") {
                 return Err("composite UUID FK supports only immediate ON DELETE NO ACTION".into());
             }
         }
-        Ok(Reference::PairNoAction { uuid_pair_no_action: fk_composite::Target {
-            child_second, parent, columns: [first, second],
-        }})
+        #[cfg(feature = "convergence-uuid-composite-cascade-lab")]
+        {
+            let (mut seen_delete, mut seen_update, mut cascade) = (false, false, false);
+            while self.take("on") {
+                if self.take("delete") {
+                    if seen_delete { return Err("duplicate composite UUID ON DELETE clause".into()); }
+                    seen_delete = true;
+                    if self.take("cascade") {
+                        cascade = true;
+                    } else {
+                        self.need("no")?;
+                        self.need("action")?;
+                    }
+                } else if self.take("update") {
+                    if seen_update { return Err("duplicate composite UUID ON UPDATE clause".into()); }
+                    seen_update = true;
+                    self.need("no")?;
+                    self.need("action")?;
+                } else {
+                    return Err("composite UUID FK requires at most one ON DELETE and ON UPDATE clause".into());
+                }
+            }
+            if cascade {
+                return Ok(Reference::PairCascade { uuid_pair_cascade: target });
+            }
+        }
+        Ok(Reference::PairNoAction { uuid_pair_no_action: target })
     }
 
     fn reference(&mut self) -> R<Reference> {

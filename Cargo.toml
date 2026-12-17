@@ -5,6 +5,8 @@ edition = "2021"
 license = "UNLICENSED"
 
 [features]
+# In-process SQL/Engine experiment only; the native server binary is disabled.
+convergence-typed-sql-lab = []
 # Filesystem barriers for isolated integration-test binaries only.
 velocity-checkpoint-test-hooks = []
 velocity-group-test-hooks = []

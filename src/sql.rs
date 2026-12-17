@@ -12,6 +12,8 @@ mod uuid;
 mod eval;
 #[cfg(feature = "convergence-typed-sql-lab")]
 mod fk_lab;
+#[cfg(feature = "convergence-uuid-composite-fk-lab")]
+mod fk_composite;
 mod parse;
 pub mod permissions;
 mod point;
@@ -62,14 +64,29 @@ enum Reference {
     NoAction(String, String),
     #[cfg(feature = "convergence-typed-sql-lab")]
     Cascade { cascade: (String, String) },
+    #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+    PairKey { uuid_pair_key: String },
+    #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+    PairNoAction { uuid_pair_no_action: fk_composite::Target },
 }
 impl Reference {
-    fn target(&self) -> (&str, &str) {
+    fn target(&self) -> Option<(&str, &str)> {
         match self {
-            Self::NoAction(parent, column) => (parent, column),
+            Self::NoAction(parent, column) => Some((parent, column)),
             #[cfg(feature = "convergence-typed-sql-lab")]
-            Self::Cascade { cascade: (parent, column) } => (parent, column),
+            Self::Cascade { cascade: (parent, column) } => Some((parent, column)),
+            #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+            Self::PairKey { .. } | Self::PairNoAction { .. } => None,
         }
+    }
+
+    #[cfg(feature = "convergence-typed-sql-lab")]
+    fn parent(&self) -> Option<&str> {
+        #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+        if let Self::PairNoAction { uuid_pair_no_action } = self {
+            return Some(&uuid_pair_no_action.parent);
+        }
+        self.target().map(|(parent, _)| parent)
     }
 
     #[cfg(feature = "convergence-typed-sql-lab")]
@@ -159,10 +176,10 @@ impl Table {
             if !c.default.is_null() {
                 c.default = c.clean(c.default.clone())?;
             }
-            if let Some(reference) = &c.reference {
-                let (parent, col) = reference.target();
+            if let Some((parent, col)) = c.reference.as_ref().and_then(Reference::target) {
                 #[cfg(feature = "convergence-typed-sql-lab")]
-                if reference.cascades() && !matches!(c.kind, Kind::Integer | Kind::Uuid) {
+                if c.reference.as_ref().is_some_and(Reference::cascades)
+                    && !matches!(c.kind, Kind::Integer | Kind::Uuid) {
                     return Err("FK lab ON DELETE CASCADE requires exactly matching BIGINT-family or UUID keys".into());
                 }
                 if parent == name {
@@ -175,6 +192,8 @@ impl Table {
                 }
             }
         }
+        #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+        fk_composite::check_definition(db, name, &cols)?;
         Ok(Self {
             cols,
             unique,
@@ -225,7 +244,7 @@ impl Database {
                     if v.is_null() {
                         continue;
                     }
-                    if let Some((parent, _)) = column.reference.as_ref().map(Reference::target) {
+                    if let Some((parent, _)) = column.reference.as_ref().and_then(Reference::target) {
                         if !self.table(parent)?.rows.contains_key(&encode(v)) {
                             return Err(format!("invalid foreign key in {name}"));
                         }
@@ -244,6 +263,8 @@ impl Database {
                 }
             }
         }
+        #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+        fk_composite::check(self)?;
         Ok(())
     }
 
@@ -262,12 +283,16 @@ impl Database {
 
     /// Reject ALTER/DROP or removal of keys referenced by existing rows.
     fn referenced(&self, name: &str, changed: Option<&BTreeSet<String>>) -> R<()> {
+        #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+        if changed.is_none() {
+            fk_composite::reject_drop(self, name)?;
+        }
         if matches!(changed,Some(keys) if keys.is_empty()) {
             return Ok(());
         }
         for (child, t) in &self.tables {
             for (i, c) in t.cols.iter().enumerate() {
-                if matches!(c.reference.as_ref().map(Reference::target),Some((p,_)) if p==name) {
+                if matches!(c.reference.as_ref().and_then(Reference::target),Some((p,_)) if p==name) {
                     if let Some(keys) = changed {
                         if !t
                             .rows
@@ -345,7 +370,7 @@ impl Database {
             for (val, col) in row.iter_mut().zip(&t.cols) {
                 *val = col.clean(val.take())?;
                 if !val.is_null() {
-                    if let Some((p, _)) = col.reference.as_ref().map(Reference::target) {
+                    if let Some((p, _)) = col.reference.as_ref().and_then(Reference::target) {
                         if !self.table(p)?.rows.contains_key(&encode(val)) {
                             return Err(format!("foreign key violation on {}", col.name));
                         }
@@ -395,6 +420,8 @@ impl Database {
                 .collect();
             self.referenced(name, Some(&gone))?;
         }
+        #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+        fk_composite::preflight(self, name, remove, &edits, None)?;
         Ok(edits)
     }
 }
@@ -573,7 +600,10 @@ fn prepare_dml(db: &Database, mut stmt: Stmt, params: &[V], point_only: bool) ->
             return Ok(None);
         }
         let plan = fk_lab::plan_delete(db, &name, &remove, cascade_inspections)?;
-        (db.stage(db.table(&name)?, &remove, add)?, plan)
+        let edits = db.stage(db.table(&name)?, &remove, add)?;
+        #[cfg(feature = "convergence-uuid-composite-fk-lab")]
+        fk_composite::preflight(db, &name, &remove, &edits, Some(&plan))?;
+        (edits, plan)
     } else {
         (db.prepare_change(&name, &remove, add)?, Default::default())
     };

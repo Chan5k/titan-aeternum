@@ -38,7 +38,7 @@ pub(super) fn charge_scan(total: &mut usize) -> R<()> {
 pub(super) fn has_cascade(db: &Database, name: &str) -> bool {
     db.tables.values().any(|table| {
         table.cols.iter().any(|c| {
-            c.reference.as_ref().is_some_and(|r| r.cascades() && r.target().0 == name)
+            c.reference.as_ref().is_some_and(|r| r.cascades() && r.parent() == Some(name))
         })
     })
 }
@@ -73,9 +73,9 @@ pub(super) fn check_catalog<'a>(
         let child = names[name];
         for column in cols {
             if let Some(reference) = &column.reference {
+                let Some(target) = reference.parent() else { continue; };
                 let parent = *names
-                    .get(reference.target().0)
-                    .ok_or("unknown parent in FK dependency graph")?;
+                    .get(target).ok_or("unknown parent in FK dependency graph")?;
                 edges[child].push(parent);
                 reverse[parent].push(child);
                 if reference.cascades() {
@@ -145,12 +145,13 @@ pub(super) fn plan_delete(
     let mut inbound = BTreeMap::<&str, Vec<Edge<'_>>>::new();
     for (child, table) in &db.tables {
         for (slot, column) in table.cols.iter().enumerate() {
-            if let Some(reference) = &column.reference {
-                inbound.entry(reference.target().0).or_default().push(Edge {
+            if let Some(parent) = column.reference.as_ref().and_then(Reference::target).map(|p| p.0) {
+                let cascade = column.reference.as_ref().is_some_and(Reference::cascades);
+                inbound.entry(parent).or_default().push(Edge {
                     child,
                     column: &column.name,
                     slot,
-                    cascade: reference.cascades(),
+                    cascade,
                 });
             }
         }

@@ -39,8 +39,10 @@ const WAL: &str = "titan.wal";
 const FENCE: &str = "titan.meta";
 pub(crate) const TYPED_LAB_MARKER: &str = ".titan-offline-typed-lab-v1";
 const STANDALONE_FK_MARKER: &str = ".titan-offline-fk-lab-v1";
-#[cfg(feature = "convergence-typed-sql-lab")]
+#[cfg(all(feature = "convergence-typed-sql-lab", not(feature = "convergence-uuid-composite-fk-lab")))]
 pub(crate) const TYPED_LAB_MAGIC: &[u8] = b"TITAN-TYPED-OFFLINE-LAB-V1";
+#[cfg(feature = "convergence-uuid-composite-fk-lab")]
+pub(crate) const TYPED_LAB_MAGIC: &[u8] = b"TITAN-TYPED-OFFLINE-UUID-PAIR-V1";
 
 fn refuse_marker(dir: &Path, marker: &str) -> io::Result<()> {
     match fs::symlink_metadata(dir.join(marker)) {
